@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { hashPassword } from "@/lib/auth/password";
 import { validatePassword } from "@/lib/auth/password-policy";
 import { completeReset, findResetSubject, looksLikeResetToken } from "@/lib/auth/password-reset";
@@ -6,6 +6,8 @@ import { resetBlocked } from "@/lib/auth/recovery-throttle";
 import { clientIp } from "@/lib/auth/login-throttle";
 import { isJsonContentType, isSameOrigin, readBoundedBytes } from "@/lib/site-content/request";
 import { logActivity } from "@/lib/activity";
+import { notify } from "@/lib/mail/notify";
+import { passwordChangedEmail } from "@/lib/mail/templates";
 import { makeLogger } from "@/lib/log";
 
 const log = makeLogger("recovery");
@@ -50,6 +52,7 @@ export async function POST(request: Request) {
     const done = await completeReset(token, passwordHash);
     if (!done.ok) return fail(400, INVALID);
     await logActivity({ userId: done.userId }, "password_reset");
+    after(() => notify("password_changed", subject.email, passwordChangedEmail));
   } catch (err) {
     log.error("recovery.reset_failed", { reason: err instanceof Error ? err.message.slice(0, 120) : "unknown" });
     return fail(400, INVALID);

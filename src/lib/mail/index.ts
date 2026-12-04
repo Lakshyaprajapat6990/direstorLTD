@@ -27,6 +27,8 @@ export interface MailMessage {
   subject: string;
   text: string;
   html: string;
+  replyTo?: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 }
 
 interface MailConfig {
@@ -179,7 +181,7 @@ export async function sendMail(message: MailMessage): Promise<void> {
     socketTimeout: 20_000,
   });
   try {
-    const info = await transport.sendMail({ from: cfg.from, to: message.to, subject: message.subject, text: message.text, html: message.html });
+    const info = await transport.sendMail({ from: cfg.from, to: message.to, subject: message.subject, text: message.text, html: message.html, replyTo: message.replyTo, attachments: message.attachments });
     if (!info.accepted?.length) throw new Error("the mail server did not accept the recipient");
   } finally {
     transport.close();
@@ -192,7 +194,7 @@ async function sendWithResend(rc: ResendConfig, message: MailMessage): Promise<v
   const res = await fetch(`${rc.apiUrl}/emails`, {
     method: "POST",
     headers: { Authorization: `Bearer ${rc.apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: rc.from, to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+    body: JSON.stringify({ from: rc.from, to: [message.to], subject: message.subject, text: message.text, html: message.html, ...(message.replyTo ? { reply_to: message.replyTo } : {}), ...(message.attachments ? { attachments: message.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) } : {}) }),
     signal: AbortSignal.timeout(15_000),
   });
   const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };

@@ -91,7 +91,7 @@ export function RegisterForm() {
           </h2>
         </div>
         <p className="mt-3 text-sm text-slate-700">
-          Sign in with the email address and password you just chose. No email is sent to confirm your address.
+          Sign in with the email address and password you just chose. You do not need to confirm your email address.
         </p>
         <p className="mt-2 text-sm text-slate-600">If that address already had an account, sign in with its existing password.</p>
         <Link href="/login" className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus-ring">

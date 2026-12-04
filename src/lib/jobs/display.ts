@@ -2,7 +2,7 @@ import type { IngestionRun } from "@prisma/client";
 import { db } from "@/lib/db";
 import { RECONCILED_MESSAGE, effectiveStatus } from "./runs";
 
-export const RUN_KINDS = ["advanced_search", "bulk_csv", "stream", "officer_backfill", "daily_update", "new_registrations", "daily_digest", "scheduler"] as const;
+export const RUN_KINDS = ["advanced_search", "bulk_csv", "stream", "officer_backfill", "daily_update", "new_registrations", "daily_digest", "email_digest", "email_followups", "scheduler"] as const;
 
 export const RUN_KIND_LABELS: Record<string, string> = {
   advanced_search: "Advanced Search sample ingest",
@@ -12,6 +12,8 @@ export const RUN_KIND_LABELS: Record<string, string> = {
   daily_update: "Daily update",
   new_registrations: "New registrations sync",
   daily_digest: "Daily digest (Excel + PDF)",
+  email_digest: "Daily report emails",
+  email_followups: "Follow-up reminder emails",
   scheduler: "Background scheduler (heartbeat)",
 };
 

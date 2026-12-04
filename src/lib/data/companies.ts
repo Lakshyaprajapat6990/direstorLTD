@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { cached } from "./cached";
 import { compileFilterToWhere, hasActiveDirectorRules, type CompileMode } from "@/lib/filters/compile";
 import { REAL_COMPANIES_WHERE, visibleCompaniesWhere } from "./scope";
 import { nameLetterConditions } from "@/lib/filters/nameLetter";
@@ -152,33 +153,27 @@ export interface RegisterBreakdown {
   dissolved: number;
   directorsConfirmed: number;
 }
-let breakdownCache: { value: RegisterBreakdown; at: number } | null = null;
-let breakdownInflight: Promise<[{ status: string; _count: { _all: number } }[], number]> | null = null;
-export async function getRegisterBreakdown(ttlMs = 15 * 60_000): Promise<RegisterBreakdown> {
-  const now = Date.now();
-  if (breakdownCache && now - breakdownCache.at < ttlMs) return breakdownCache.value;
+export async function getRegisterBreakdown(ttlMs = 5 * 60_000): Promise<RegisterBreakdown> {
   // directorsConfirmed = THE definition of "companies with confirmed director data", used by the staff Dashboard, the customer
   // dashboard and the public landing page alike: officers fully fetched AND at least one current (not resigned) director or LLP
   // member (directorCount > 0). Companies House answers an empty officer list (HTTP 200, items: []) for a company with no officer
   // data; those are stored as coverage "full" with directorCount 0, so an empty answer, a failed/unfetched request, or a company
   // with only resigned officers or secretaries is never counted.
-  // Single-flight: concurrent page loads share one pair of whole-table queries (30-60 s each on the live server).
-  breakdownInflight ??= Promise.all([
-    db.company.groupBy({ by: ["status"], where: REAL_COMPANIES_WHERE, _count: { _all: true } }),
-    db.company.count({ where: { ...REAL_COMPANIES_WHERE, officersCoverage: "full", directorCount: { gt: 0 } } }),
-  ]).finally(() => {
-    breakdownInflight = null;
+  // cached(): concurrent page loads share one pair of whole-table queries (30-60 s each on the live server), and after the first load
+  // a page is served the previous figures while the next ones are read in the background, so no visitor waits for the scan.
+  return cached("register-breakdown", ttlMs, async () => {
+    const [byStatus, directorsConfirmed] = await Promise.all([
+      db.company.groupBy({ by: ["status"], where: REAL_COMPANIES_WHERE, _count: { _all: true } }),
+      db.company.count({ where: { ...REAL_COMPANIES_WHERE, officersCoverage: "full", directorCount: { gt: 0 } } }),
+    ]);
+    const count = (rows: { _count: { _all: number } }[]) => rows.reduce((n, r) => n + r._count._all, 0);
+    return {
+      total: count(byStatus),
+      active: count(byStatus.filter((r) => r.status === "active")),
+      dissolved: count(byStatus.filter((r) => r.status === "dissolved")),
+      directorsConfirmed,
+    };
   });
-  const [byStatus, directorsConfirmed] = await breakdownInflight;
-  const count = (rows: { _count: { _all: number } }[]) => rows.reduce((n, r) => n + r._count._all, 0);
-  const value = {
-    total: count(byStatus),
-    active: count(byStatus.filter((r) => r.status === "active")),
-    dissolved: count(byStatus.filter((r) => r.status === "dissolved")),
-    directorsConfirmed,
-  };
-  breakdownCache = { value, at: now };
-  return value;
 }
 
 type OrderBy = Prisma.CompanyOrderByWithRelationInput[];

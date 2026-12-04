@@ -2,11 +2,11 @@
 // the live server). Concurrent page loads share ONE query instead of each starting their own, and the figure is reused for `ttlMs`.
 // A stale value is served while a refresh runs in the background, so only the very first load after start-up waits.
 type Entry<T> = { value?: T; at: number; inflight?: Promise<T> };
-const store = new Map<string, Entry<unknown>>();
+const entries = new Map<string, Entry<unknown>>();
 
 export async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
-  const e = (store.get(key) as Entry<T> | undefined) ?? { at: 0 };
-  store.set(key, e);
+  const e = (entries.get(key) as Entry<T> | undefined) ?? { at: 0 };
+  entries.set(key, e);
   const fresh = e.value !== undefined && Date.now() - e.at < ttlMs;
   if (fresh) return e.value as T;
   e.inflight ??= load()

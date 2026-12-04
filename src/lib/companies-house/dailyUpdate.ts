@@ -74,7 +74,7 @@ export async function runDailyUpdate(options: DailyUpdateOptions = {}): Promise<
         const n = await db.$executeRawUnsafe(
           `update "Company" set ${setSql}, "updatedAt" = now()
            where ctid in (select ctid from "Company" where ${whereSql} limit ${BATCH})`,
-          today,
+          today.toISOString().slice(0, 10), // a plain date: a timestamp would be compared in the server's own timezone
         );
         total += n;
         if (n < BATCH) return total;
@@ -82,10 +82,10 @@ export async function runDailyUpdate(options: DailyUpdateOptions = {}): Promise<
     };
     const active = `"status"::text = 'active'`;
     const counts = [
-      await batched(`"accountsOverdue" = true`, `${active} and "accountsNextDue" < $1 and "accountsOverdue" = false`),
-      await batched(`"accountsOverdue" = false`, `"accountsOverdue" = true and (not ${active} or "accountsNextDue" is null or "accountsNextDue" >= $1)`),
-      await batched(`"confirmationOverdue" = true`, `${active} and "confirmationNextDue" < $1 and "confirmationOverdue" = false`),
-      await batched(`"confirmationOverdue" = false`, `"confirmationOverdue" = true and (not ${active} or "confirmationNextDue" is null or "confirmationNextDue" >= $1)`),
+      await batched(`"accountsOverdue" = true`, `${active} and "accountsNextDue" < $1::date and "accountsOverdue" = false`),
+      await batched(`"accountsOverdue" = false`, `"accountsOverdue" = true and (not ${active} or "accountsNextDue" is null or "accountsNextDue" >= $1::date)`),
+      await batched(`"confirmationOverdue" = true`, `${active} and "confirmationNextDue" < $1::date and "confirmationOverdue" = false`),
+      await batched(`"confirmationOverdue" = false`, `"confirmationOverdue" = true and (not ${active} or "confirmationNextDue" is null or "confirmationNextDue" >= $1::date)`),
     ];
     result.overdueRecomputed = counts.reduce((s, c) => s + c, 0);
     await touchRun(run.id);

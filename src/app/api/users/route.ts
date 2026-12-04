@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -6,6 +6,8 @@ import { hashPassword } from "@/lib/auth/password";
 import { validatePassword } from "@/lib/auth/password-policy";
 import { denyUnless } from "@/lib/auth/require";
 import { NEW_ACCOUNT_DEFAULT, validatePermissionList } from "@/lib/auth/permissions";
+import { notify } from "@/lib/mail/notify";
+import { inviteEmail } from "@/lib/mail/templates";
 import { logActivity } from "@/lib/activity";
 import { userScopeWhere } from "@/lib/staff/scope";
 import { MAX_RATE_MINOR, isCurrency } from "@/lib/staff/money";
@@ -111,6 +113,8 @@ export async function POST(request: Request) {
   });
 
   await logActivity(session, "user_created", { meta: { targetId: user.id, role: user.role, permissionCount: permissions ? (JSON.parse(permissions) as string[]).length : null, managerId } });
+
+  after(() => notify("invite", user.email, (base) => inviteEmail(base, user)));
 
   return NextResponse.json({ user });
 }

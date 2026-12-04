@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
@@ -8,6 +8,8 @@ import { clientIp } from "@/lib/auth/login-throttle";
 import { isJsonContentType, isSameOrigin, readBoundedBytes } from "@/lib/site-content/request";
 import { CAPTCHA_MESSAGES, verifyChallenge } from "@/lib/auth/captcha";
 import { logActivity } from "@/lib/activity";
+import { adminRecipients, notify } from "@/lib/mail/notify";
+import { newUserAlertEmail, welcomeEmail } from "@/lib/mail/templates";
 import { makeLogger } from "@/lib/log";
 
 const log = makeLogger("register");
@@ -16,7 +18,7 @@ const log = makeLogger("register");
 // else: the role, permission list, active flag and supervisor are fixed here, never read from the request.
 //
 // A new address and an address that is already registered get the SAME response, so this endpoint cannot be used to find out
-// who has an account. (No email is sent - none is configured - so the success text says what happens in both cases.)
+// who has an account. (The welcome email goes out after the response, to new accounts only, so the response itself reveals nothing.)
 const MAX_BODY_BYTES = 8 * 1024;
 
 const fail = (status: number, body: Record<string, unknown>, headers?: Record<string, string>) => NextResponse.json(body, { status, headers });
@@ -60,6 +62,10 @@ export async function POST(request: Request) {
       select: { id: true },
     });
     await logActivity({ userId: user.id }, "customer_registered");
+    after(async () => {
+      await notify("welcome", email, welcomeEmail);
+      await notify("new_user", adminRecipients, (base) => newUserAlertEmail(base, { name, email }));
+    });
   } catch (err) {
     if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")) {
       log.error("register.failed", { err: err instanceof Error ? err.message.slice(0, 200) : "unknown" });

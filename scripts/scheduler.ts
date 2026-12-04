@@ -61,6 +61,7 @@ import {
   statusReconcileDue,
 } from "../src/lib/jobs/dissolvedRefresh";
 import { dailyDigestDue, loadDigestConfig, runDailyDigest } from "../src/lib/digest/dailyDigest";
+import { digestMailEnabled, followUpMailEnabled, runScheduledEmails } from "../src/lib/mail/scheduled";
 import { db } from "../src/lib/db";
 import { makeLogger } from "../src/lib/log";
 
@@ -101,6 +102,7 @@ function enabledJobs(): SchedulerJob[] {
   if (OFFICER_WORKER_ENABLED) jobs.push("officer_worker");
   if (STREAM_ENABLED && !ONCE) jobs.push("stream");
   if (digestCfg.enabled) jobs.push("daily_digest");
+  if (digestMailEnabled() || followUpMailEnabled()) jobs.push("scheduled_emails");
   return jobs;
 }
 
@@ -303,6 +305,7 @@ async function tick() {
   });
   launch("daily", () => maybeRunDaily(now));
   launch("digest", () => maybeRunDailyDigest(now));
+  launch("emails", () => runScheduledEmails(now, log));
   launch("monthly", () => maybeRunMonthly(now));
 }
 
@@ -316,6 +319,7 @@ async function runOnce() {
   await maybeRunStatusReconcile(now);
   await maybeRunMonthly(now);
   await maybeRunDailyDigest(now);
+  await runScheduledEmails(now, log);
   if (OFFICER_WORKER_ENABLED && !shuttingDown) await officerRun(ONCE_OFFICER_MS, true);
 }
 
