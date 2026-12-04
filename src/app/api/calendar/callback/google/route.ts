@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
@@ -6,6 +5,7 @@ import { googleCalendarProvider } from "@/lib/calendar/providers/google";
 import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/calendar/oauth-state";
 import { syncOpenFollowUpsForUser } from "@/lib/calendar/sync-followup";
 import { logActivity } from "@/lib/activity";
+import { redirectToPath } from "@/lib/api/redirect";
 import { makeLogger } from "@/lib/log";
 
 const log = makeLogger("calendar");
@@ -16,12 +16,12 @@ const KNOWN_ERRORS = new Set(["access_denied", "invalid_callback", "connection_f
 
 export async function GET(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.redirect(new URL("/login", request.url));
+  if (!session) return redirectToPath("/login");
 
-  const settingsUrl = new URL("/settings", request.url);
+  const settingsUrl = new URL("/settings", "http://site.invalid"); // only its path and query are used (see redirectToPath)
   const fail = (code: string) => {
     settingsUrl.searchParams.set("calendarError", KNOWN_ERRORS.has(code) ? code : "connection_failed");
-    const res = NextResponse.redirect(settingsUrl);
+    const res = redirectToPath(settingsUrl.pathname + settingsUrl.search);
     res.cookies.delete({ name: OAUTH_STATE_COOKIE, path: "/api/calendar" }); // one-time use, success or not
     return res;
   };
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
   void syncOpenFollowUpsForUser(session.userId).catch((e) => log.error("calendar.backfill_failed", { userId: session.userId, error: String(e).slice(0, 300) }));
 
   settingsUrl.searchParams.set("calendarConnected", "google");
-  const res = NextResponse.redirect(settingsUrl);
+  const res = redirectToPath(settingsUrl.pathname + settingsUrl.search);
   res.cookies.delete({ name: OAUTH_STATE_COOKIE, path: "/api/calendar" });
   return res;
 }

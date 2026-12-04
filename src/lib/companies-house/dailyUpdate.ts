@@ -77,6 +77,7 @@ export async function runDailyUpdate(options: DailyUpdateOptions = {}): Promise<
           today.toISOString().slice(0, 10), // a plain date: a timestamp would be compared in the server's own timezone
         );
         total += n;
+        await touchRun(run.id); // a pass over 14M rows can take longer than the stale-run window: keep the run visibly alive
         if (n < BATCH) return total;
       }
     };
