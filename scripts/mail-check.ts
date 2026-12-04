@@ -4,6 +4,7 @@
 // Reads the same environment variables as the app (SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM,
 // APP_BASE_URL). A local .env file is read if there is one; on a server (Plesk) the variables set for the Node.js app must be
 // present in the shell you run this from. Passwords are never printed.
+import { testEmail } from "../src/lib/mail/templates";
 import { appBaseUrl, mailConfig, mailProvider, mailSettingsProblems, resendConfig, sendMail, verifyMailTransport } from "../src/lib/mail";
 
 // Same precedence as Next.js: variables already in the shell win, then .env.local, then .env.
@@ -59,12 +60,7 @@ async function main() {
     console.log("\nTo send one real test email, run: npm run mail:check -- you@example.com");
     return;
   }
-  await sendMail({
-    to,
-    subject: "DIRECTOR.LTD email test",
-    text: "This is a test message from DIRECTOR.LTD. If you can read it, the application can send email.",
-    html: "<p>This is a test message from DIRECTOR.LTD. If you can read it, the application can send email.</p>",
-  });
+  await sendMail({ to, ...testEmail() });
   console.log(`\nThe mail provider accepted a test email for ${to}. Check that inbox (and spam): only receiving it proves delivery.`);
 }
 

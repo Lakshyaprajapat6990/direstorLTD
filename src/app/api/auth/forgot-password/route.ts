@@ -8,6 +8,7 @@ import { clientIp } from "@/lib/auth/login-throttle";
 import { normaliseEmail } from "@/lib/auth/registration";
 import { isJsonContentType, isSameOrigin, readBoundedBytes } from "@/lib/site-content/request";
 import { logActivity } from "@/lib/activity";
+import { resetPasswordEmail } from "@/lib/mail/templates";
 import { makeLogger } from "@/lib/log";
 
 const log = makeLogger("recovery");
@@ -52,12 +53,7 @@ export async function POST(request: Request) {
       if (!issued) return;
       const link = `${base}/reset-password#token=${issued}`;
       const minutes = Math.round(RESET_TOKEN_TTL_MS / 60_000);
-      await sendMail({
-        to: email,
-        subject: "Reset your DIRECTOR.LTD password",
-        text: `Someone asked to reset the password for this DIRECTOR.LTD account.\n\nTo choose a new password, open this link within ${minutes} minutes:\n${link}\n\nThe link works once. If you did not ask for this, ignore this email: your password has not changed.\n\nDIRECTOR.LTD will never ask you to email your password.`,
-        html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;color:#0f172a"><h2 style="color:#1e1b4b">Reset your password</h2><p>Someone asked to reset the password for this DIRECTOR.LTD account.</p><p><a href="${link}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Choose a new password</a></p><p style="font-size:13px;color:#475569">This link works once and expires in ${minutes} minutes. If the button does not work, copy this address into your browser:<br><span style="word-break:break-all">${link}</span></p><p style="font-size:13px;color:#475569">If you did not ask for this, ignore this email: your password has not changed. DIRECTOR.LTD will never ask you to email your password.</p></div>`,
-      });
+      await sendMail({ to: email, ...resetPasswordEmail(link, minutes) });
       await logActivity({ userId: user.id }, "password_reset_requested");
     } catch (err) {
       // Never log the token, the address or the link. A token that could not be mailed is withdrawn.
