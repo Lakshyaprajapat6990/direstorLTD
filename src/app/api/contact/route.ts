@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { isMailConfigured, sendMail } from "@/lib/mail";
+import { appBaseUrl, isMailConfigured, sendMail } from "@/lib/mail";
 import { adminRecipients } from "@/lib/mail/notify";
-import { contactEmail } from "@/lib/mail/templates";
+import { contactEmail, contactThanksEmail } from "@/lib/mail/templates";
 import { CAPTCHA_MESSAGES, verifyChallenge } from "@/lib/auth/captcha";
 import { clientIp } from "@/lib/auth/login-throttle";
 import { isJsonContentType, isSameOrigin, readBoundedBytes } from "@/lib/site-content/request";
@@ -51,6 +51,16 @@ export async function POST(request: Request) {
       accepted++;
     } catch (err) {
       log.error("contact.mail_failed", { code: (err as { code?: string }).code ?? "ERROR" });
+    }
+  }
+  if (!accepted) return fail(502, "Your message could not be sent. Please try again later.");
+  // The visitor's copy is a courtesy: if it fails, the message itself has still reached us.
+  const base = appBaseUrl();
+  if (base) {
+    try {
+      await sendMail({ to: parsed.data.email, ...contactThanksEmail(base) });
+    } catch (err) {
+      log.error("contact.thanks_failed", { code: (err as { code?: string }).code ?? "ERROR" });
     }
   }
   return accepted ? NextResponse.json({ ok: true }) : fail(502, "Your message could not be sent. Please try again later.");

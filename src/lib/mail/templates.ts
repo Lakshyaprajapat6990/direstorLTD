@@ -188,6 +188,18 @@ export const contactEmail = (m: { name: string; email: string; message: string }
     footnote: "Reply to this email to answer the visitor directly.",
   });
 
+// To the visitor. Deliberately WITHOUT their message or name: anyone can type another person's address into the form, so this email
+// must carry nothing a stranger wrote (otherwise the form would let anyone send their own text from our address).
+export const contactThanksEmail = (base: string) =>
+  render({
+    theme: THEMES.contact,
+    subject: "We received your message",
+    title: "Thank you for contacting us",
+    paragraphs: ["We have received your message and will reply to this email address as soon as we can."],
+    link: { label: "Visit DIRECTOR.LTD", url: base },
+    footnote: "Did not send us a message? You can ignore this email.",
+  });
+
 export const testEmail = () =>
   render({
     theme: THEMES.test,

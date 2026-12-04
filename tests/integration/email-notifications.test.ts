@@ -76,6 +76,9 @@ test("contact form: reaches Super Admins with the visitor as Reply-To; bad, cros
   assert.equal(inbox(boss.email, "Website contact form message").length, 0);
   assert.equal((await post("/api/contact", { ...msg, ...captchaFields() })).status, 200);
   assert.match((await arrives(boss.email, "Website contact form message")).raw, new RegExp(`Reply-To: ${from}`));
+  const thanks = await arrives(from, "We received your message");
+  assert.ok(!thanks.text.includes("I have a question") && !thanks.text.includes("Visitor"), "the visitor's copy carries nothing they typed");
+  assert.equal(inbox(from, "We received your message").length, 1);
   assert.match(await fetch(`${BASE}/contact`).then((r) => r.text()), /contact-message/);
 });
 
