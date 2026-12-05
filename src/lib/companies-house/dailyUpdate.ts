@@ -65,30 +65,28 @@ export async function runDailyUpdate(options: DailyUpdateOptions = {}): Promise<
     // 1. Overdue flags. A company is late only while it is live (active) and
     // its due date has passed; the flag clears again once the date moves on.
     const today = utcToday();
-    // On a 14M-row table one UPDATE per flag runs for hours and locks rows the website and other jobs need (four of them in
-    // parallel also block each other). So: one flag at a time, in small batches, each its own short transaction.
-    const BATCH = 5000;
-    const batched = async (setSql: string, whereSql: string) => {
-      let total = 0;
-      for (;;) {
-        const n = await db.$executeRawUnsafe(
-          `update "Company" set ${setSql}, "updatedAt" = now()
-           where ctid in (select ctid from "Company" where ${whereSql} limit ${BATCH})`,
-          today.toISOString().slice(0, 10), // a plain date: a timestamp would be compared in the server's own timezone
-        );
-        total += n;
-        await touchRun(run.id); // a pass over 14M rows can take longer than the stale-run window: keep the run visibly alive
-        if (n < BATCH) return total;
-      }
-    };
-    const active = `"status"::text = 'active'`;
-    const counts = [
-      await batched(`"accountsOverdue" = true`, `${active} and "accountsNextDue" < $1::date and "accountsOverdue" = false`),
-      await batched(`"accountsOverdue" = false`, `"accountsOverdue" = true and (not ${active} or "accountsNextDue" is null or "accountsNextDue" >= $1::date)`),
-      await batched(`"confirmationOverdue" = true`, `${active} and "confirmationNextDue" < $1::date and "confirmationOverdue" = false`),
-      await batched(`"confirmationOverdue" = false`, `"confirmationOverdue" = true and (not ${active} or "confirmationNextDue" is null or "confirmationNextDue" >= $1::date)`),
-    ];
-    result.overdueRecomputed = counts.reduce((s, c) => s + c, 0);
+    // ONE pass over the table in the order it is stored on disk, 1,000 pages (about 8 MB) per step: each step reads only its own
+    // slice (a TID range scan) and rewrites only the rows whose flags actually change, in a short transaction of its own.
+    // (Searching the whole 14M-row table for "rows still to change" on every step instead made the server so busy that it stopped
+    // answering.) A row rewritten during the pass moves to a later page with its flags already right, so seeing it again changes
+    // nothing. A short pause between steps leaves room for the website. Late = live (active) AND the due date has passed.
+    const PAGES_PER_STEP = 1000;
+    const PAUSE_MS = Number(process.env.DAILY_OVERDUE_PAUSE_MS ?? 100);
+    const day = today.toISOString().slice(0, 10); // a plain date: a timestamp would be compared in the server's own timezone
+    const flag = (due: string) => `coalesce("status"::text = 'active' and "${due}" < $3::date, false)`;
+    const [{ pages }] = await db.$queryRawUnsafe<{ pages: number }[]>(`select (pg_relation_size('"Company"') / current_setting('block_size')::int)::int as pages`);
+    let changed = 0;
+    for (let from = 0; from < pages; from += PAGES_PER_STEP) {
+      changed += await db.$executeRawUnsafe(
+        `update "Company" set "accountsOverdue" = ${flag("accountsNextDue")}, "confirmationOverdue" = ${flag("confirmationNextDue")}, "updatedAt" = now()
+         where ctid >= format('(%s,0)', $1::int)::tid and ctid < format('(%s,0)', $2::int)::tid
+           and ("accountsOverdue" <> ${flag("accountsNextDue")} or "confirmationOverdue" <> ${flag("confirmationNextDue")})`,
+        from, from + PAGES_PER_STEP, day,
+      );
+      await touchRun(run.id);
+      if (PAUSE_MS > 0) await new Promise((r) => setTimeout(r, PAUSE_MS));
+    }
+    result.overdueRecomputed = changed;
     await touchRun(run.id);
 
     // 2. Pending DS01/DS02 events.
