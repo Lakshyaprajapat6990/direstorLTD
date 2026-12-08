@@ -15,7 +15,7 @@ const navLink = "rounded-sm focus-ring";
 export function LegalPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-800">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="site-header border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 rounded-md focus-ring">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">DL</span>

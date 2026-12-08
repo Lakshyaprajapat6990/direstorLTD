@@ -1,32 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a2260;
-  --brand: #1a56e8;
-  --brand-dark: #1445c2;
+  /* Sister-company dark theme, matched to UK.company (navy background, light text, blue accents). */
+  --background: #061431;
+  --foreground: #f1f5ff;
+  --brand: #3b82f6;
+  --brand-dark: #2563eb;
+  color-scheme: dark;
 }
 
-@theme inline {
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
-  /* Product palette: royal blue for actions and deep navy for headings/text (replaces Tailwind's indigo + slate-900),
-     so every screen shares the public landing page's blue/navy language. */
-  --color-indigo-50: #eef4ff;
-  --color-indigo-100: #dce8ff;
-  --color-indigo-200: #bcd2ff;
-  --color-indigo-300: #8fb3ff;
-  --color-indigo-400: #5a8bff;
-  --color-indigo-500: #2f6bff;
-  --color-indigo-600: #1a56e8;
-  --color-indigo-700: #1445c2;
-  --color-indigo-800: #123a9c;
-  --color-indigo-900: #0b2a6f;
-  --color-indigo-950: #081b4a;
-  --color-slate-900: #0a2260;
-  --color-slate-950: #061746;
+  /* UK.company colours. The neutral (slate) scale is flipped for a dark site: 50-200 are navy surfaces and lines,
+     700-950 are light text. "white" means a card surface; real white text is restored below. Pale colour tints
+     (red-50, emerald-100 ...) become dark tints of the same colour. */
+  --color-white: #0c1c3a;
+  --color-slate-50: #0a1936;
+  --color-slate-100: #102448;
+  --color-slate-200: #1c3260;
+  --color-slate-300: #2a4372;
+  --color-slate-400: #6b7fa3;
+  --color-slate-500: #8799b8;
+  --color-slate-600: #a3b3cf;
+  --color-slate-700: #b6c3db;
+  --color-slate-800: #dbe4f3;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #ffffff;
+  --color-red-50: color-mix(in srgb, #ef4444 14%, #0c1c3a);
+  --color-red-100: color-mix(in srgb, #ef4444 22%, #0c1c3a);
+  --color-red-200: color-mix(in srgb, #ef4444 34%, #0c1c3a);
+  --color-emerald-50: color-mix(in srgb, #10b981 14%, #0c1c3a);
+  --color-emerald-100: color-mix(in srgb, #10b981 22%, #0c1c3a);
+  --color-emerald-200: color-mix(in srgb, #10b981 34%, #0c1c3a);
+  --color-amber-50: color-mix(in srgb, #f59e0b 14%, #0c1c3a);
+  --color-amber-100: color-mix(in srgb, #f59e0b 22%, #0c1c3a);
+  --color-amber-200: color-mix(in srgb, #f59e0b 34%, #0c1c3a);
+  --color-violet-50: color-mix(in srgb, #8b5cf6 14%, #0c1c3a);
+  --color-violet-100: color-mix(in srgb, #8b5cf6 22%, #0c1c3a);
+  --color-violet-200: color-mix(in srgb, #8b5cf6 34%, #0c1c3a);
+  --color-blue-50: color-mix(in srgb, #3b82f6 14%, #0c1c3a);
+  --color-blue-100: color-mix(in srgb, #3b82f6 22%, #0c1c3a);
+  --color-blue-200: color-mix(in srgb, #3b82f6 34%, #0c1c3a);
+  --color-sky-50: color-mix(in srgb, #0ea5e9 14%, #0c1c3a);
+  --color-sky-100: color-mix(in srgb, #0ea5e9 22%, #0c1c3a);
+  --color-sky-200: color-mix(in srgb, #0ea5e9 34%, #0c1c3a);
+  --color-green-50: color-mix(in srgb, #22c55e 14%, #0c1c3a);
+  --color-green-100: color-mix(in srgb, #22c55e 22%, #0c1c3a);
+  --color-green-200: color-mix(in srgb, #22c55e 34%, #0c1c3a);
+  --color-indigo-50: color-mix(in srgb, #3b82f6 14%, #0c1c3a);
+  --color-indigo-100: color-mix(in srgb, #3b82f6 22%, #0c1c3a);
+  --color-indigo-200: color-mix(in srgb, #3b82f6 34%, #0c1c3a);
+  --color-indigo-300: #93c5fd;
+  --color-indigo-400: #60a5fa;
+  --color-indigo-500: #2563eb;
+  --color-indigo-600: #3b82f6;
+  --color-indigo-700: #2563eb;
+  --color-indigo-800: #1d4ed8;
+  --color-indigo-900: #0a1f44;
+  --color-indigo-950: #061431;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -47,12 +81,12 @@ body {
 }
 
 * {
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #2a4372 transparent;
 }
 
 ::selection {
-  background: #bcd2ff;
-  color: #081b4a;
+  background: #1d4ed8;
+  color: #ffffff;
 }
 
 /* DIRECTOR.LTD wordmark dot (see components/brand/BrandDot.tsx): a flat red circle that sits where the full stop would.
@@ -341,4 +375,187 @@ body {
 [data-fit-stat] > p:first-child {
   white-space: nowrap;
   font-size: clamp(1.1rem, calc(100cqw / 5.62), 1.875rem);
+}
+
+/* Dark theme text colours (outside any layer, so they win over the utilities above). */
+.text-white:not(.app-light *), .hover\:text-white:hover:not(.app-light *), .focus\:text-white:focus:not(.app-light *), .group:hover .group-hover\:text-white:not(.app-light *) { color: #ffffff; }
+.text-red-50:not(.app-light *), .hover\:text-red-50:hover:not(.app-light *), .focus\:text-red-50:focus:not(.app-light *), .group:hover .group-hover\:text-red-50:not(.app-light *) { color: #fef2f2; }
+.text-red-100:not(.app-light *), .hover\:text-red-100:hover:not(.app-light *), .focus\:text-red-100:focus:not(.app-light *), .group:hover .group-hover\:text-red-100:not(.app-light *) { color: #fee2e2; }
+.text-red-200:not(.app-light *), .hover\:text-red-200:hover:not(.app-light *), .focus\:text-red-200:focus:not(.app-light *), .group:hover .group-hover\:text-red-200:not(.app-light *) { color: #fecaca; }
+.text-red-600:not(.app-light *), .hover\:text-red-600:hover:not(.app-light *), .focus\:text-red-600:focus:not(.app-light *), .group:hover .group-hover\:text-red-600:not(.app-light *) { color: color-mix(in srgb, #ef4444 72%, #ffffff); }
+.text-red-700:not(.app-light *), .hover\:text-red-700:hover:not(.app-light *), .focus\:text-red-700:focus:not(.app-light *), .group:hover .group-hover\:text-red-700:not(.app-light *) { color: color-mix(in srgb, #ef4444 58%, #ffffff); }
+.text-red-800:not(.app-light *), .hover\:text-red-800:hover:not(.app-light *), .focus\:text-red-800:focus:not(.app-light *), .group:hover .group-hover\:text-red-800:not(.app-light *) { color: color-mix(in srgb, #ef4444 48%, #ffffff); }
+.text-red-900:not(.app-light *), .hover\:text-red-900:hover:not(.app-light *), .focus\:text-red-900:focus:not(.app-light *), .group:hover .group-hover\:text-red-900:not(.app-light *) { color: color-mix(in srgb, #ef4444 38%, #ffffff); }
+.text-red-950:not(.app-light *), .hover\:text-red-950:hover:not(.app-light *), .focus\:text-red-950:focus:not(.app-light *), .group:hover .group-hover\:text-red-950:not(.app-light *) { color: color-mix(in srgb, #ef4444 32%, #ffffff); }
+.text-emerald-50:not(.app-light *), .hover\:text-emerald-50:hover:not(.app-light *), .focus\:text-emerald-50:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-50:not(.app-light *) { color: #ecfdf5; }
+.text-emerald-100:not(.app-light *), .hover\:text-emerald-100:hover:not(.app-light *), .focus\:text-emerald-100:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-100:not(.app-light *) { color: #d1fae5; }
+.text-emerald-200:not(.app-light *), .hover\:text-emerald-200:hover:not(.app-light *), .focus\:text-emerald-200:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-200:not(.app-light *) { color: #a7f3d0; }
+.text-emerald-600:not(.app-light *), .hover\:text-emerald-600:hover:not(.app-light *), .focus\:text-emerald-600:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-600:not(.app-light *) { color: color-mix(in srgb, #10b981 72%, #ffffff); }
+.text-emerald-700:not(.app-light *), .hover\:text-emerald-700:hover:not(.app-light *), .focus\:text-emerald-700:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-700:not(.app-light *) { color: color-mix(in srgb, #10b981 58%, #ffffff); }
+.text-emerald-800:not(.app-light *), .hover\:text-emerald-800:hover:not(.app-light *), .focus\:text-emerald-800:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-800:not(.app-light *) { color: color-mix(in srgb, #10b981 48%, #ffffff); }
+.text-emerald-900:not(.app-light *), .hover\:text-emerald-900:hover:not(.app-light *), .focus\:text-emerald-900:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-900:not(.app-light *) { color: color-mix(in srgb, #10b981 38%, #ffffff); }
+.text-emerald-950:not(.app-light *), .hover\:text-emerald-950:hover:not(.app-light *), .focus\:text-emerald-950:focus:not(.app-light *), .group:hover .group-hover\:text-emerald-950:not(.app-light *) { color: color-mix(in srgb, #10b981 32%, #ffffff); }
+.text-amber-50:not(.app-light *), .hover\:text-amber-50:hover:not(.app-light *), .focus\:text-amber-50:focus:not(.app-light *), .group:hover .group-hover\:text-amber-50:not(.app-light *) { color: #fffbeb; }
+.text-amber-100:not(.app-light *), .hover\:text-amber-100:hover:not(.app-light *), .focus\:text-amber-100:focus:not(.app-light *), .group:hover .group-hover\:text-amber-100:not(.app-light *) { color: #fef3c7; }
+.text-amber-200:not(.app-light *), .hover\:text-amber-200:hover:not(.app-light *), .focus\:text-amber-200:focus:not(.app-light *), .group:hover .group-hover\:text-amber-200:not(.app-light *) { color: #fde68a; }
+.text-amber-600:not(.app-light *), .hover\:text-amber-600:hover:not(.app-light *), .focus\:text-amber-600:focus:not(.app-light *), .group:hover .group-hover\:text-amber-600:not(.app-light *) { color: color-mix(in srgb, #f59e0b 72%, #ffffff); }
+.text-amber-700:not(.app-light *), .hover\:text-amber-700:hover:not(.app-light *), .focus\:text-amber-700:focus:not(.app-light *), .group:hover .group-hover\:text-amber-700:not(.app-light *) { color: color-mix(in srgb, #f59e0b 58%, #ffffff); }
+.text-amber-800:not(.app-light *), .hover\:text-amber-800:hover:not(.app-light *), .focus\:text-amber-800:focus:not(.app-light *), .group:hover .group-hover\:text-amber-800:not(.app-light *) { color: color-mix(in srgb, #f59e0b 48%, #ffffff); }
+.text-amber-900:not(.app-light *), .hover\:text-amber-900:hover:not(.app-light *), .focus\:text-amber-900:focus:not(.app-light *), .group:hover .group-hover\:text-amber-900:not(.app-light *) { color: color-mix(in srgb, #f59e0b 38%, #ffffff); }
+.text-amber-950:not(.app-light *), .hover\:text-amber-950:hover:not(.app-light *), .focus\:text-amber-950:focus:not(.app-light *), .group:hover .group-hover\:text-amber-950:not(.app-light *) { color: color-mix(in srgb, #f59e0b 32%, #ffffff); }
+.text-violet-50:not(.app-light *), .hover\:text-violet-50:hover:not(.app-light *), .focus\:text-violet-50:focus:not(.app-light *), .group:hover .group-hover\:text-violet-50:not(.app-light *) { color: #f5f3ff; }
+.text-violet-100:not(.app-light *), .hover\:text-violet-100:hover:not(.app-light *), .focus\:text-violet-100:focus:not(.app-light *), .group:hover .group-hover\:text-violet-100:not(.app-light *) { color: #ede9fe; }
+.text-violet-200:not(.app-light *), .hover\:text-violet-200:hover:not(.app-light *), .focus\:text-violet-200:focus:not(.app-light *), .group:hover .group-hover\:text-violet-200:not(.app-light *) { color: #ddd6fe; }
+.text-violet-600:not(.app-light *), .hover\:text-violet-600:hover:not(.app-light *), .focus\:text-violet-600:focus:not(.app-light *), .group:hover .group-hover\:text-violet-600:not(.app-light *) { color: color-mix(in srgb, #8b5cf6 72%, #ffffff); }
+.text-violet-700:not(.app-light *), .hover\:text-violet-700:hover:not(.app-light *), .focus\:text-violet-700:focus:not(.app-light *), .group:hover .group-hover\:text-violet-700:not(.app-light *) { color: color-mix(in srgb, #8b5cf6 58%, #ffffff); }
+.text-violet-800:not(.app-light *), .hover\:text-violet-800:hover:not(.app-light *), .focus\:text-violet-800:focus:not(.app-light *), .group:hover .group-hover\:text-violet-800:not(.app-light *) { color: color-mix(in srgb, #8b5cf6 48%, #ffffff); }
+.text-violet-900:not(.app-light *), .hover\:text-violet-900:hover:not(.app-light *), .focus\:text-violet-900:focus:not(.app-light *), .group:hover .group-hover\:text-violet-900:not(.app-light *) { color: color-mix(in srgb, #8b5cf6 38%, #ffffff); }
+.text-violet-950:not(.app-light *), .hover\:text-violet-950:hover:not(.app-light *), .focus\:text-violet-950:focus:not(.app-light *), .group:hover .group-hover\:text-violet-950:not(.app-light *) { color: color-mix(in srgb, #8b5cf6 32%, #ffffff); }
+.text-blue-50:not(.app-light *), .hover\:text-blue-50:hover:not(.app-light *), .focus\:text-blue-50:focus:not(.app-light *), .group:hover .group-hover\:text-blue-50:not(.app-light *) { color: #eff6ff; }
+.text-blue-100:not(.app-light *), .hover\:text-blue-100:hover:not(.app-light *), .focus\:text-blue-100:focus:not(.app-light *), .group:hover .group-hover\:text-blue-100:not(.app-light *) { color: #dbeafe; }
+.text-blue-200:not(.app-light *), .hover\:text-blue-200:hover:not(.app-light *), .focus\:text-blue-200:focus:not(.app-light *), .group:hover .group-hover\:text-blue-200:not(.app-light *) { color: #bfdbfe; }
+.text-blue-600:not(.app-light *), .hover\:text-blue-600:hover:not(.app-light *), .focus\:text-blue-600:focus:not(.app-light *), .group:hover .group-hover\:text-blue-600:not(.app-light *) { color: color-mix(in srgb, #3b82f6 72%, #ffffff); }
+.text-blue-700:not(.app-light *), .hover\:text-blue-700:hover:not(.app-light *), .focus\:text-blue-700:focus:not(.app-light *), .group:hover .group-hover\:text-blue-700:not(.app-light *) { color: color-mix(in srgb, #3b82f6 58%, #ffffff); }
+.text-blue-800:not(.app-light *), .hover\:text-blue-800:hover:not(.app-light *), .focus\:text-blue-800:focus:not(.app-light *), .group:hover .group-hover\:text-blue-800:not(.app-light *) { color: color-mix(in srgb, #3b82f6 48%, #ffffff); }
+.text-blue-900:not(.app-light *), .hover\:text-blue-900:hover:not(.app-light *), .focus\:text-blue-900:focus:not(.app-light *), .group:hover .group-hover\:text-blue-900:not(.app-light *) { color: color-mix(in srgb, #3b82f6 38%, #ffffff); }
+.text-blue-950:not(.app-light *), .hover\:text-blue-950:hover:not(.app-light *), .focus\:text-blue-950:focus:not(.app-light *), .group:hover .group-hover\:text-blue-950:not(.app-light *) { color: color-mix(in srgb, #3b82f6 32%, #ffffff); }
+.text-sky-50:not(.app-light *), .hover\:text-sky-50:hover:not(.app-light *), .focus\:text-sky-50:focus:not(.app-light *), .group:hover .group-hover\:text-sky-50:not(.app-light *) { color: #f0f9ff; }
+.text-sky-100:not(.app-light *), .hover\:text-sky-100:hover:not(.app-light *), .focus\:text-sky-100:focus:not(.app-light *), .group:hover .group-hover\:text-sky-100:not(.app-light *) { color: #e0f2fe; }
+.text-sky-200:not(.app-light *), .hover\:text-sky-200:hover:not(.app-light *), .focus\:text-sky-200:focus:not(.app-light *), .group:hover .group-hover\:text-sky-200:not(.app-light *) { color: #bae6fd; }
+.text-sky-600:not(.app-light *), .hover\:text-sky-600:hover:not(.app-light *), .focus\:text-sky-600:focus:not(.app-light *), .group:hover .group-hover\:text-sky-600:not(.app-light *) { color: color-mix(in srgb, #0ea5e9 72%, #ffffff); }
+.text-sky-700:not(.app-light *), .hover\:text-sky-700:hover:not(.app-light *), .focus\:text-sky-700:focus:not(.app-light *), .group:hover .group-hover\:text-sky-700:not(.app-light *) { color: color-mix(in srgb, #0ea5e9 58%, #ffffff); }
+.text-sky-800:not(.app-light *), .hover\:text-sky-800:hover:not(.app-light *), .focus\:text-sky-800:focus:not(.app-light *), .group:hover .group-hover\:text-sky-800:not(.app-light *) { color: color-mix(in srgb, #0ea5e9 48%, #ffffff); }
+.text-sky-900:not(.app-light *), .hover\:text-sky-900:hover:not(.app-light *), .focus\:text-sky-900:focus:not(.app-light *), .group:hover .group-hover\:text-sky-900:not(.app-light *) { color: color-mix(in srgb, #0ea5e9 38%, #ffffff); }
+.text-sky-950:not(.app-light *), .hover\:text-sky-950:hover:not(.app-light *), .focus\:text-sky-950:focus:not(.app-light *), .group:hover .group-hover\:text-sky-950:not(.app-light *) { color: color-mix(in srgb, #0ea5e9 32%, #ffffff); }
+.text-green-50:not(.app-light *), .hover\:text-green-50:hover:not(.app-light *), .focus\:text-green-50:focus:not(.app-light *), .group:hover .group-hover\:text-green-50:not(.app-light *) { color: #f0fdf4; }
+.text-green-100:not(.app-light *), .hover\:text-green-100:hover:not(.app-light *), .focus\:text-green-100:focus:not(.app-light *), .group:hover .group-hover\:text-green-100:not(.app-light *) { color: #dcfce7; }
+.text-green-200:not(.app-light *), .hover\:text-green-200:hover:not(.app-light *), .focus\:text-green-200:focus:not(.app-light *), .group:hover .group-hover\:text-green-200:not(.app-light *) { color: #bbf7d0; }
+.text-green-600:not(.app-light *), .hover\:text-green-600:hover:not(.app-light *), .focus\:text-green-600:focus:not(.app-light *), .group:hover .group-hover\:text-green-600:not(.app-light *) { color: color-mix(in srgb, #22c55e 72%, #ffffff); }
+.text-green-700:not(.app-light *), .hover\:text-green-700:hover:not(.app-light *), .focus\:text-green-700:focus:not(.app-light *), .group:hover .group-hover\:text-green-700:not(.app-light *) { color: color-mix(in srgb, #22c55e 58%, #ffffff); }
+.text-green-800:not(.app-light *), .hover\:text-green-800:hover:not(.app-light *), .focus\:text-green-800:focus:not(.app-light *), .group:hover .group-hover\:text-green-800:not(.app-light *) { color: color-mix(in srgb, #22c55e 48%, #ffffff); }
+.text-green-900:not(.app-light *), .hover\:text-green-900:hover:not(.app-light *), .focus\:text-green-900:focus:not(.app-light *), .group:hover .group-hover\:text-green-900:not(.app-light *) { color: color-mix(in srgb, #22c55e 38%, #ffffff); }
+.text-green-950:not(.app-light *), .hover\:text-green-950:hover:not(.app-light *), .focus\:text-green-950:focus:not(.app-light *), .group:hover .group-hover\:text-green-950:not(.app-light *) { color: color-mix(in srgb, #22c55e 32%, #ffffff); }
+.text-indigo-50:not(.app-light *), .hover\:text-indigo-50:hover:not(.app-light *), .focus\:text-indigo-50:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-50:not(.app-light *) { color: #eff6ff; }
+.text-indigo-100:not(.app-light *), .hover\:text-indigo-100:hover:not(.app-light *), .focus\:text-indigo-100:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-100:not(.app-light *) { color: #dbeafe; }
+.text-indigo-200:not(.app-light *), .hover\:text-indigo-200:hover:not(.app-light *), .focus\:text-indigo-200:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-200:not(.app-light *) { color: #bfdbfe; }
+.text-indigo-600:not(.app-light *), .hover\:text-indigo-600:hover:not(.app-light *), .focus\:text-indigo-600:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-600:not(.app-light *) { color: color-mix(in srgb, #3b82f6 72%, #ffffff); }
+.text-indigo-700:not(.app-light *), .hover\:text-indigo-700:hover:not(.app-light *), .focus\:text-indigo-700:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-700:not(.app-light *) { color: color-mix(in srgb, #3b82f6 58%, #ffffff); }
+.text-indigo-800:not(.app-light *), .hover\:text-indigo-800:hover:not(.app-light *), .focus\:text-indigo-800:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-800:not(.app-light *) { color: color-mix(in srgb, #3b82f6 48%, #ffffff); }
+.text-indigo-900:not(.app-light *), .hover\:text-indigo-900:hover:not(.app-light *), .focus\:text-indigo-900:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-900:not(.app-light *) { color: #ffffff; }
+.text-indigo-950:not(.app-light *), .hover\:text-indigo-950:hover:not(.app-light *), .focus\:text-indigo-950:focus:not(.app-light *), .group:hover .group-hover\:text-indigo-950:not(.app-light *) { color: #ffffff; }
+.border-white, .ring-white { border-color: #ffffff; --tw-ring-color: #ffffff; }
+
+/* Red header, same as the sister site UK.company (#c8102e, white text, white buttons with red text). */
+.site-header {
+  background: #c8102e;
+  border-color: rgb(255 255 255 / 0.18);
+  box-shadow: 0 8px 28px rgb(140 10 30 / 0.28);
+  color: #ffffff;
+}
+.site-header :is(a, button, span, p, div, svg, label) {
+  color: #ffffff;
+}
+.site-header :is(a, button):hover {
+  background-color: rgb(255 255 255 / 0.14);
+}
+.site-header .brand-dot {
+  background: #ffffff;
+}
+/* Logo tile and solid (blue) buttons: white with red text, like UK.company's call-to-action button. */
+.site-header :is(.bg-indigo-600, .bg-indigo-500, .bg-brand),
+.site-header :is(.bg-indigo-600, .bg-indigo-500, .bg-brand) * {
+  background-color: #ffffff;
+  color: #c8102e;
+}
+.site-header :is(.bg-indigo-600, .bg-indigo-500, .bg-brand):hover {
+  background-color: #fde8eb;
+}
+/* Outlined buttons and boxes: transparent with a white border. */
+.site-header :is(.border, .border-b, .border-t, .ring-1) {
+  border-color: rgb(255 255 255 / 0.45);
+}
+.site-header :is(input, select, textarea) {
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+.site-header ::placeholder {
+  color: rgb(255 255 255 / 0.7);
+}
+.site-header .bg-white {
+  background-color: transparent;
+}
+
+/* All headings (h1-h6) in white, like UK.company. !important because the headings carry their own colour classes; a
+   highlighted word inside a heading (its own span) keeps its colour. */
+:is(h1, h2, h3, h4, h5, h6):not(.app-light *),
+:is(h1, h2, h3, h4, h5, h6):not(.app-light *) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* The one blue part of the home page heading ("Research & CRM"); every other heading word stays white. */
+h1 .hero-accent,
+h1 .hero-accent * {
+  color: #3b82f6 !important;
+  -webkit-text-fill-color: #3b82f6;
+}
+
+/* Logged-in app: light pages like UK.company's inside pages (light grey page, white cards, dark text, blue accents).
+   The dark theme above is for the public pages only; these restore the light colours inside the app. */
+.app-light {
+  color-scheme: light;
+  color: #0f172a;
+  --color-white: #ffffff;
+  --color-slate-50: #f4f7fc;
+  --color-slate-100: #eef2f8;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ede9fe;
+  --color-violet-200: #ddd6fe;
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-indigo-50: #eff6ff;
+  --color-indigo-100: #dbeafe;
+  --color-indigo-200: #bfdbfe;
+}
+
+/* UK.company light-page details: cards with a soft border and shadow, blue prices/links. */
+.app-light .rounded-xl.border.bg-white,
+.app-light .rounded-2xl.border.bg-white,
+.app-light .rounded-lg.border.bg-white {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.04);
+}
+
+/* Light boxes inside the red header (company count, avatar circle): see-through white, so the white text stays readable. */
+.site-header :is(.bg-slate-50, .bg-slate-100, .bg-slate-200) {
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+/* The DIRECTOR.LTD wordmark in the red header is always white. */
+.site-header a:not(.bg-indigo-600) :is(span, p):not(.bg-indigo-600, .bg-slate-50, .bg-slate-100, .bg-slate-200) {
+  color: #ffffff !important;
 }

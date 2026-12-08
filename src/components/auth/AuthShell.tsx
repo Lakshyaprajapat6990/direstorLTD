@@ -61,7 +61,7 @@ const BARS = ["h-5", "h-8", "h-6", "h-10", "h-7", "h-9", "h-4"];
 function DataPreview() {
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-[34rem] pb-10 [@media(max-height:780px)]:pb-0">
-      <div className="origin-left rounded-2xl bg-slate-950/30 shadow-2xl shadow-indigo-950/50 ring-1 ring-white/20 backdrop-blur-sm [transform:perspective(1400px)_rotateY(-9deg)_rotateX(3deg)]">
+      <div className="origin-left rounded-2xl bg-black/30 shadow-2xl shadow-indigo-950/50 ring-1 ring-white/20 backdrop-blur-sm [transform:perspective(1400px)_rotateY(-9deg)_rotateX(3deg)]">
         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />

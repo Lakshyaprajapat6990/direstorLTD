@@ -53,7 +53,7 @@ export function PreviewCookieNotice() {
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="preview-cookie-title" aria-describedby="preview-cookie-desc" className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 id="preview-cookie-title" className="flex items-center gap-2 text-base font-semibold text-slate-900">

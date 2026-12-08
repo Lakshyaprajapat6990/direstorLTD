@@ -219,7 +219,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
         <div className="mx-auto max-w-6xl px-6 pb-10 pt-8 text-center sm:pb-12 sm:pt-10 lg:pt-12">
           <h1 className="mx-auto max-w-5xl text-balance text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-indigo-900 min-[400px]:text-[2.5rem] sm:text-5xl lg:text-6xl xl:text-[4.25rem] xl:leading-[1.06]" style={hs("hero.heading")} {...ed("hero.heading")}>
             {leadPart("hero.heading", <HeroWords words={leadWords} start={0} />)}
-            <span className="text-indigo-600" style={accent("hero.heading")}><HeroWords words={splitWords(c.hero.heading.accent)} start={leadWords.length} /></span>
+            <span className="hero-accent text-indigo-600" style={accent("hero.heading")}><HeroWords words={splitWords(c.hero.heading.accent)} start={leadWords.length} /></span>
           </h1>
           <RichP value={c.hero.intro} attrs={ed("hero.intro")} className="motion-fade-up mx-auto mt-5 [animation-delay:420ms] max-w-2xl text-base leading-relaxed text-slate-500 sm:mt-6 sm:text-lg" />
           <div className="motion-fade-up mt-6 flex flex-col items-center justify-center gap-3 [animation-delay:520ms] sm:mt-8 sm:flex-row" style={row("hero.buttons")}>

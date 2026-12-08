@@ -174,7 +174,7 @@ export function BuilderExportMenu({
             aria-label="Export results"
             onKeyDown={onMenuKey}
             style={{ position: "fixed", left: pos.left, top: "top" in pos ? pos.top : undefined, bottom: "bottom" in pos ? pos.bottom : undefined, width: MENU_W, maxHeight: pos.maxHeight }}
-            className="z-50 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-md ring-1 ring-slate-900/5"
+            className="app-light z-50 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-md ring-1 ring-slate-900/5"
           >
             {items.map(({ kind, ext, icon: Icon, hint }) => (
               <button

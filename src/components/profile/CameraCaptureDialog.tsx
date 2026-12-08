@@ -144,7 +144,7 @@ export function CameraCaptureDialog({ onClose, onUse }: { onClose: () => void; o
   }, [close, phase]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="camera-title" className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 id="camera-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -156,7 +156,7 @@ export function CameraCaptureDialog({ onClose, onUse }: { onClose: () => void; o
         </div>
 
         <div className="p-4">
-          <div className="relative aspect-square overflow-hidden rounded-xl bg-slate-900">
+          <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
             <video ref={videoRef} playsInline muted autoPlay aria-label="Live camera preview" className={`h-full w-full -scale-x-100 object-cover ${phase === "live" ? "" : "invisible"}`} />
             {phase === "captured" && shot && (
               // eslint-disable-next-line @next/next/no-img-element -- a local blob preview, not an optimisable asset

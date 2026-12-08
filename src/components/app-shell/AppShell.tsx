@@ -67,8 +67,8 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(900px_420px_at_50%_-120px,rgba(47,107,255,0.07),transparent)]">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <div className="app-light min-h-screen bg-slate-50">
+      <header className="site-header sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="app-container flex h-14 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
@@ -124,7 +124,7 @@ export function AppShell({
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
               <span className="text-sm font-bold text-slate-900">DIRECTOR<BrandDot />LTD</span>

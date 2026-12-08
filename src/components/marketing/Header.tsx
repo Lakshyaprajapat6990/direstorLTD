@@ -13,7 +13,7 @@ export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = no
   const links = content.links;
   const shown = links.filter((l) => l.href !== "#api");
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header className="site-header sticky top-0 z-30 border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-md focus-ring">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">DL</span>

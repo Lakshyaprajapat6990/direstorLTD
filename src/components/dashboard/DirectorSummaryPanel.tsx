@@ -83,7 +83,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
 
       {open &&
         createPortal(
-          <Dialog
+          <div className="app-light"><Dialog
             open
             title="Director data"
             onClose={() => setOpen(false)}
@@ -338,7 +338,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                 )}
               </section>
             </div>
-          </Dialog>,
+          </Dialog></div>,
           document.body,
         )}
     </>
