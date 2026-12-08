@@ -36,7 +36,7 @@ export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = no
               Explore UK data
             </LinkButton>
           </div>
-          <MobileNav links={shown} />
+          <MobileNav links={[...shown, { href: "/about", label: "About us" }]} />
         </div>
       </div>
       <nav className="mx-auto hidden h-11 max-w-7xl items-center gap-9 px-6 md:flex" aria-label="Sections">
@@ -47,6 +47,9 @@ export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = no
           </a>
           )
         )}
+        <Link href="/about" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
+          About us
+        </Link>
       </nav>
     </header>
   );

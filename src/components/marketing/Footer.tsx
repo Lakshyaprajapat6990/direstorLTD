@@ -46,6 +46,7 @@ export function MarketingFooter({ content = DEFAULT_SITE_CONTENT.footer, ed = no
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-5 text-xs text-blue-300 sm:flex-row">
           <p>© {new Date().getFullYear()} DIRECTOR.LTD. Contains public sector information from Companies House, licensed under the Open Government Licence.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/about" className={`text-blue-200 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>About us</Link>
             <Link href="/contact" className={`text-blue-200 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>Contact us</Link>
             <Link href="/cookie-policy" className={`text-blue-200 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>Cookie policy</Link>
             <Link href="/privacy-policy" className={`text-blue-200 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>Privacy policy</Link>
