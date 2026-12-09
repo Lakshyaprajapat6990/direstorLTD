@@ -22,7 +22,7 @@ export function asFromCanvas(v: unknown): FromCanvas | null {
   if (v.type === "cms:select") return { type: "cms:select", path: typeof (v as unknown as { path: unknown }).path === "string" ? (v as unknown as { path: string }).path : null };
   if (v.type === "cms:locked" && typeof (v as unknown as { reason: unknown }).reason === "string") {
     const t = (v as unknown as { text?: unknown }).text;
-    return { type: "cms:locked", reason: (v as unknown as { reason: string }).reason.slice(0, 400), ...(typeof t === "string" && t ? { text: t.slice(0, 120) } : {}) };
+    return { type: "cms:locked", reason: (v as unknown as { reason: string }).reason.slice(0, 400), ...(typeof t === "string" && t ? { text: t.slice(0, 1500) } : {}) };
   }
   return null;
 }

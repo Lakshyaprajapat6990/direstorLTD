@@ -4,7 +4,15 @@ import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 import { requireSuperAdminForCms } from "@/lib/site-content/guard";
 import { readMutationJson } from "@/lib/site-content/request";
-import { savePages } from "@/lib/site-content/pages-store";
+import { getPagesState, savePages } from "@/lib/site-content/pages-store";
+
+// Super Admin only. The other pages' text and its version (used by the home page editor's locked-text panel).
+export async function GET() {
+  const auth = await requireSuperAdminForCms();
+  if ("error" in auth) return auth.error;
+  const s = await getPagesState();
+  return NextResponse.json({ content: s.content, version: s.version }, { headers: { "Cache-Control": "no-store" } });
+}
 
 const body = z.object({ content: z.unknown(), expectedVersion: z.number().int().min(0).max(1_000_000_000) }).strict();
 

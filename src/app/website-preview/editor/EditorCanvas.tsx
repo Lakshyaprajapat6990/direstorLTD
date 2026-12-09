@@ -79,7 +79,8 @@ export function EditorCanvas({ initialContent, stats, structure = null }: { init
       send({ type: "cms:select", path });
     } else {
       setSelected(null);
-      const words = (target.textContent ?? "").replace(/\s+/g, " ").trim().split(/\d/)[0].trim().slice(0, 60);
+      // All the words of the locked part, so the editor can offer each text inside it for editing.
+      const words = (hit.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 1500);
       send({ type: "cms:locked", reason: hit.getAttribute("data-cms-locked") ?? tx("app.admin.cms.this-element-is-controlled-in-code", "This element is controlled in code."), ...(words.length >= 3 ? { text: words } : {}) });
     }
   };

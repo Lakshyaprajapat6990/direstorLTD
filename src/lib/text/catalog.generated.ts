@@ -1092,11 +1092,6 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
-  "key": "app.admin.cms.edit-in-text-directory",
-  "text": "Edit this text in the Text directory",
-  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
- },
- {
   "key": "app.admin.cms.edit-other-pages-header-footer-corporate",
   "text": "Edit other pages: header, footer, Corporate structure, About us, Contact, sign-in pages, cookie banner, Google titles, Privacy and Cookie policy →",
   "file": "src/app/(app)/admin/website-content/page.tsx"
@@ -1517,6 +1512,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/editor/MediaPicker.tsx"
  },
  {
+  "key": "app.admin.cms.locked-edit-heading",
+  "text": "Change the wording of this part",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-edit-help",
+  "text": "Numbers are filled in automatically: keep markers such as {n} in place. Leave a box empty to go back to the original text.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
   "key": "app.admin.cms.locked-footnote",
   "text": "Live figures, links and the layout stay as designed so the site is always accurate. Any wording can still be changed in the Text directory.",
   "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
@@ -1527,9 +1532,49 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
+  "key": "app.admin.cms.locked-load-failed",
+  "text": "The text of this part could not be loaded.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-loading",
+  "text": "Loading the text of this part…",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-nothing",
+  "text": "This part has no wording to change: it shows live figures or the design only.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-offline",
+  "text": "Could not reach the server. Nothing was changed.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
   "key": "app.admin.cms.locked-on-purpose-statistics-the-api",
   "text": "Locked on purpose: statistics, the API and ownership statements, the filter list, sign-in destinations and icons.",
   "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-save",
+  "text": "Save and publish",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-save-failed",
+  "text": "Saving failed. Nothing was changed.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-saved",
+  "text": "Saved and published. Reload this page to see it in the preview.",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-saving",
+  "text": "Saving…",
+  "file": "src/app/(app)/admin/website-content/editor/LockedTextEditor.tsx"
  },
  {
   "key": "app.admin.cms.low-contrast-1-this-2-will",
@@ -1740,6 +1785,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.admin.cms.open-in-a-new-tab",
   "text": "Open in a new tab",
   "file": "src/app/(app)/admin/website-content/editor/panels.tsx"
+ },
+ {
+  "key": "app.admin.cms.open-in-text-directory",
+  "text": "Or open it in the Text directory",
+  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
   "key": "app.admin.cms.opens",

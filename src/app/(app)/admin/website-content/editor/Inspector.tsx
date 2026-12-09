@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ImagePlus, Lock, MousePointerClick, Plus, Trash2 } from "lucide-react";
+import { LockedTextEditor } from "./LockedTextEditor";
 import { Button } from "@/components/ui/Button";
 import { PlainField, RichField } from "./fields";
 import { ButtonForm, HeadingStyleForm, SectionStyleForm, StatCardsForm } from "./panels";
@@ -350,9 +351,10 @@ export function Inspector(p: InspectorProps) {
           <Lock className="h-4 w-4 text-slate-500" aria-hidden /> {tx("app.admin.cms.locked-in-this-editor", "Not changed in this editor")}
         </p>
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">{locked}</p>
+        {p.lockedText && <LockedTextEditor key={p.lockedText} text={p.lockedText} />}
         {p.lockedText && (
-          <a href={`/admin/website-content/directory?q=${encodeURIComponent(p.lockedText)}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" data-testid="locked-edit-text">
-            {tx("app.admin.cms.edit-in-text-directory", "Edit this text in the Text directory")}
+          <a href={`/admin/website-content/directory?q=${encodeURIComponent(p.lockedText.split(/\d/)[0].trim().slice(0, 60))}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-testid="locked-edit-text">
+            {tx("app.admin.cms.open-in-text-directory", "Or open it in the Text directory")}
           </a>
         )}
         <p className="text-xs text-slate-500">{tx("app.admin.cms.locked-footnote", "Live figures, links and the layout stay as designed so the site is always accurate. Any wording can still be changed in the Text directory.")}</p>

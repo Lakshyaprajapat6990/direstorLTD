@@ -4,7 +4,14 @@ import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 import { requireSuperAdminForCms } from "@/lib/site-content/guard";
 import { readMutationJson } from "@/lib/site-content/request";
-import { saveTextOverrides } from "@/lib/text/store";
+import { getTextsState, saveTextOverrides } from "@/lib/text/store";
+
+// Super Admin only. The current replacements and their version (used by the home page editor's locked-text panel).
+export async function GET() {
+  const auth = await requireSuperAdminForCms();
+  if ("error" in auth) return auth.error;
+  return NextResponse.json(await getTextsState(), { headers: { "Cache-Control": "no-store" } });
+}
 
 const body = z.object({ overrides: z.record(z.string(), z.string()), expectedVersion: z.number().int().min(0).max(1_000_000_000) }).strict();
 

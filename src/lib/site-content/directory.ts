@@ -137,3 +137,27 @@ export function flattenCatalog(catalog: readonly { key: string; text: string }[]
     value: overrides[key] ?? text,
   }));
 }
+
+// ---- the editable texts inside a clicked part of the page (home page editor, locked parts) -------------------------------------------
+const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+
+// A text is inside the clicked part when every fixed piece of it (the parts between {n}-style markers) appears in the part's words.
+// The most specific texts are kept: one that is only a piece of another found text is dropped. Ordered as they appear on the page.
+export function textsInside(all: TextEntry[], clickedWords: string, max = 12): TextEntry[] {
+  const clicked = squash(clickedWords);
+  const pieces = (v: string) => v.split(/\{[a-z0-9]+\}/i).map(squash).filter((p) => p.length >= 2);
+  const hits = all.filter((e) => {
+    const p = pieces(e.value);
+    return p.length > 0 && p.every((x) => clicked.includes(x));
+  });
+  // A text that also sits inside a longer found text is kept only if it appears on its own somewhere too
+  // (e.g. the heading "Corporate structure" and the same words inside the section's paragraph).
+  const count = (hay: string, needle: string) => (needle ? hay.split(needle).length - 1 : 0);
+  const kept = hits.filter((e) => {
+    const v = squash(e.value);
+    const within = hits.filter((o) => o !== e && o.value.length > e.value.length && squash(o.value).includes(v)).reduce((n, o) => n + count(clicked, squash(o.value)) * count(squash(o.value), v), 0);
+    return within === 0 || count(clicked, v) > within;
+  });
+  const at = (e: TextEntry) => clicked.indexOf(pieces(e.value)[0]);
+  return kept.sort((a, b) => at(a) - at(b)).slice(0, max);
+}

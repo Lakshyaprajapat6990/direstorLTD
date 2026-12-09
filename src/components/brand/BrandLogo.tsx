@@ -1,9 +1,9 @@
 import Image from "next/image";
 
-// The DIRECTOR.LTD logo picture (public/brand/director-ltd-logo-badge.png: a round UK-flag badge and white "DIRECTOR.LTD", transparent background), placed and
+// The DIRECTOR.LTD logo picture (public/brand/director-ltd-logo-d.png: a red ring with a UK-flag "D" and white "DIRECTOR.LTD", transparent background), placed and
 // sized like the logo in UK.company's header. White, so it is only used on dark or coloured backgrounds: the red header, the dark
 // footer and the sign-in pages' blue panel. Referenced by URL (not imported) so plain Node tests can load the components that use it.
-const SRC = "/brand/director-ltd-logo-badge.png";
+const SRC = "/brand/director-ltd-logo-d.png";
 const W = 782;
 const H = 240;
 
