@@ -902,11 +902,6 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/editor/ColourPicker.tsx"
  },
  {
-  "key": "app.admin.cms.controlled-in-code",
-  "text": "Controlled in code",
-  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
- },
- {
   "key": "app.admin.cms.cookie-banner",
   "text": "Cookie banner",
   "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
@@ -1094,6 +1089,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "app.admin.cms.earlier",
   "text": "Earlier",
+  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
+ },
+ {
+  "key": "app.admin.cms.edit-in-text-directory",
+  "text": "Edit this text in the Text directory",
   "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
@@ -1515,6 +1515,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.admin.cms.loading-images",
   "text": "Loading images…",
   "file": "src/app/(app)/admin/website-content/editor/MediaPicker.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-footnote",
+  "text": "Live figures, links and the layout stay as designed so the site is always accurate. Any wording can still be changed in the Text directory.",
+  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
+ },
+ {
+  "key": "app.admin.cms.locked-in-this-editor",
+  "text": "Not changed in this editor",
+  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
   "key": "app.admin.cms.locked-on-purpose-statistics-the-api",
@@ -2285,11 +2295,6 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.admin.cms.staff-note",
   "text": "Staff note",
   "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
- },
- {
-  "key": "app.admin.cms.statistics-the-api-and-ownership-statements",
-  "text": "Statistics, the API and ownership statements, filter fields, sign-in destinations, icons and the protected FAQ answers cannot be changed from the editor. That keeps the site accurate and consistent.",
-  "file": "src/app/(app)/admin/website-content/editor/Inspector.tsx"
  },
  {
   "key": "app.admin.cms.status",
@@ -13904,6 +13909,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "public.home.figures-unavailable",
   "text": "Live register figures are temporarily unavailable.",
+  "file": "src/components/marketing/HomeView.tsx"
+ },
+ {
+  "key": "public.home.search-note",
+  "text": "One search box over every loaded company, then {n} filter fields to narrow it down.",
   "file": "src/components/marketing/HomeView.tsx"
  },
  {

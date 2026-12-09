@@ -559,3 +559,9 @@ h1 .hero-accent * {
 .site-header a:not(.bg-indigo-600) :is(span, p):not(.bg-indigo-600, .bg-slate-50, .bg-slate-100, .bg-slate-200) {
   color: #ffffff !important;
 }
+
+/* The website editor switches motion off, so the Corporate structure diagram's boxes must not wait for their entrance animation
+   there: without this they stayed invisible in the editor preview. */
+.cms-editing .cs-root .cs-node {
+  opacity: 1 !important;
+}

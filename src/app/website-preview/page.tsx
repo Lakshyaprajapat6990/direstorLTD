@@ -41,7 +41,7 @@ export default async function WebsitePreview({ searchParams }: { searchParams: P
         </a>{" "}
         · <a className="font-semibold underline" href="/admin/website-content">{tx("app.admin.cms.back-to-website-content", "Back to Website Content")}</a>
       </div>
-      <HomeView content={applyEditable(DEFAULT_SITE_CONTENT, editable)} stats={stats} structure={structure} />
+      <HomeView content={applyEditable(DEFAULT_SITE_CONTENT, editable)} stats={stats} structure={structure} tx={tx} />
       {/* The public cookie banner is not mounted in the preview; its footer "Cookie settings" link opens an explanation only. */}
       <PreviewCookieNotice />
     </>

@@ -20,6 +20,8 @@ import { tx } from "@/lib/text/t";
 export interface InspectorProps extends Omit<SectionPanelProps, "index"> {
   selected: string | null;
   locked: string | null;
+  // The words that were clicked on a locked part, to find them in the Text directory.
+  lockedText?: string | null;
   onAddSection: () => void;
   isDefaultOrder: boolean;
   onMoveSection: (key: OrderKey, finalIndex: number) => void;
@@ -345,10 +347,15 @@ export function Inspector(p: InspectorProps) {
     return (
       <div className="space-y-3" data-testid="locked-panel">
         <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <Lock className="h-4 w-4 text-slate-500" aria-hidden /> {tx("app.admin.cms.controlled-in-code", "Controlled in code")}
+          <Lock className="h-4 w-4 text-slate-500" aria-hidden /> {tx("app.admin.cms.locked-in-this-editor", "Not changed in this editor")}
         </p>
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">{locked}</p>
-        <p className="text-xs text-slate-500">{tx("app.admin.cms.statistics-the-api-and-ownership-statements", "Statistics, the API and ownership statements, filter fields, sign-in destinations, icons and the protected FAQ answers cannot be changed from the editor. That keeps the site accurate and consistent.")}</p>
+        {p.lockedText && (
+          <a href={`/admin/website-content/directory?q=${encodeURIComponent(p.lockedText)}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" data-testid="locked-edit-text">
+            {tx("app.admin.cms.edit-in-text-directory", "Edit this text in the Text directory")}
+          </a>
+        )}
+        <p className="text-xs text-slate-500">{tx("app.admin.cms.locked-footnote", "Live figures, links and the layout stay as designed so the site is always accurate. Any wording can still be changed in the Text directory.")}</p>
       </div>
     );
   }

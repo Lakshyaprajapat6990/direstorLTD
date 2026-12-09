@@ -60,6 +60,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
   const [saved, setSaved] = useState<string>(JSON.stringify(initial.editing));
   const [selected, setSelected] = useState<string | null>(null);
   const [locked, setLocked] = useState<string | null>(null);
+  const [lockedText, setLockedText] = useState<string | null>(null);
   const [device, setDevice] = useState<DeviceId>("desktop");
   const [fullscreen, setFullscreen] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
@@ -97,6 +98,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
         setLocked(null);
       } else {
         setLocked(m.reason);
+        setLockedText(m.text ?? null);
         setSelected(null);
       }
     };
@@ -450,6 +452,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
               content={content}
               selected={selected}
               locked={locked}
+              lockedText={lockedText}
               errors={errors}
               update={update}
               mutate={mutate}

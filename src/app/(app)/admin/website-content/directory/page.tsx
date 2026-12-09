@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 // Super Admin only (checked here on the server, and again by every save route).
-export default async function TextDirectoryPage() {
+export default async function TextDirectoryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = String((await searchParams).q ?? "").slice(0, 120);
   await requireRole("SUPER_ADMIN");
   let data: { home: Awaited<ReturnType<typeof getState>>; pages: Awaited<ReturnType<typeof getPagesState>>; texts: Awaited<ReturnType<typeof getTextsState>> } | null = null;
   try {
@@ -38,6 +39,7 @@ export default async function TextDirectoryPage() {
           home={{ content: data.home.editing, draftVersion: data.home.draftVersion, publishedVersion: data.home.publishedVersion, hasDraft: data.home.hasDraft }}
           pages={{ content: data.pages.content, version: data.pages.version }}
           texts={{ overrides: data.texts.overrides, version: data.texts.version }}
+          initialQuery={q}
         />
       ) : (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{tx("app.admin.cms.website-content-is-not-set-up", "Website Content is not set up in this database yet.")}</p>

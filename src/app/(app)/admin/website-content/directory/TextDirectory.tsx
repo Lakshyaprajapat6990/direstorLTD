@@ -16,16 +16,17 @@ interface Props {
   home: { content: EditableContent; draftVersion: number; publishedVersion: number; hasDraft: boolean };
   pages: { content: PagesContent; version: number };
   texts: { overrides: Readonly<Record<string, string>>; version: number };
+  initialQuery?: string;
 }
 
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
 
-export function TextDirectory({ home: initialHome, pages: initialPages, texts: initialTexts }: Props) {
+export function TextDirectory({ home: initialHome, pages: initialPages, texts: initialTexts, initialQuery = "" }: Props) {
   const [texts, setTexts] = useState(initialTexts);
   const [home, setHome] = useState(initialHome);
   const [pages, setPages] = useState(initialPages);
   const [edits, setEdits] = useState<Record<string, string>>({});
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [group, setGroup] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; issues?: Issue[] } | null>(null);

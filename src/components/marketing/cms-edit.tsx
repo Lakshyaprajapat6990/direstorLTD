@@ -17,9 +17,9 @@ export const editLock: Lock = (reason) => ({ "data-cms-locked": reason });
 
 export const LOCK = {
   stats: "This is a live figure, counted from the database, so it cannot be typed over. Click a caption to edit it, or click the card to change how the cards look.",
-  claim: "This statement describes what the product does and does not provide today. It is controlled in code so it cannot be changed by accident.",
-  structure: "The layout, icons, colours and destination of this element are part of the site's design and are controlled in code.",
-  notes: "This explanatory note about the figures is controlled in code.",
+  claim: "This section's wording is edited in Website Content (CMS): open Edit other pages > Corporate structure section, or search for it in the Text directory. Its layout and diagram stay as designed.",
+  structure: "The layout, icons, colours and destination of this element are part of the site's design. Its wording is edited in the Text directory.",
+  notes: "This note is edited in the Text directory (Website Content (CMS) > Text directory): search for a few of its words.",
 } as const;
 
 // Wraps text that sits inside a component we cannot put attributes on (e.g. a button). Public mode: no wrapper at all.

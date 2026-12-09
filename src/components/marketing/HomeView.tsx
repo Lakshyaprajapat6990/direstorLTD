@@ -360,7 +360,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow attrs={ed("search.eyebrow")}>{c.search.eyebrow}</Eyebrow>
             <h2 className="mt-4 text-5xl font-extrabold tracking-tight text-indigo-900" style={hs("search.heading")} {...ed("search.heading")}>{c.search.heading}</h2>
-            <p className="mt-4 text-lg text-slate-600" {...lock(LOCK.notes)}>One search box over every loaded company, then {COMPANY_FILTER_FIELDS.length} filter fields to narrow it down.</p>
+            <p className="mt-4 text-lg text-slate-600" {...lock(LOCK.notes)}>{tx("public.home.search-note", "One search box over every loaded company, then {n} filter fields to narrow it down.").replace("{n}", String(COMPANY_FILTER_FIELDS.length))}</p>
           </div>
           <div className="mt-10">
             <SearchShowcase content={c.search.tabs} editing={editing} />

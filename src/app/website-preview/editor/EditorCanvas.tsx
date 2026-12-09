@@ -79,13 +79,14 @@ export function EditorCanvas({ initialContent, stats, structure = null }: { init
       send({ type: "cms:select", path });
     } else {
       setSelected(null);
-      send({ type: "cms:locked", reason: hit.getAttribute("data-cms-locked") ?? tx("app.admin.cms.this-element-is-controlled-in-code", "This element is controlled in code.") });
+      const words = (target.textContent ?? "").replace(/\s+/g, " ").trim().split(/\d/)[0].trim().slice(0, 60);
+      send({ type: "cms:locked", reason: hit.getAttribute("data-cms-locked") ?? tx("app.admin.cms.this-element-is-controlled-in-code", "This element is controlled in code."), ...(words.length >= 3 ? { text: words } : {}) });
     }
   };
 
   return (
     <div ref={root} className="cms-editing" onClickCapture={onClick} data-testid="canvas-root">
-      <HomeView content={site} stats={revived} structure={structure} editing />
+      <HomeView content={site} stats={revived} structure={structure} editing tx={tx} />
     </div>
   );
 }

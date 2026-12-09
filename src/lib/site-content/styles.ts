@@ -221,7 +221,7 @@ export const BUILTIN_SECTIONS = [
   { key: "builtFor", label: "“Built for” strip" },
   { key: "register", label: "UK register section", note: "Figures here come from the database and cannot be edited, but the section can move." },
   { key: "source", label: "Official source card" },
-  { key: "structure", label: "Corporate structure (planned)", note: "States what data is not held today; its wording is fixed in code, but the section can move." },
+  { key: "structure", label: "Corporate structure (planned)", note: "States what data is not held today. Its wording is edited in Edit other pages or the Text directory; the section can move." },
   { key: "search", label: "Search section" },
   { key: "filters", label: "Filters section" },
   { key: "workflow", label: "Reports & CRM section" },
