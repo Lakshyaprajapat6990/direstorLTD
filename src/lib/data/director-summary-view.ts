@@ -1,5 +1,6 @@
 import { RECORD_PACE_MIN_DAYS, estimateNote, formatApprox, formatCompact, formatDateTimeUtc, formatDuration, formatPercent, projectRecordCompletion, type AppointmentEstimate, type EstimateStatus, type RecordCompletion, type RecordDay } from "./director-progress-calc";
 import { formatDateOnly } from "./format";
+import { tx } from "@/lib/text/t";
 
 // Pure part of the Director Data summary (no database): inputs -> the ready-made text the card and modal show. See director-summary.ts for
 // what each figure is and where it comes from. Two figures are kept strictly apart:
@@ -46,7 +47,7 @@ export interface DirectorSummaryView {
     note: string; // why it is provisional / unavailable
     pace: string | null; // "24,280 companies a day"
     short: string; // the one-line basis shown under the figure (only when there is a date)
-    status: string | null; // a small neutral status instead of a figure while no reliable all-status estimate exists ("Awaiting dissolved processing data")
+    status: string | null; // a small neutral status instead of a figure while no reliable all-status estimate exists (tx("app.dashboard.directors.awaiting-dissolved-processing-data", "Awaiting dissolved processing data"))
   };
   api: {
     state: "ok" | "no_cap" | "unknown";
@@ -63,17 +64,17 @@ const n = (v: number) => v.toLocaleString("en-GB");
 
 function buildEta(c: RecordCompletion | null): DirectorSummaryView["eta"] {
   const off = (status: string, note: string): DirectorSummaryView["eta"] => ({ state: "unavailable", value: null, date: null, provisional: false, note, pace: null, short: "", status });
-  if (!c) return off("Not yet available", "A completion time needs the verified estimate of the records still to import.");
-  if (c.state === "complete") return { state: "ready", value: "Complete", date: null, provisional: false, note: "No records remain to import.", pace: null, short: "", status: null };
-  if (c.state === "no_history") return off("Collecting import history", "Needs at least " + RECORD_PACE_MIN_DAYS + " complete UTC days of record imports to measure a pace.");
-  if (c.state === "no_recent_imports") return off("No recent imports", "No director records were imported in the last " + c.windowDays + " complete UTC days, so there is no pace to project.");
+  if (!c) return off(tx("app.dashboard.directors.not-yet-available", "Not yet available"), tx("app.dashboard.directors.a-completion-time-needs-the-verified", "A completion time needs the verified estimate of the records still to import."));
+  if (c.state === "complete") return { state: "ready", value: tx("app.dashboard.directors.complete", "Complete"), date: null, provisional: false, note: tx("app.dashboard.directors.no-records-remain-to-import", "No records remain to import."), pace: null, short: "", status: null };
+  if (c.state === "no_history") return off(tx("app.dashboard.directors.collecting-import-history", "Collecting import history"), (tx("app.dashboard.directors.needs-at-least", "Needs at least") + " ") + RECORD_PACE_MIN_DAYS + " complete UTC days of record imports to measure a pace.");
+  if (c.state === "no_recent_imports") return off(tx("app.dashboard.directors.no-recent-imports", "No recent imports"), (tx("app.dashboard.directors.no-director-records-were-imported-in", "No director records were imported in the last") + " ") + c.windowDays + " complete UTC days, so there is no pace to project.");
   return {
     state: "ready",
     value: "about " + formatDuration(c.days as number),
     date: formatDateOnly(c.date),
     provisional: false,
     note:
-      "Remaining records (estimated total minus imported) divided by the records actually imported per day: " + n(Math.round(c.perDay as number)) + " a day, from " + n(c.recordsInWindow) + " director and LLP-member records over the last " + c.windowDays +
+      (tx("app.dashboard.directors.remaining-records-estimated-total-minus-imported", "Remaining records (estimated total minus imported) divided by the records actually imported per day:") + " ") + n(Math.round(c.perDay as number)) + " a day, from " + n(c.recordsInWindow) + " director and LLP-member records over the last " + c.windowDays +
       " complete UTC days, inactive days counted as zero. It assumes the current pace continues.",
     pace: n(Math.round(c.perDay as number)) + " records a day",
     short: "last " + c.windowDays + " days",
@@ -102,7 +103,7 @@ export function buildDirectorSummaryView(i: DirectorSummaryInput): DirectorSumma
       value: importedTotal === null ? null : n(importedTotal),
       total: importedTotal,
       title: imp
-        ? "Actual count of director and LLP-member appointment records stored in the database: current (no resignation date, company not dissolved) and historical (resigned, or in a dissolved company), all company statuses. Secretaries and other officers are not counted. Appointments, not unique people."
+        ? tx("app.dashboard.directors.actual-count-of-director-and-llp", "Actual count of director and LLP-member appointment records stored in the database: current (no resignation date, company not dissolved) and historical (resigned, or in a dissolved company), all company statuses. Secretaries and other officers are not counted. Appointments, not unique people.")
         : null,
     },
     estimate: {
@@ -110,14 +111,14 @@ export function buildDirectorSummaryView(i: DirectorSummaryInput): DirectorSumma
       value: total === null ? null : "≈ " + formatApprox(total),
       range: ready ? formatCompact((importedTotal as number) + est.low) + "–" + formatCompact((importedTotal as number) + est.high) : null,
       remaining: ready ? formatCompact(est.total) : null,
-      status: ready ? null : i.estimateStatus === "calculating" ? "Calculating…" : "Not yet available",
+      status: ready ? null : i.estimateStatus === "calculating" ? tx("app.dashboard.directors.calculating", "Calculating…") : tx("app.dashboard.directors.not-yet-available", "Not yet available"),
       note: estimateNote(e),
       calculatedAt: e ? formatDateTimeUtc(e.asOf) : null,
       title: ready
-        ? "Estimate, not an exact count: about " + formatApprox(total as number) + " director and LLP-member appointment records (not unique people) across ALL UK companies, every status (range " + formatCompact((importedTotal as number) + est.low) + "–" + formatCompact((importedTotal as number) + est.high) + "). That is the " + n(importedTotal as number) + " records already imported (an actual count) plus about " + formatCompact(est.total) + " estimated for the companies not yet checked. Not every company is checked: " + n(est.dissolvedChecked) + " dissolved companies were individually checked (" + n(est.dissolvedSampled ?? 0) + " of them the random sample); the " + n(est.dissolvedEstimated ?? 0) + " unchecked dissolved companies are estimated from that sample, year by year, and are not individually checked. The range reflects sampling error only. Appointments, not unique people. Calculated " + formatDateTimeUtc(est.asOf) + "."
-        : "No total is shown: an estimate across ALL UK companies needs a representative sample of dissolved companies from every dissolution year, and one has not been collected yet. A figure for live companies alone would understate the UK total, so it is not shown.",
+        ? (tx("app.dashboard.directors.estimate-not-an-exact-count-about", "Estimate, not an exact count: about") + " ") + formatApprox(total as number) + " director and LLP-member appointment records (not unique people) across ALL UK companies, every status (range " + formatCompact((importedTotal as number) + est.low) + "–" + formatCompact((importedTotal as number) + est.high) + "). That is the " + n(importedTotal as number) + " records already imported (an actual count) plus about " + formatCompact(est.total) + " estimated for the companies not yet checked. Not every company is checked: " + n(est.dissolvedChecked) + " dissolved companies were individually checked (" + n(est.dissolvedSampled ?? 0) + " of them the random sample); the " + n(est.dissolvedEstimated ?? 0) + " unchecked dissolved companies are estimated from that sample, year by year, and are not individually checked. The range reflects sampling error only. Appointments, not unique people. Calculated " + formatDateTimeUtc(est.asOf) + "."
+        : tx("app.dashboard.directors.no-total-is-shown-an-estimate", "No total is shown: an estimate across ALL UK companies needs a representative sample of dissolved companies from every dissolution year, and one has not been collected yet. A figure for live companies alone would understate the UK total, so it is not shown."),
     },
-    lastUpdate: { text: i.lastUpdateAt ? formatDateTimeUtc(i.lastUpdateAt.toISOString()) : "No update recorded yet", iso: i.lastUpdateAt ? i.lastUpdateAt.toISOString() : null },
+    lastUpdate: { text: i.lastUpdateAt ? formatDateTimeUtc(i.lastUpdateAt.toISOString()) : tx("app.dashboard.directors.no-update-recorded-yet", "No update recorded yet"), iso: i.lastUpdateAt ? i.lastUpdateAt.toISOString() : null },
     // remaining records = the verified estimate's remaining (estimated total - imported), only when an all-status estimate exists
     eta: buildEta(ready && i.recordHistory ? projectRecordCompletion({ now: i.now, daily: i.recordHistory.daily, firstDay: i.recordHistory.firstDay, remaining: est.total }) : null),
     api: {

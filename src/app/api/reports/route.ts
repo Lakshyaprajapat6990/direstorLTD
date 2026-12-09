@@ -10,10 +10,11 @@ import { parseFilter } from "@/lib/filters/validate";
 import { validateReportColumns, validateReportSort } from "@/lib/columns/store";
 import { can } from "@/lib/auth/permissions";
 import { enqueueReportOfficers } from "@/lib/companies-house/officerTriggers";
+import { tx } from "@/lib/text/t";
 
 export async function GET() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.viewOwn");
   if (denied) return denied;
 
@@ -37,19 +38,19 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.create");
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Give the report a name." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.give-the-report-a-name", "Give the report a name.") }, { status: 400 });
 
   const blocked = filterAccessResponse(session, parsed.data.filter);
   if (blocked) return blocked;
 
   const checked = parseFilter(parsed.data.filter);
   if (!checked.ok || !checked.filter) {
-    return NextResponse.json({ error: "Invalid filter.", details: checked.ok ? ["filter is required"] : checked.errors.slice(0, 10) }, { status: 400 });
+    return NextResponse.json({ error: tx("app.api.invalid-filter", "Invalid filter."), details: checked.ok ? ["filter is required"] : checked.errors.slice(0, 10) }, { status: 400 });
   }
   let columnsJson: string | null = null;
   let sortJson: string | null = null;

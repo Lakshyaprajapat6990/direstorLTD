@@ -14,6 +14,7 @@ import { FIELD_MAX, type CustomSectionContent, type EditableContent } from "@/li
 import { CTA_TARGETS, SECTION_TYPES, SLOTS, ctaHref, parseVideoUrl, type SlotId } from "@/lib/site-content/sections";
 import { customKey, type ButtonSettings, type HeadingStyle, type ImageDisplay, type SectionStyle } from "@/lib/site-content/styles";
 import type { BlockProps } from "@/lib/site-content/rich";
+import { tx } from "@/lib/text/t";
 
 // The panel for a whole added section: its place in the page, duplicate and remove, its appearance, and the settings that only exist
 // for its type. (Text inside it is edited by clicking it on the page; the same fields are also reachable from here.)
@@ -38,7 +39,7 @@ export interface SectionPanelProps {
 const sel = selectCls;
 const label = labelCls;
 
-const BLOCK_NAMES: Record<string, string> = { p: "Paragraph", h2: "Heading", h3: "Sub-head", ul: "Bullets", ol: "Numbered", image: "Image", button: "Button", video: "Video" };
+const BLOCK_NAMES: Record<string, string> = { get p() { return tx("app.admin.cms.paragraph", "Paragraph"); }, get h2() { return tx("app.admin.cms.heading", "Heading"); }, get h3() { return tx("app.admin.cms.sub-head", "Sub-head"); }, get ul() { return tx("app.admin.cms.bullets", "Bullets"); }, get ol() { return tx("app.admin.cms.numbered", "Numbered"); }, get image() { return tx("app.admin.cms.image", "Image"); }, get button() { return tx("app.admin.cms.button", "Button"); }, get video() { return tx("app.admin.cms.video", "Video"); } };
 
 export function SectionPanel(p: SectionPanelProps) {
   const s = p.content.custom[p.index] as CustomSectionContent | undefined;
@@ -70,31 +71,31 @@ export function SectionPanel(p: SectionPanelProps) {
   return (
     <div className="space-y-5" data-testid="section-panel">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Added section</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{tx("app.admin.cms.added-section", "Added section")}</p>
         <h3 className="text-base font-semibold text-slate-900">{typeLabel}</h3>
         <p className="text-xs text-slate-400">
           Position {pos + 1} of {order.length} on the page
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Section actions">
-        <Button size="sm" variant="outline" onClick={() => p.onMove(p.index, -1)} disabled={pos <= 1} aria-label="Move section up" data-testid="section-up">
-          <ArrowUp className="h-3.5 w-3.5" aria-hidden /> Up
+      <div className="flex flex-wrap gap-2" role="group" aria-label={tx("app.admin.cms.section-actions", "Section actions")}>
+        <Button size="sm" variant="outline" onClick={() => p.onMove(p.index, -1)} disabled={pos <= 1} aria-label={tx("app.admin.cms.move-section-up", "Move section up")} data-testid="section-up">
+          <ArrowUp className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.up", "Up")}
         </Button>
-        <Button size="sm" variant="outline" onClick={() => p.onMove(p.index, 1)} disabled={pos >= order.length - 2} aria-label="Move section down" data-testid="section-down">
-          <ArrowDown className="h-3.5 w-3.5" aria-hidden /> Down
+        <Button size="sm" variant="outline" onClick={() => p.onMove(p.index, 1)} disabled={pos >= order.length - 2} aria-label={tx("app.admin.cms.move-section-down", "Move section down")} data-testid="section-down">
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.down", "Down")}
         </Button>
-        <Button size="sm" variant="outline" onClick={() => p.onDuplicate(p.index)} aria-label="Duplicate section">
-          <Copy className="h-3.5 w-3.5" aria-hidden /> Duplicate
+        <Button size="sm" variant="outline" onClick={() => p.onDuplicate(p.index)} aria-label={tx("app.admin.cms.duplicate-section", "Duplicate section")}>
+          <Copy className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.duplicate", "Duplicate")}
         </Button>
-        <Button size="sm" variant="danger" onClick={() => p.onRemove(p.index)} aria-label="Remove section">
-          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove
+        <Button size="sm" variant="danger" onClick={() => p.onRemove(p.index)} aria-label={tx("app.admin.cms.remove-section", "Remove section")}>
+          <Trash2 className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.remove", "Remove")}
         </Button>
       </div>
 
       <div>
         <label htmlFor="section-slot" className={label}>
-          Original placement
+          {tx("app.admin.cms.original-placement", "Original placement")}
         </label>
         <select id="section-slot" className={sel} value={s.slot} onChange={(e) => { p.boundary(); p.mutate((c) => setSectionSlot(c, p.index, e.target.value as SlotId)); }}>
           {SLOTS.map((o) => (
@@ -103,20 +104,20 @@ export function SectionPanel(p: SectionPanelProps) {
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-slate-400">Choosing a place moves the section there. You can also drag it in the page-sections list on the overview.</p>
+        <p className="mt-1 text-xs text-slate-400">{tx("app.admin.cms.choosing-a-place-moves-the-section", "Choosing a place moves the section there. You can also drag it in the page-sections list on the overview.")}</p>
       </div>
 
       {s.type === "text" && (
         <>
-          <PlainField id="sec-title" label="Section heading (optional)" value={s.title ?? ""} max={FIELD_MAX.title} error={err("title")} hint="Leave empty for no heading" onChange={(v) => setOptional("title", v)} />
+          <PlainField id="sec-title" label={tx("app.admin.cms.section-heading-optional", "Section heading (optional)")} value={s.title ?? ""} max={FIELD_MAX.title} error={err("title")} hint={tx("app.admin.cms.leave-empty-for-no-heading", "Leave empty for no heading")} onChange={(v) => setOptional("title", v)} />
           <div>
-            <p className={label}>Content blocks</p>
+            <p className={label}>{tx("app.admin.cms.content-blocks", "Content blocks")}</p>
             <ol className="mt-1 space-y-1" data-testid="block-list">
               {s.blocks.map((b, j) => (
                 <li key={j} className="relative">
                   {sortable.indicatorBefore(j) && <div aria-hidden data-testid="block-drop-indicator" className="absolute -top-px left-0 right-0 z-10 h-0.5 rounded bg-indigo-500" />}
                   <div {...sortable.rowProps(j)} data-block-index={j} className={cn("flex items-center gap-1 rounded-md", sortable.dragging === j && "opacity-40")}>
-                    <span className="cursor-grab text-slate-400" aria-hidden title="Drag to move" data-testid="block-handle">
+                    <span className="cursor-grab text-slate-400" aria-hidden title={tx("app.admin.cms.drag-to-move", "Drag to move")} data-testid="block-handle">
                       <GripVertical className="h-4 w-4" />
                     </span>
                     <button type="button" onClick={() => p.select(`${key}.blocks.${j}`, true)} className="min-w-0 flex-1 truncate rounded-md border border-slate-200 bg-white px-2 py-1.5 text-left text-xs text-slate-700 hover:border-indigo-300 focus-ring">
@@ -137,29 +138,29 @@ export function SectionPanel(p: SectionPanelProps) {
               ))}
             </ol>
             {s.blocks.length < 12 && (
-              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Add a block">
-                {([["p", "Paragraph"], ["h2", "Heading"], ["h3", "Sub-heading"], ["ul", "Bullets"], ["ol", "Numbered"]] as const).map(([k, l]) => (
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={tx("app.admin.cms.add-a-block", "Add a block")}>
+                {([["p", tx("app.admin.cms.paragraph", "Paragraph")], ["h2", tx("app.admin.cms.heading", "Heading")], ["h3", tx("app.admin.cms.sub-heading", "Sub-heading")], ["ul", tx("app.admin.cms.bullets", "Bullets")], ["ol", tx("app.admin.cms.numbered", "Numbered")]] as const).map(([k, l]) => (
                   <Button key={k} size="sm" variant="outline" onClick={() => { p.boundary(); p.update([...base, "blocks"], insertAt(s.blocks, s.blocks.length, newBlock(k))); p.select(`${key}.blocks.${s.blocks.length}`, true); }}>
                     <Plus className="h-3 w-3" aria-hidden /> {l}
                   </Button>
                 ))}
                 <Button size="sm" variant="outline" data-testid="add-image-block" onClick={() => p.onPickBlockImage(p.index, null)}>
-                  <ImagePlus className="h-3 w-3" aria-hidden /> Image
+                  <ImagePlus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.image", "Image")}
                 </Button>
                 <Button size="sm" variant="outline" data-testid="add-button-block" onClick={() => { p.boundary(); p.update([...base, "blocks"], insertAt(s.blocks, s.blocks.length, newButtonBlock())); p.select(`${key}.blocks.${s.blocks.length}`, true); }}>
-                  <Plus className="h-3 w-3" aria-hidden /> Button
+                  <Plus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.button", "Button")}
                 </Button>
               </div>
             )}
             {s.blocks.length < 12 && (
               <div className="mt-3">
                 <label htmlFor="block-video-url" className={label}>
-                  Add a video (YouTube or Vimeo address)
+                  {tx("app.admin.cms.add-a-video-youtube-or-vimeo", "Add a video (YouTube or Vimeo address)")}
                 </label>
                 <div className="mt-1 flex gap-2">
                   <input id="block-video-url" data-testid="block-video-url" className={sel} value={videoUrl} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => { setVideoUrl(e.target.value); setVideoError(null); }} />
-                  <Button size="sm" variant="outline" data-testid="add-video-block" onClick={() => { const v = parseVideoUrl(videoUrl); if (!v) return setVideoError("That is not a YouTube or Vimeo video address."); p.boundary(); p.update([...base, "blocks"], insertAt(s.blocks, s.blocks.length, newVideoBlock(v))); p.select(`${key}.blocks.${s.blocks.length}`, true); setVideoUrl(""); }}>
-                    Add video
+                  <Button size="sm" variant="outline" data-testid="add-video-block" onClick={() => { const v = parseVideoUrl(videoUrl); if (!v) return setVideoError(tx("app.admin.cms.that-is-not-a-youtube-or", "That is not a YouTube or Vimeo video address.")); p.boundary(); p.update([...base, "blocks"], insertAt(s.blocks, s.blocks.length, newVideoBlock(v))); p.select(`${key}.blocks.${s.blocks.length}`, true); setVideoUrl(""); }}>
+                    {tx("app.admin.cms.add-video", "Add video")}
                   </Button>
                 </div>
                 {videoError && <p role="alert" className="mt-1 text-xs text-red-700">{videoError}</p>}
@@ -185,11 +186,11 @@ export function SectionPanel(p: SectionPanelProps) {
           sizeChoice={
             <div>
               <label htmlFor="sec-size" className={label}>
-                Space it can use
+                {tx("app.admin.cms.space-it-can-use", "Space it can use")}
               </label>
               <select id="sec-size" className={sel} value={s.size} onChange={(e) => setField("size", e.target.value)}>
-                <option value="medium">Medium (text width)</option>
-                <option value="wide">Wide</option>
+                <option value="medium">{tx("app.admin.cms.medium-text-width", "Medium (text width)")}</option>
+                <option value="wide">{tx("app.admin.cms.wide", "Wide")}</option>
               </select>
             </div>
           }
@@ -199,16 +200,16 @@ export function SectionPanel(p: SectionPanelProps) {
       {s.type === "video" && (
         <>
           <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            {s.provider === "youtube" ? "YouTube" : "Vimeo"} video <code className="rounded bg-white px-1">{s.videoId}</code>
+            {s.provider === "youtube" ? tx("app.admin.cms.youtube", "YouTube") : tx("app.admin.cms.vimeo", "Vimeo")} video <code className="rounded bg-white px-1">{s.videoId}</code>
           </div>
           <div>
             <label htmlFor="sec-video-url" className={label}>
-              Change video (paste a YouTube or Vimeo address)
+              {tx("app.admin.cms.change-video-paste-a-youtube-or", "Change video (paste a YouTube or Vimeo address)")}
             </label>
             <input id="sec-video-url" className={sel} value={videoUrl} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => { setVideoUrl(e.target.value); setVideoError(null); }} />
             <div className="mt-2 flex items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => { const v = parseVideoUrl(videoUrl); if (!v) return setVideoError("That is not a YouTube or Vimeo video address."); p.mutate((c) => ({ ...c, custom: c.custom.map((x, i) => (i === p.index && x.type === "video" ? { ...x, provider: v.provider, videoId: v.videoId } : x)) })); setVideoUrl(""); }}>
-                Use this video
+              <Button size="sm" variant="outline" onClick={() => { const v = parseVideoUrl(videoUrl); if (!v) return setVideoError(tx("app.admin.cms.that-is-not-a-youtube-or", "That is not a YouTube or Vimeo video address.")); p.mutate((c) => ({ ...c, custom: c.custom.map((x, i) => (i === p.index && x.type === "video" ? { ...x, provider: v.provider, videoId: v.videoId } : x)) })); setVideoUrl(""); }}>
+                {tx("app.admin.cms.use-this-video", "Use this video")}
               </Button>
               {videoError && (
                 <span role="alert" className="text-xs text-red-700">
@@ -217,22 +218,22 @@ export function SectionPanel(p: SectionPanelProps) {
               )}
             </div>
           </div>
-          <PlainField id="sec-video-title" label="Video title (for screen readers)" value={s.title} max={FIELD_MAX.videoTitle} error={err("title")} onChange={(v) => setField("title", v)} />
-          <PlainField id="sec-caption" label="Caption (optional)" value={s.caption ?? ""} max={FIELD_MAX.caption} error={err("caption")} hint="Leave empty for no caption" onChange={(v) => setOptional("caption", v)} />
+          <PlainField id="sec-video-title" label={tx("app.admin.cms.video-title-for-screen-readers", "Video title (for screen readers)")} value={s.title} max={FIELD_MAX.videoTitle} error={err("title")} onChange={(v) => setField("title", v)} />
+          <PlainField id="sec-caption" label={tx("app.admin.cms.caption-optional", "Caption (optional)")} value={s.caption ?? ""} max={FIELD_MAX.caption} error={err("caption")} hint={tx("app.admin.cms.leave-empty-for-no-caption", "Leave empty for no caption")} onChange={(v) => setOptional("caption", v)} />
         </>
       )}
 
       {s.type === "cta" && (
         <>
-          <PlainField id="sec-heading" label="Heading" value={s.heading} max={FIELD_MAX.heading} error={err("heading")} onChange={(v) => setField("heading", v)} />
-          <RichField id="sec-text" label="Text (optional)" value={s.text ?? ""} max={FIELD_MAX.text} error={err("text")} hint="Leave empty for no text" onChange={(v) => setField("text", v)} />
+          <PlainField id="sec-heading" label={tx("app.admin.cms.heading", "Heading")} value={s.heading} max={FIELD_MAX.heading} error={err("heading")} onChange={(v) => setField("heading", v)} />
+          <RichField id="sec-text" label={tx("app.admin.cms.text-optional", "Text (optional)")} value={s.text ?? ""} max={FIELD_MAX.text} error={err("text")} hint={tx("app.admin.cms.leave-empty-for-no-text", "Leave empty for no text")} onChange={(v) => setField("text", v)} />
           <div>
             <label htmlFor="sec-tone" className={label}>
-              Style
+              {tx("app.admin.cms.style", "Style")}
             </label>
             <select id="sec-tone" className={sel} value={s.tone} onChange={(e) => setField("tone", e.target.value)}>
-              <option value="brand">Dark blue band</option>
-              <option value="light">Light band</option>
+              <option value="brand">{tx("app.admin.cms.dark-blue-band", "Dark blue band")}</option>
+              <option value="light">{tx("app.admin.cms.light-band", "Light band")}</option>
             </select>
           </div>
           <CtaButton p={p} s={s} />
@@ -241,7 +242,7 @@ export function SectionPanel(p: SectionPanelProps) {
 
       {s.type === "cards" && (
         <>
-          <PlainField id="sec-heading" label="Heading (optional)" value={s.heading ?? ""} max={FIELD_MAX.heading} error={err("heading")} hint="Leave empty for no heading" onChange={(v) => setOptional("heading", v)} />
+          <PlainField id="sec-heading" label={tx("app.admin.cms.heading-optional", "Heading (optional)")} value={s.heading ?? ""} max={FIELD_MAX.heading} error={err("heading")} hint={tx("app.admin.cms.leave-empty-for-no-heading", "Leave empty for no heading")} onChange={(v) => setOptional("heading", v)} />
           <div>
             <p className={label}>Cards ({s.cards.length}/6)</p>
             <ol className="mt-1 space-y-1">
@@ -263,8 +264,8 @@ export function SectionPanel(p: SectionPanelProps) {
               ))}
             </ol>
             {s.cards.length < 6 && (
-              <Button size="sm" variant="outline" className="mt-2" onClick={() => { editList("cards", (l) => [...l, { title: "New card", text: "Describe this card." }]); p.select(`${key}.cards.${s.cards.length}.title`, true); }}>
-                <Plus className="h-3 w-3" aria-hidden /> Add card
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => { editList("cards", (l) => [...l, { title: tx("app.admin.cms.new-card", "New card"), text: tx("app.admin.cms.describe-this-card", "Describe this card.") }]); p.select(`${key}.cards.${s.cards.length}.title`, true); }}>
+                <Plus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.add-card", "Add card")}
               </Button>
             )}
           </div>
@@ -273,7 +274,7 @@ export function SectionPanel(p: SectionPanelProps) {
 
       {s.type === "faq" && (
         <>
-          <PlainField id="sec-heading" label="Heading" value={s.heading} max={FIELD_MAX.heading} error={err("heading")} onChange={(v) => setField("heading", v)} />
+          <PlainField id="sec-heading" label={tx("app.admin.cms.heading", "Heading")} value={s.heading} max={FIELD_MAX.heading} error={err("heading")} onChange={(v) => setField("heading", v)} />
           <div>
             <p className={label}>Questions ({s.items.length}/8)</p>
             <ol className="mt-1 space-y-1">
@@ -295,8 +296,8 @@ export function SectionPanel(p: SectionPanelProps) {
               ))}
             </ol>
             {s.items.length < 8 && (
-              <Button size="sm" variant="outline" className="mt-2" onClick={() => { editList("items", (l) => [...l, { q: "New question?", a: "Your answer." }]); p.select(`${key}.items.${s.items.length}.q`, true); }}>
-                <Plus className="h-3 w-3" aria-hidden /> Add question
+              <Button size="sm" variant="outline" className="mt-2" onClick={() => { editList("items", (l) => [...l, { q: "New question?", a: tx("app.admin.cms.your-answer", "Your answer.") }]); p.select(`${key}.items.${s.items.length}.q`, true); }}>
+                <Plus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.add-question", "Add question")}
               </Button>
             )}
           </div>
@@ -338,7 +339,7 @@ function CtaButton({ p, s }: { p: SectionPanelProps; s: Extract<CustomSectionCon
       defaultHref={defaultHref}
       locked={null}
       look={brand ? { bg: "#ffffff", color: "#0b2a6f" } : { bg: "#1a56e8", color: "#ffffff" }}
-      labelField={<PlainField id="sec-button" label="Button label" value={s.buttonLabel} max={FIELD_MAX.ctaLabel} error={p.errors.get(`custom.${p.index}.buttonLabel`) ?? null} onChange={(v) => p.update(["custom", p.index, "buttonLabel"], v)} />}
+      labelField={<PlainField id="sec-button" label={tx("app.admin.cms.button-label", "Button label")} value={s.buttonLabel} max={FIELD_MAX.ctaLabel} error={p.errors.get(`custom.${p.index}.buttonLabel`) ?? null} onChange={(v) => p.update(["custom", p.index, "buttonLabel"], v)} />}
       patch={(patch) =>
         p.mutate((c) => {
           // Choosing one of the standard targets keeps using `target`; anything else is stored as the button's own destination.
@@ -360,12 +361,12 @@ function VideoChange({ onUse }: { onUse: (v: { provider: "youtube" | "vimeo"; vi
   return (
     <div>
       <label htmlFor="blk-video-url" className={label}>
-        Change video (paste a YouTube or Vimeo address)
+        {tx("app.admin.cms.change-video-paste-a-youtube-or", "Change video (paste a YouTube or Vimeo address)")}
       </label>
       <input id="blk-video-url" className={sel} value={url} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => { setUrl(e.target.value); setErr(null); }} />
       <div className="mt-2 flex items-center gap-2">
-        <Button size="sm" variant="outline" onClick={() => { const v = parseVideoUrl(url); if (!v) return setErr("That is not a YouTube or Vimeo video address."); onUse(v); setUrl(""); }}>
-          Use this video
+        <Button size="sm" variant="outline" onClick={() => { const v = parseVideoUrl(url); if (!v) return setErr(tx("app.admin.cms.that-is-not-a-youtube-or", "That is not a YouTube or Vimeo video address.")); onUse(v); setUrl(""); }}>
+          {tx("app.admin.cms.use-this-video", "Use this video")}
         </Button>
         {err && <span role="alert" className="text-xs text-red-700">{err}</span>}
       </div>
@@ -388,19 +389,19 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
       <button type="button" onClick={onBack} className="text-xs font-semibold text-indigo-700 hover:underline focus-ring">
         ← Section options
       </button>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Position of this block">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tx("app.admin.cms.position-of-this-block", "Position of this block")}>
         <span className="text-xs font-semibold text-slate-600">
           Block {block + 1} of {s.blocks.length}
         </span>
-        <Button size="sm" variant="outline" disabled={block === 0} aria-label="Move block up" data-testid="block-up" onClick={() => { boundary(); update(["custom", section, "blocks"], move(s.blocks, block, block - 1)); }}>
-          <ArrowUp className="h-3 w-3" aria-hidden /> Up
+        <Button size="sm" variant="outline" disabled={block === 0} aria-label={tx("app.admin.cms.move-block-up", "Move block up")} data-testid="block-up" onClick={() => { boundary(); update(["custom", section, "blocks"], move(s.blocks, block, block - 1)); }}>
+          <ArrowUp className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.up", "Up")}
         </Button>
-        <Button size="sm" variant="outline" disabled={block === s.blocks.length - 1} aria-label="Move block down" data-testid="block-down" onClick={() => { boundary(); update(["custom", section, "blocks"], move(s.blocks, block, block + 1)); }}>
-          <ArrowDown className="h-3 w-3" aria-hidden /> Down
+        <Button size="sm" variant="outline" disabled={block === s.blocks.length - 1} aria-label={tx("app.admin.cms.move-block-down", "Move block down")} data-testid="block-down" onClick={() => { boundary(); update(["custom", section, "blocks"], move(s.blocks, block, block + 1)); }}>
+          <ArrowDown className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.down", "Down")}
         </Button>
         {s.blocks.length < 12 && (
           <Button size="sm" variant="outline" data-testid="insert-image-below" onClick={() => onPickBlockImage(section, null, block)}>
-            <ImagePlus className="h-3 w-3" aria-hidden /> Insert image below
+            <ImagePlus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.insert-image-below", "Insert image below")}
           </Button>
         )}
       </div>
@@ -424,7 +425,7 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
           patch={(patch) => mutate((c) => patchBlock(c, section, block, patch))}
           onReplace={() => onPickBlockImage(section, block)}
           onRemove={() => { boundary(); update(["custom", section, "blocks"], removeAt(s.blocks, block)); onBack(); }}
-          removeLabel="Remove this image"
+          removeLabel={tx("app.admin.cms.remove-this-image", "Remove this image")}
         />
       </div>
     );
@@ -442,7 +443,7 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
           defaultHref="/login"
           locked={null}
           look={{ bg: "#1a56e8", color: "#ffffff" }}
-          labelField={<PlainField id="blk-btn-label" label="Button label" value={b.label} max={FIELD_MAX.ctaLabel} error={errors.get(`${pkey}.label`) ?? null} onChange={(v) => mutate((c) => patchBlock(c, section, block, { label: v }))} />}
+          labelField={<PlainField id="blk-btn-label" label={tx("app.admin.cms.button-label", "Button label")} value={b.label} max={FIELD_MAX.ctaLabel} error={errors.get(`${pkey}.label`) ?? null} onChange={(v) => mutate((c) => patchBlock(c, section, block, { label: v }))} />}
           patch={(patch) =>
             mutate((c) => {
               const { href, ...rest } = patch as Record<string, unknown>;
@@ -462,7 +463,7 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
           onReset={() => mutate((c) => patchBlock(c, section, block, { settings: b.settings ? Object.fromEntries(Object.entries(b.settings).filter(([k]) => k === "newTab")) : undefined }))}
         />
         <Button size="sm" variant="danger" onClick={() => { boundary(); update(["custom", section, "blocks"], removeAt(s.blocks, block)); onBack(); }}>
-          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove this button
+          <Trash2 className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.remove-this-button", "Remove this button")}
         </Button>
       </div>
     );
@@ -473,13 +474,13 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
       <div className="space-y-4" data-testid="block-panel" data-block-kind="video">
         {header}
         <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          {b.provider === "youtube" ? "YouTube" : "Vimeo"} video <code className="rounded bg-white px-1">{b.videoId}</code>. The player is shown on the page at left.
+          {b.provider === "youtube" ? tx("app.admin.cms.youtube", "YouTube") : tx("app.admin.cms.vimeo", "Vimeo")} video <code className="rounded bg-white px-1">{b.videoId}</code>. The player is shown on the page at left.
         </div>
         <VideoChange onUse={(v) => mutate((c) => patchBlock(c, section, block, { provider: v.provider, videoId: v.videoId }))} />
-        <PlainField id="blk-video-title" label="Video title (for screen readers)" value={b.title} max={FIELD_MAX.videoTitle} error={errors.get(`${pkey}.title`) ?? null} onChange={(v) => mutate((c) => patchBlock(c, section, block, { title: v }))} />
-        <PlainField id="blk-video-caption" label="Caption (optional)" value={b.caption ?? ""} max={FIELD_MAX.caption} error={errors.get(`${pkey}.caption`) ?? null} hint="Leave empty for no caption" onChange={(v) => mutate((c) => patchBlock(c, section, block, { caption: v === "" ? undefined : v }))} />
+        <PlainField id="blk-video-title" label={tx("app.admin.cms.video-title-for-screen-readers", "Video title (for screen readers)")} value={b.title} max={FIELD_MAX.videoTitle} error={errors.get(`${pkey}.title`) ?? null} onChange={(v) => mutate((c) => patchBlock(c, section, block, { title: v }))} />
+        <PlainField id="blk-video-caption" label={tx("app.admin.cms.caption-optional", "Caption (optional)")} value={b.caption ?? ""} max={FIELD_MAX.caption} error={errors.get(`${pkey}.caption`) ?? null} hint={tx("app.admin.cms.leave-empty-for-no-caption", "Leave empty for no caption")} onChange={(v) => mutate((c) => patchBlock(c, section, block, { caption: v === "" ? undefined : v }))} />
         <Button size="sm" variant="danger" onClick={() => { boundary(); update(["custom", section, "blocks"], removeAt(s.blocks, block)); onBack(); }}>
-          <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove this video
+          <Trash2 className="h-3.5 w-3.5" aria-hidden /> {tx("app.admin.cms.remove-this-video", "Remove this video")}
         </Button>
       </div>
     );
@@ -497,20 +498,20 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
       {header}
       <div>
         <label htmlFor="block-kind" className={label}>
-          Style
+          {tx("app.admin.cms.style", "Style")}
         </label>
         <select id="block-kind" className={sel} value={b.kind} onChange={(e) => toKind(e.target.value as BlockKind)}>
-          <option value="p">Paragraph</option>
-          <option value="h2">Heading</option>
-          <option value="h3">Sub-heading</option>
-          <option value="ul">Bulleted list</option>
-          <option value="ol">Numbered list</option>
+          <option value="p">{tx("app.admin.cms.paragraph", "Paragraph")}</option>
+          <option value="h2">{tx("app.admin.cms.heading", "Heading")}</option>
+          <option value="h3">{tx("app.admin.cms.sub-heading", "Sub-heading")}</option>
+          <option value="ul">{tx("app.admin.cms.bulleted-list", "Bulleted list")}</option>
+          <option value="ol">{tx("app.admin.cms.numbered-list", "Numbered list")}</option>
         </select>
       </div>
       {"runs" in b ? (
         <RunsField
           id="block-text"
-          label="Text"
+          label={tx("app.admin.cms.text", "Text")}
           runs={b.runs}
           max={FIELD_MAX.blockText}
           align={b.align}
@@ -545,8 +546,8 @@ export function BlockPanel({ content, section, block, errors, update, mutate, on
             </div>
           ))}
           {b.items.length < 12 && (
-            <Button size="sm" variant="outline" onClick={() => update([...path, "items"], [...b.items, [{ text: "New item" }]])}>
-              <Plus className="h-3 w-3" aria-hidden /> Add item
+            <Button size="sm" variant="outline" onClick={() => update([...path, "items"], [...b.items, [{ text: tx("app.admin.cms.new-item", "New item") }]])}>
+              <Plus className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.add-item", "Add item")}
             </Button>
           )}
         </div>

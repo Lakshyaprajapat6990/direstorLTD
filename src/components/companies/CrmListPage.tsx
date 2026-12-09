@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth/guard";
 import { loadUserColumns } from "@/lib/columns/store";
 import { PageHero, HeroChip } from "@/components/admin/AdminUi";
 import { CompanyExplorer } from "./CompanyExplorer";
+import { tx } from "@/lib/text/t";
 
 type Scope = "followed" | "saved" | "redFlagged" | "trashed";
 
@@ -12,30 +13,30 @@ const CONFIG = {
   followed: {
     icon: Star,
     accent: "blue",
-    eyebrow: "Watchlist",
-    title: "Followed companies",
-    description: "Companies you are watching. Follow a company from UK Companies to keep it here and attach follow-ups to it.",
+    get eyebrow() { return tx("app.crm.watchlist", "Watchlist"); },
+    get title() { return tx("app.crm.followed-companies", "Followed companies"); },
+    get description() { return tx("app.crm.companies-you-are-watching-follow-a", "Companies you are watching. Follow a company from UK Companies to keep it here and attach follow-ups to it."); },
   },
   saved: {
     icon: Bookmark,
     accent: "violet",
-    eyebrow: "Working list",
-    title: "Saved companies",
-    description: "Your private shortlist of companies worth coming back to, kept separate from follows and red flags.",
+    get eyebrow() { return tx("app.crm.working-list", "Working list"); },
+    get title() { return tx("app.crm.saved-companies", "Saved companies"); },
+    get description() { return tx("app.crm.your-private-shortlist-of-companies-worth", "Your private shortlist of companies worth coming back to, kept separate from follows and red flags."); },
   },
   redFlagged: {
     icon: Flag,
     accent: "red",
-    eyebrow: "Your red flags",
-    title: "Red-flagged companies",
-    description: "Companies you have marked as a concern. A red flag is your own private marker, not an official Companies House status.",
+    get eyebrow() { return tx("app.crm.your-red-flags", "Your red flags"); },
+    get title() { return tx("app.crm.red-flagged-companies", "Red-flagged companies"); },
+    get description() { return tx("app.crm.companies-you-have-marked-as-a", "Companies you have marked as a concern. A red flag is your own private marker, not an official Companies House status."); },
   },
   trashed: {
     icon: Trash2,
     accent: "amber",
-    eyebrow: "Trash",
-    title: "Trash",
-    description: "Companies you have moved here are never permanently deleted. Restore any of them at any time.",
+    get eyebrow() { return tx("app.crm.trash", "Trash"); },
+    get title() { return tx("app.crm.trash", "Trash"); },
+    get description() { return tx("app.crm.companies-you-have-moved-here-are", "Companies you have moved here are never permanently deleted. Restore any of them at any time."); },
   },
 } as const;
 
@@ -56,7 +57,7 @@ export async function CrmListPage({ scope }: { scope: Scope }) {
   ]);
 
   const count = { followed, saved, redFlagged: flagged, trashed }[scope];
-  const noun = scope === "trashed" ? "In Trash" : scope === "followed" ? "Followed" : scope === "saved" ? "Saved" : "Red-flagged";
+  const noun = scope === "trashed" ? tx("app.crm.in-trash", "In Trash") : scope === "followed" ? tx("app.crm.followed", "Followed") : scope === "saved" ? tx("app.crm.saved", "Saved") : tx("app.crm.red-flagged", "Red-flagged");
 
   return (
     <div className="space-y-5">
@@ -64,12 +65,12 @@ export async function CrmListPage({ scope }: { scope: Scope }) {
         <HeroChip label={noun} value={count.toLocaleString()} dot={scope === "redFlagged" && count > 0 ? "red" : undefined} />
         {scope === "followed" && (
           <Link href="/calendar" className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-200 ring-1 ring-white/10 transition-colors hover:bg-white/15">
-            <CalendarClock className="mr-1 inline h-3.5 w-3.5" aria-hidden /> Open follow-ups: <span className="font-semibold text-white">{openFollowUps.toLocaleString()}</span>
+            <CalendarClock className="mr-1 inline h-3.5 w-3.5" aria-hidden /> {tx("app.crm.open-follow-ups", "Open follow-ups:")} <span className="font-semibold text-white">{openFollowUps.toLocaleString()}</span>
           </Link>
         )}
         {scope === "trashed" && (
           <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-400/15 px-3 py-1.5 text-amber-100 ring-1 ring-amber-300/20">
-            <Info className="h-3.5 w-3.5" aria-hidden /> Nothing here is permanently deleted
+            <Info className="h-3.5 w-3.5" aria-hidden /> {tx("app.crm.nothing-here-is-permanently-deleted", "Nothing here is permanently deleted")}
           </span>
         )}
       </PageHero>

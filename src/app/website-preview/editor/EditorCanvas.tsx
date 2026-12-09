@@ -8,6 +8,7 @@ import { asToCanvas, type FromCanvas } from "@/lib/site-content/editor-protocol"
 import type { EditableContent } from "@/lib/site-content/schema";
 import type { PublicSiteStats } from "@/lib/data/public-stats";
 import type { StructureCompany } from "@/lib/data/structure-company";
+import { tx } from "@/lib/text/t";
 
 // The homepage as the editor sees it: the very same HomeView the public route renders, in editing mode (elements carry data-cms
 // paths). It lives in an iframe so the browser applies the real responsive breakpoints for the chosen device width. The editor
@@ -78,7 +79,7 @@ export function EditorCanvas({ initialContent, stats, structure = null }: { init
       send({ type: "cms:select", path });
     } else {
       setSelected(null);
-      send({ type: "cms:locked", reason: hit.getAttribute("data-cms-locked") ?? "This element is controlled in code." });
+      send({ type: "cms:locked", reason: hit.getAttribute("data-cms-locked") ?? tx("app.admin.cms.this-element-is-controlled-in-code", "This element is controlled in code.") });
     }
   };
 

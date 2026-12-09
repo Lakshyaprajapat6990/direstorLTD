@@ -35,7 +35,8 @@
     "test:integration": "tsx scripts/test-integration.ts",
     "typecheck": "tsc --noEmit",
     "jobs:dissolved-sample": "tsx scripts/dissolved-sample.ts",
-    "jobs:daily-digest": "tsx scripts/daily-digest.ts"
+    "jobs:daily-digest": "tsx scripts/daily-digest.ts",
+    "texts:extract": "tsx scripts/extract-texts.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

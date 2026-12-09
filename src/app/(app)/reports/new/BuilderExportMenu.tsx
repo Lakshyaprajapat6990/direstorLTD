@@ -7,16 +7,17 @@ import { Button } from "@/components/ui/Button";
 import type { FilterGroupNode } from "@/lib/filters/types";
 import type { SortableField } from "@/lib/data/companies";
 import { filenameFrom, saveBlob } from "../[id]/ReportActionMenus";
+import { tx } from "@/lib/text/t";
 
 export type ExportNotice = { kind: "ok" | "error"; text: string } | null;
 type Kind = "xlsx" | "csv" | "pdf" | "docx";
 
-const LABEL: Record<Kind, string> = { xlsx: "Excel", csv: "CSV", pdf: "PDF", docx: "Word" };
+const LABEL: Record<Kind, string> = { get xlsx() { return tx("app.reports.excel", "Excel"); }, csv: "CSV", pdf: "PDF", get docx() { return tx("app.reports.word", "Word"); } };
 const ITEMS: { kind: Kind; ext: string; icon: LucideIcon; needs: "csv" | "docs"; hint: string }[] = [
-  { kind: "xlsx", ext: ".xlsx", icon: FileSpreadsheet, needs: "csv", hint: "Spreadsheet of the matching companies (up to 50,000)" },
-  { kind: "csv", ext: ".csv", icon: Sheet, needs: "csv", hint: "Every matching company, up to your export limit" },
-  { kind: "pdf", ext: ".pdf", icon: FileText, needs: "docs", hint: "Formatted report of every matching company, up to your export limit" },
-  { kind: "docx", ext: ".docx", icon: FileType2, needs: "docs", hint: "Editable Word table of every matching company, up to your export limit" },
+  { kind: "xlsx", ext: ".xlsx", icon: FileSpreadsheet, needs: "csv", get hint() { return tx("app.reports.spreadsheet-of-the-matching-companies-up", "Spreadsheet of the matching companies (up to 50,000)"); } },
+  { kind: "csv", ext: ".csv", icon: Sheet, needs: "csv", get hint() { return tx("app.reports.every-matching-company-up-to-your", "Every matching company, up to your export limit"); } },
+  { kind: "pdf", ext: ".pdf", icon: FileText, needs: "docs", get hint() { return tx("app.reports.formatted-report-of-every-matching-company", "Formatted report of every matching company, up to your export limit"); } },
+  { kind: "docx", ext: ".docx", icon: FileType2, needs: "docs", get hint() { return tx("app.reports.editable-word-table-of-every-matching", "Editable Word table of every matching company, up to your export limit"); } },
 ];
 
 const MENU_W = 176; // 11rem
@@ -133,16 +134,16 @@ export function BuilderExportMenu({
             });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        onNotice({ kind: "error", text: data.error ?? `The ${LABEL[kind]} export failed (${res.status}).` });
+        onNotice({ kind: "error", text: data.error ?? tx("app.reports.the-1-export-failed-2", "The {1} export failed ({2}).").replace("{1}", String(LABEL[kind])).replace("{2}", String(res.status)) });
         return;
       }
       // A large PDF / Word file streams: this resolves only when the whole file has arrived, and rejects if the server
       // aborted part-way - so "exported successfully" is never shown for an incomplete download.
       const blob = await res.blob();
       saveBlob(blob, filenameFrom(res, `director-ltd-export.${kind}`));
-      onNotice({ kind: "ok", text: "Report exported successfully." });
+      onNotice({ kind: "ok", text: tx("app.reports.report-exported-successfully", "Report exported successfully.") });
     } catch {
-      onNotice({ kind: "error", text: "The export could not be completed. Check your connection and try again." });
+      onNotice({ kind: "error", text: tx("app.reports.the-export-could-not-be-completed", "The export could not be completed. Check your connection and try again.") });
     } finally {
       setBusy(null);
     }
@@ -159,10 +160,10 @@ export function BuilderExportMenu({
         aria-expanded={open}
         onClick={toggle}
         disabled={disabled || busy !== null}
-        title={disabled ? disabledReason : "Export the matching companies without saving the report"}
+        title={disabled ? disabledReason : tx("app.reports.export-the-matching-companies-without-saving", "Export the matching companies without saving the report")}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-        {busy ? `Preparing ${LABEL[busy]}…` : "Export"}
+        {busy ? `Preparing ${LABEL[busy]}…` : tx("app.reports.export", "Export")}
         {!busy && <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />}
       </Button>
       {open &&
@@ -171,7 +172,7 @@ export function BuilderExportMenu({
           <div
             ref={menuRef}
             role="menu"
-            aria-label="Export results"
+            aria-label={tx("app.reports.export-results", "Export results")}
             onKeyDown={onMenuKey}
             style={{ position: "fixed", left: pos.left, top: "top" in pos ? pos.top : undefined, bottom: "bottom" in pos ? pos.bottom : undefined, width: MENU_W, maxHeight: pos.maxHeight }}
             className="app-light z-50 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-md ring-1 ring-slate-900/5"

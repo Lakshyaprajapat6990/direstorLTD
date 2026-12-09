@@ -5,22 +5,23 @@ import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity";
 import { deleteFollowUpCalendarEvent } from "@/lib/calendar/sync-followup";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({ done: z.boolean() });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
   if (denied) return denied;
 
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const followUp = await db.followUp.findUnique({ where: { id } });
   if (!followUp || followUp.userId !== session.userId) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   const updated = await db.followUp.update({ where: { id }, data: { done: parsed.data.done } });
@@ -38,14 +39,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 // "followup_deleted" entry is added. Notes, contacts and the company itself are not affected.
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
   if (denied) return denied;
 
   const { id } = await params;
   const followUp = await db.followUp.findUnique({ where: { id }, include: { userCompanyState: { select: { companyId: true } } } });
-  if (!followUp || followUp.userId !== session.userId) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!followUp.done) return NextResponse.json({ error: "Only completed follow-ups can be deleted." }, { status: 409 });
+  if (!followUp || followUp.userId !== session.userId) return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
+  if (!followUp.done) return NextResponse.json({ error: tx("app.api.only-completed-follow-ups-can-be", "Only completed follow-ups can be deleted.") }, { status: 409 });
 
   await deleteFollowUpCalendarEvent(id, session.userId);
   const { count } = await db.followUp.deleteMany({ where: { id, userId: session.userId, done: true } });

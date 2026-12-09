@@ -35,6 +35,7 @@ import { formatDateOnly } from "@/lib/data/format";
 import { cn } from "@/lib/cn";
 import { SectionHeader, sectionCard } from "@/components/companies/WorkspaceSection";
 import type { WorkspaceTab } from "@/lib/data/workspace-tab";
+import { tx } from "@/lib/text/t";
 
 interface OfficerVM {
   id: string;
@@ -98,7 +99,7 @@ function formatNoteTime(iso: string): string {
   const now = new Date();
   const yesterday = new Date(now.getTime() - 86_400_000);
   const k = dayKey(d);
-  const day = k === dayKey(now) ? "Today" : k === dayKey(yesterday) ? "Yesterday" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
+  const day = k === dayKey(now) ? tx("app.company.today", "Today") : k === dayKey(yesterday) ? tx("app.company.yesterday", "Yesterday") : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
   return `${day} · ${time}`;
 }
 
@@ -109,12 +110,12 @@ function daysFromToday(dueIso: string): number {
   return Math.round((due - today) / 86_400_000);
 }
 function relativeDue(done: boolean, dueIso: string): string {
-  if (done) return "Completed";
+  if (done) return tx("app.company.completed", "Completed");
   const n = daysFromToday(dueIso);
-  if (n === 0) return "Due today";
-  if (n === 1) return "Due tomorrow";
+  if (n === 0) return tx("app.company.due-today", "Due today");
+  if (n === 1) return tx("app.company.due-tomorrow", "Due tomorrow");
   if (n > 1) return `In ${n} days`;
-  return n === -1 ? "1 day overdue" : `${-n} days overdue`;
+  return n === -1 ? tx("app.company.one-day-overdue", "1 day overdue") : tx("app.company.days-overdue", "{n} days overdue").replace("{n}", String(-n));
 }
 
 const emptyContact = { name: "", role: "", email: "", phone: "", occupation: "" };
@@ -205,7 +206,7 @@ export function CompanyDetailClient({
     const res = await fetch(url, { method: "DELETE" }).catch(() => null);
     setActivityBusy(false);
     if (!res || !res.ok) {
-      setActivityError("Could not delete. Nothing was removed.");
+      setActivityError(tx("app.company.could-not-delete-nothing-was-removed", "Could not delete. Nothing was removed."));
       return;
     }
     const gone = target === "all" ? activity.map((a) => a.id) : [target];
@@ -262,7 +263,7 @@ export function CompanyDetailClient({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || `Request failed (${res.status})`);
+        throw new Error(data.error || tx("app.company.request-failed", "Request failed ({status})").replace("{status}", String(res.status)));
       }
       router.refresh();
     } catch (err) {
@@ -271,7 +272,7 @@ export function CompanyDetailClient({
       setTrashed(previousTrashed);
       setSaved(previousSaved);
       setRedFlagged(previousRedFlagged);
-      setStateError(err instanceof Error ? err.message : "Could not save — please try again.");
+      setStateError(err instanceof Error ? err.message : tx("app.company.could-not-save-please-try-again", "Could not save — please try again."));
     }
   }
 
@@ -286,12 +287,12 @@ export function CompanyDetailClient({
         body: JSON.stringify({ body: noteText.trim() }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.note) throw new Error(data.error || "Could not save the note.");
+      if (!res.ok || !data.note) throw new Error(data.error || tx("app.company.could-not-save-the-note", "Could not save the note."));
       setNotes((prev) => [data.note, ...prev]);
       setNoteText("");
       router.refresh();
     } catch (err) {
-      setNoteError(err instanceof Error ? err.message : "Could not save the note.");
+      setNoteError(err instanceof Error ? err.message : tx("app.company.could-not-save-the-note", "Could not save the note."));
     } finally {
       setSavingNote(false);
     }
@@ -306,7 +307,7 @@ export function CompanyDetailClient({
       body: JSON.stringify({ body: editText.trim() }),
     }).catch(() => null);
     if (!res || !res.ok) {
-      setNoteError("Could not update the note.");
+      setNoteError(tx("app.company.could-not-update-the-note", "Could not update the note."));
       return;
     }
     const data = await res.json();
@@ -319,7 +320,7 @@ export function CompanyDetailClient({
     setNoteError(null);
     const res = await fetch(`/api/notes/${id}`, { method: "DELETE" }).catch(() => null);
     if (!res || !res.ok) {
-      setNoteError("Could not delete the note.");
+      setNoteError(tx("app.company.could-not-delete-the-note", "Could not delete the note."));
       return;
     }
     setNotes((prev) => prev.filter((n) => n.id !== id));
@@ -340,14 +341,14 @@ export function CompanyDetailClient({
       });
       const data = await res.json().catch(() => ({}));
       const row = editing ? data.contact : data.director;
-      if (!res.ok || !row) throw new Error(data.error || "Could not save the contact.");
+      if (!res.ok || !row) throw new Error(data.error || tx("app.company.could-not-save-the-contact", "Could not save the contact."));
       const vm: ContactVM = { id: row.id, name: row.name, role: row.role, occupation: row.occupation ?? null, email: row.email ?? null, phone: row.phone ?? null };
       setContacts((prev) => (editing ? prev.map((c) => (c.id === editing ? vm : c)) : [...prev, vm]));
       setContact(emptyContact);
       setEditingContactId(null);
       router.refresh();
     } catch (err) {
-      setContactError(err instanceof Error ? err.message : "Could not save the contact.");
+      setContactError(err instanceof Error ? err.message : tx("app.company.could-not-save-the-contact", "Could not save the contact."));
     } finally {
       setSavingContact(false);
     }
@@ -356,7 +357,7 @@ export function CompanyDetailClient({
   async function deleteContact(id: string) {
     const res = await fetch(`/api/contacts/${id}`, { method: "DELETE" }).catch(() => null);
     if (!res || !res.ok) {
-      setContactError("Could not delete the contact.");
+      setContactError(tx("app.company.could-not-delete-the-contact", "Could not delete the contact."));
       return;
     }
     setContacts((prev) => prev.filter((c) => c.id !== id));
@@ -379,13 +380,13 @@ export function CompanyDetailClient({
         body: JSON.stringify({ dueDate: followUpDate, note: followUpNote }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.followUp) throw new Error(data.error || "Could not schedule the follow-up.");
+      if (!res.ok || !data.followUp) throw new Error(data.error || tx("app.company.could-not-schedule-the-follow-up", "Could not schedule the follow-up."));
       setFollowUps((prev) => [...prev, data.followUp].sort((a, b) => a.dueDate.localeCompare(b.dueDate)));
       setFollowUpDate("");
       setFollowUpNote("");
       router.refresh();
     } catch (err) {
-      setFollowUpError(err instanceof Error ? err.message : "Could not schedule the follow-up.");
+      setFollowUpError(err instanceof Error ? err.message : tx("app.company.could-not-schedule-the-follow-up", "Could not schedule the follow-up."));
     } finally {
       setSavingFollowUp(false);
     }
@@ -411,11 +412,11 @@ export function CompanyDetailClient({
   const formerOfficers = officers.filter((o) => o.resignedOn);
 
   const tabs: { key: WorkspaceTab; label: string; icon: React.ElementType; count?: number }[] = [
-    { key: "overview", label: "Overview", icon: Building2 },
-    { key: "notes", label: "Notes & comments", icon: StickyNote, count: notes.length },
-    { key: "contacts", label: "Contacts", icon: Users, count: contacts.length },
-    { key: "followups", label: "Follow-ups", icon: CalendarCheck, count: openFollowUps },
-    { key: "activity", label: "Activity", icon: History, count: activity.length },
+    { key: "overview", label: tx("app.company.overview", "Overview"), icon: Building2 },
+    { key: "notes", label: tx("app.company.notes-comments", "Notes & comments"), icon: StickyNote, count: notes.length },
+    { key: "contacts", label: tx("app.company.contacts", "Contacts"), icon: Users, count: contacts.length },
+    { key: "followups", label: tx("app.company.follow-ups", "Follow-ups"), icon: CalendarCheck, count: openFollowUps },
+    { key: "activity", label: tx("app.company.activity", "Activity"), icon: History, count: activity.length },
   ];
 
   const tool = "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors focus-ring";
@@ -448,24 +449,24 @@ export function CompanyDetailClient({
               type="button"
               onClick={() => toggleState({ saved: !saved })}
               aria-pressed={saved}
-              title={saved ? "Remove from Saved" : "Save: keep this company for later"}
+              title={saved ? tx("app.company.remove-from-saved", "Remove from Saved") : tx("app.company.save-keep-this-company-for-later", "Save: keep this company for later")}
               className={cn(tool, saved ? "border-white bg-white text-indigo-700" : toolIdle)}
             >
               <Bookmark className={cn("h-3.5 w-3.5", saved && "fill-indigo-600")} />
-              {saved ? "Saved" : "Save"}
+              {saved ? tx("app.company.saved", "Saved") : tx("app.company.save", "Save")}
             </button>
             <button
               type="button"
               onClick={() => toggleState({ followed: !followed })}
               aria-pressed={followed}
-              title={followed ? "Unfollow" : "Follow: monitor this company and keep it on your Watches"}
+              title={followed ? tx("app.company.unfollow", "Unfollow") : tx("app.company.follow-monitor-this-company-and-keep", "Follow: monitor this company and keep it on your Watches")}
               className={cn(tool, followed ? "border-amber-300 bg-amber-100 text-amber-900" : toolIdle)}
             >
               <Star className={cn("h-3.5 w-3.5", followed && "fill-amber-400 text-amber-500")} />
-              {followed ? "Followed" : "Follow"}
+              {followed ? tx("app.company.followed", "Followed") : tx("app.company.follow", "Follow")}
             </button>
-            <button type="button" onClick={() => selectTab("followups")} title="Follow-up: create a task / reminder (appears in your Calendar)" className={cn(tool, toolIdle)}>
-              <CalendarPlus className="h-3.5 w-3.5" /> Follow-up
+            <button type="button" onClick={() => selectTab("followups")} title={tx("app.company.follow-up-create-a-task-reminder", "Follow-up: create a task / reminder (appears in your Calendar)")} className={cn(tool, toolIdle)}>
+              <CalendarPlus className="h-3.5 w-3.5" /> {tx("app.company.follow-up", "Follow-up")}
             </button>
             <ShareMenu companyId={companyId} companyName={companyName} buttonClassName={cn(tool, toolIdle)} />
             <span className="mx-0.5 hidden h-5 w-px bg-white/20 sm:block" aria-hidden />
@@ -473,12 +474,12 @@ export function CompanyDetailClient({
               type="button"
               onClick={() => toggleState({ redFlagged: !redFlagged })}
               aria-pressed={redFlagged}
-              aria-label={redFlagged ? "Remove red flag" : "Red flag"}
-              title={redFlagged ? "Remove red flag" : "Red flag: mark as important / needs attention"}
+              aria-label={redFlagged ? tx("app.company.remove-red-flag", "Remove red flag") : tx("app.company.red-flag", "Red flag")}
+              title={redFlagged ? tx("app.company.remove-red-flag", "Remove red flag") : tx("app.company.red-flag-mark-as-important-needs", "Red flag: mark as important / needs attention")}
               className={cn(tool, redFlagged ? "border-red-300 bg-red-50 text-red-700" : "border-white/20 bg-white/5 text-red-100 hover:bg-red-500/30")}
             >
               <Flag className={cn("h-3.5 w-3.5", redFlagged && "fill-red-500")} />
-              <span className="hidden sm:inline">{redFlagged ? "Red flagged" : "Red flag"}</span>
+              <span className="hidden sm:inline">{redFlagged ? tx("app.company.red-flagged", "Red flagged") : tx("app.company.red-flag", "Red flag")}</span>
             </button>
             <div className="relative">
               <button
@@ -486,8 +487,8 @@ export function CompanyDetailClient({
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
-                aria-label="More actions"
-                title="More actions"
+                aria-label={tx("app.company.more-actions", "More actions")}
+                title={tx("app.company.more-actions", "More actions")}
                 className={cn(tool, "w-9 justify-center px-0", toolIdle)}
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -504,7 +505,7 @@ export function CompanyDetailClient({
                     className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-50"
                   >
                     {trashed ? <RotateCcw className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
-                    {trashed ? "Restore from trash" : "Send to trash"}
+                    {trashed ? tx("app.company.restore-from-trash", "Restore from trash") : tx("app.company.send-to-trash", "Send to trash")}
                   </button>
                 </div>
               )}
@@ -516,7 +517,7 @@ export function CompanyDetailClient({
         <div className="rounded-b-2xl bg-white px-5 py-4">{kpis}</div>
       </section>
 
-      <div role="tablist" aria-label="Company workspace" className="flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div role="tablist" aria-label={tx("app.company.company-workspace", "Company workspace")} className="flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (
@@ -563,7 +564,7 @@ export function CompanyDetailClient({
           </div>
 
           <section className={sectionCard}>
-            <PanelHeader title="Officers" icon={Users} count={currentOfficers.length} />
+            <PanelHeader title={tx("app.company.officers", "Officers")} icon={Users} count={currentOfficers.length} />
             <div className="border-b border-slate-100 px-4 py-2">{overview.officerSummary}</div>
             {currentOfficers.length > 0 ? (
               <ul className="grid max-h-[22rem] grid-cols-1 overflow-y-auto lg:grid-cols-2">
@@ -581,7 +582,7 @@ export function CompanyDetailClient({
                 ))}
               </ul>
             ) : (
-              <p className="px-4 py-5 text-[13px] text-slate-400">No current officers on file. Officer data is fetched from Companies House when available.</p>
+              <p className="px-4 py-5 text-[13px] text-slate-400">{tx("app.company.no-current-officers-on-file-officer", "No current officers on file. Officer data is fetched from Companies House when available.")}</p>
             )}
             {formerOfficers.length > 0 && (
               <div>
@@ -591,7 +592,7 @@ export function CompanyDetailClient({
                   aria-expanded={showFormer}
                   className="flex w-full items-center justify-between px-4 py-2 text-left text-xs font-medium text-indigo-700 hover:bg-indigo-50/50"
                 >
-                  {showFormer ? "Hide" : "Show"} {formerOfficers.length} former officer{formerOfficers.length === 1 ? "" : "s"} (resigned)
+                  {showFormer ? tx("app.company.hide", "Hide") : tx("app.company.show", "Show")} {formerOfficers.length} former officer{formerOfficers.length === 1 ? "" : "s"} (resigned)
                 </button>
                 {showFormer && (
                   <ul className="grid max-h-72 grid-cols-1 overflow-y-auto border-t border-slate-100 bg-slate-50/40 lg:grid-cols-2">
@@ -618,7 +619,7 @@ export function CompanyDetailClient({
       {tab === "notes" && (
         <div id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
           <section className={sectionCard}>
-            <PanelHeader title="Add a note" icon={Pencil} crm />
+            <PanelHeader title={tx("app.company.add-a-note", "Add a note")} icon={Pencil} crm />
             <div className="space-y-2 p-4">
               <textarea
                 value={noteText}
@@ -626,15 +627,15 @@ export function CompanyDetailClient({
                 onKeyDown={(e) => {
                   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") addNote();
                 }}
-                aria-label="Write a note or comment"
-                placeholder="Add a note about this company…"
+                aria-label={tx("app.company.write-a-note-or-comment", "Write a note or comment")}
+                placeholder={tx("app.company.add-a-note-about-this-company", "Add a note about this company…")}
                 rows={3}
                 className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-[13px] leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
               />
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-400"><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans">Ctrl</kbd> + <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans">Enter</kbd> to add</span>
+                <span className="text-[11px] text-slate-400"><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans">{tx("app.company.ctrl", "Ctrl")}</kbd> + <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans">{tx("app.company.enter", "Enter")}</kbd> {tx("app.company.to-add", "to add")}</span>
                 <Button size="sm" onClick={addNote} disabled={savingNote || !noteText.trim()}>
-                  Add note
+                  {tx("app.company.add-note", "Add note")}
                 </Button>
               </div>
               {noteError && <p className="text-xs text-red-600">{noteError}</p>}
@@ -642,9 +643,9 @@ export function CompanyDetailClient({
           </section>
 
           <section className={sectionCard}>
-            <PanelHeader title="Notes & comments" icon={StickyNote} count={notes.length} crm />
+            <PanelHeader title={tx("app.company.notes-comments", "Notes & comments")} icon={StickyNote} count={notes.length} crm />
             {notes.length === 0 ? (
-              <EmptyState crm icon={StickyNote} title="No notes yet" hint="Keep important observations, client requests and follow-up context here." />
+              <EmptyState crm icon={StickyNote} title={tx("app.company.no-notes-yet", "No notes yet")} hint={tx("app.company.keep-important-observations-client-requests-and", "Keep important observations, client requests and follow-up context here.")} />
             ) : (
               <ul className="px-4 py-1">
                 {notes.map((n) => (
@@ -664,16 +665,16 @@ export function CompanyDetailClient({
                           <textarea
                             value={editText}
                             onChange={(e) => setEditText(e.target.value)}
-                            aria-label="Edit note"
+                            aria-label={tx("app.company.edit-note", "Edit note")}
                             rows={3}
                             className="w-full resize-y rounded-md border border-slate-300 px-2.5 py-2 text-[13px] leading-relaxed outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                           />
                           <div className="flex gap-2">
                             <Button size="sm" onClick={() => saveEdit(n.id)} disabled={!editText.trim()}>
-                              Save
+                              {tx("app.company.save", "Save")}
                             </Button>
                             <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>
-                              Cancel
+                              {tx("app.company.cancel", "Cancel")}
                             </Button>
                           </div>
                         </div>
@@ -688,29 +689,29 @@ export function CompanyDetailClient({
                                 setEditText(n.body);
                                 setConfirmDeleteId(null);
                               }}
-                              aria-label="Edit note"
+                              aria-label={tx("app.company.edit-note", "Edit note")}
                               className="inline-flex items-center gap-1 font-medium text-slate-400 hover:text-indigo-700"
                             >
-                              <Pencil className="h-3 w-3" /> Edit
+                              <Pencil className="h-3 w-3" /> {tx("app.company.edit", "Edit")}
                             </button>
                             {confirmDeleteId === n.id ? (
                               <span className="inline-flex items-center gap-1.5 text-slate-500">
-                                Delete this note?
+                                {tx("app.company.delete-note-confirm", "Delete this note?")}
                                 <button type="button" onClick={() => deleteNote(n.id)} className="rounded bg-red-600 px-1.5 py-0.5 font-semibold text-white">
-                                  Yes
+                                  {tx("app.company.yes", "Yes")}
                                 </button>
                                 <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded border border-slate-300 px-1.5 py-0.5">
-                                  No
+                                  {tx("app.company.no", "No")}
                                 </button>
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(n.id)}
-                                aria-label="Delete note"
+                                aria-label={tx("app.company.delete-note", "Delete note")}
                                 className="inline-flex items-center gap-1 font-medium text-slate-400 hover:text-red-600"
                               >
-                                <Trash2 className="h-3 w-3" /> Delete
+                                <Trash2 className="h-3 w-3" /> {tx("app.company.delete", "Delete")}
                               </button>
                             )}
                           </div>
@@ -729,22 +730,22 @@ export function CompanyDetailClient({
       {tab === "contacts" && (
         <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section className={cn("min-w-0", sectionCard)}>
-            <PanelHeader title="Contacts" icon={Users} count={contacts.length} crm />
+            <PanelHeader title={tx("app.company.contacts", "Contacts")} icon={Users} count={contacts.length} crm />
             <p className="border-b border-slate-100 bg-violet-50/40 px-4 py-2 text-[11px] text-slate-500">
-              Companies House does not publish email addresses or phone numbers. Contacts here are people you add yourself.
+              {tx("app.company.companies-house-does-not-publish-email", "Companies House does not publish email addresses or phone numbers. Contacts here are people you add yourself.")}
             </p>
             {contacts.length === 0 ? (
-              <EmptyState crm icon={Users} title="No contacts added yet" hint="Add the people you deal with at this company." />
+              <EmptyState crm icon={Users} title={tx("app.company.no-contacts-added-yet", "No contacts added yet")} hint={tx("app.company.add-the-people-you-deal-with", "Add the people you deal with at this company.")} />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-[13px]">
                   <thead className="border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
                     <tr>
-                      <th className="px-4 py-2 font-semibold">Name</th>
-                      <th className="px-2 py-2 font-semibold">Role</th>
-                      <th className="px-2 py-2 font-semibold">Email</th>
-                      <th className="px-2 py-2 font-semibold">Phone</th>
-                      <th className="px-4 py-2 text-right font-semibold">Actions</th>
+                      <th className="px-4 py-2 font-semibold">{tx("app.company.name", "Name")}</th>
+                      <th className="px-2 py-2 font-semibold">{tx("app.company.role", "Role")}</th>
+                      <th className="px-2 py-2 font-semibold">{tx("app.company.email", "Email")}</th>
+                      <th className="px-2 py-2 font-semibold">{tx("app.company.phone", "Phone")}</th>
+                      <th className="px-4 py-2 text-right font-semibold">{tx("app.company.actions", "Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -786,10 +787,10 @@ export function CompanyDetailClient({
                               <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
                                 Delete?
                                 <button type="button" onClick={() => deleteContact(c.id)} className="rounded bg-red-600 px-1.5 py-0.5 font-semibold text-white">
-                                  Yes
+                                  {tx("app.company.yes", "Yes")}
                                 </button>
                                 <button type="button" onClick={() => setConfirmDeleteContactId(null)} className="rounded border border-slate-300 px-1.5 py-0.5">
-                                  No
+                                  {tx("app.company.no", "No")}
                                 </button>
                               </span>
                             ) : (
@@ -802,7 +803,7 @@ export function CompanyDetailClient({
                                     setContactError(null);
                                   }}
                                   aria-label={`Edit ${c.name}`}
-                                  title="Edit contact"
+                                  title={tx("app.company.edit-contact", "Edit contact")}
                                   className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-700"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -811,7 +812,7 @@ export function CompanyDetailClient({
                                   type="button"
                                   onClick={() => setConfirmDeleteContactId(c.id)}
                                   aria-label={`Delete ${c.name}`}
-                                  title="Delete contact"
+                                  title={tx("app.company.delete-contact", "Delete contact")}
                                   className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -829,30 +830,30 @@ export function CompanyDetailClient({
           </section>
 
           <section className={sectionCard}>
-            <PanelHeader title={editingContactId ? "Edit contact" : "Add a contact"} icon={UserPlus} crm />
+            <PanelHeader title={editingContactId ? tx("app.company.edit-contact", "Edit contact") : tx("app.company.add-a-contact", "Add a contact")} icon={UserPlus} crm />
             <div className="space-y-2.5 bg-gradient-to-b from-violet-50/40 to-white p-4">
               <div>
-                <label className={labelCls}>Full name</label>
-                <input className={inputCls} aria-label="Contact name" placeholder="e.g. Jordan Ellis" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} />
+                <label className={labelCls}>{tx("app.company.full-name", "Full name")}</label>
+                <input className={inputCls} aria-label={tx("app.company.contact-name", "Contact name")} placeholder={tx("app.company.e-g-jordan-ellis", "e.g. Jordan Ellis")} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} />
               </div>
               <div>
-                <label className={labelCls}>Role (optional)</label>
-                <input className={inputCls} aria-label="Contact role" placeholder="e.g. Company Secretary" value={contact.role} onChange={(e) => setContact({ ...contact, role: e.target.value })} />
+                <label className={labelCls}>{tx("app.company.role-optional", "Role (optional)")}</label>
+                <input className={inputCls} aria-label={tx("app.company.contact-role", "Contact role")} placeholder={tx("app.company.e-g-company-secretary", "e.g. Company Secretary")} value={contact.role} onChange={(e) => setContact({ ...contact, role: e.target.value })} />
               </div>
               <div className="grid grid-cols-1 gap-2.5">
                 <div>
-                  <label className={labelCls}>Email</label>
-                  <input className={inputCls} aria-label="Contact email" placeholder="Optional" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
+                  <label className={labelCls}>{tx("app.company.email", "Email")}</label>
+                  <input className={inputCls} aria-label={tx("app.company.contact-email", "Contact email")} placeholder={tx("app.company.optional", "Optional")} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
                 </div>
                 <div>
-                  <label className={labelCls}>Phone</label>
-                  <input className={inputCls} aria-label="Contact phone" placeholder="Optional" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
+                  <label className={labelCls}>{tx("app.company.phone", "Phone")}</label>
+                  <input className={inputCls} aria-label={tx("app.company.contact-phone", "Contact phone")} placeholder={tx("app.company.optional", "Optional")} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
                 </div>
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <Button size="sm" onClick={saveContact} disabled={savingContact || !contact.name.trim()}>
                   {editingContactId ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-                  {editingContactId ? "Save changes" : "Add contact"}
+                  {editingContactId ? tx("app.company.save-changes", "Save changes") : tx("app.company.add-contact", "Add contact")}
                 </Button>
                 {editingContactId && (
                   <Button
@@ -863,7 +864,7 @@ export function CompanyDetailClient({
                       setContact(emptyContact);
                     }}
                   >
-                    Cancel
+                    {tx("app.company.cancel", "Cancel")}
                   </Button>
                 )}
               </div>
@@ -877,17 +878,17 @@ export function CompanyDetailClient({
       {tab === "followups" && (
         <div id="panel-followups" role="tabpanel" aria-labelledby="tab-followups" className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
           <section className={sectionCard}>
-            <PanelHeader title="New follow-up" icon={CalendarPlus} crm />
+            <PanelHeader title={tx("app.company.new-follow-up", "New follow-up")} icon={CalendarPlus} crm />
             <div className="space-y-2.5 bg-gradient-to-b from-violet-50/40 to-white p-4">
               <div>
-                <label className={labelCls}>Due date</label>
-                <input type="date" aria-label="Follow-up due date" className={inputCls} value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} />
+                <label className={labelCls}>{tx("app.company.due-date", "Due date")}</label>
+                <input type="date" aria-label={tx("app.company.follow-up-due-date", "Follow-up due date")} className={inputCls} value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} />
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {(
                     [
-                      ["Tomorrow", 1],
-                      ["In 1 week", 7],
-                      ["In 1 month", 30],
+                      [tx("app.company.tomorrow", "Tomorrow"), 1],
+                      [tx("app.company.in-1-week", "In 1 week"), 7],
+                      [tx("app.company.in-1-month", "In 1 month"), 30],
                     ] as const
                   ).map(([label, days]) => (
                     <button
@@ -906,38 +907,38 @@ export function CompanyDetailClient({
                 </div>
               </div>
               <div>
-                <label className={labelCls}>Reminder note (optional)</label>
-                <input className={inputCls} aria-label="Follow-up note" placeholder="What do you need to do?" value={followUpNote} onChange={(e) => setFollowUpNote(e.target.value)} />
+                <label className={labelCls}>{tx("app.company.reminder-note-optional", "Reminder note (optional)")}</label>
+                <input className={inputCls} aria-label={tx("app.company.follow-up-note", "Follow-up note")} placeholder="What do you need to do?" value={followUpNote} onChange={(e) => setFollowUpNote(e.target.value)} />
               </div>
               <Button size="sm" onClick={addFollowUp} disabled={savingFollowUp || !followUpDate}>
-                <Plus className="h-3.5 w-3.5" /> Schedule follow-up
+                <Plus className="h-3.5 w-3.5" /> {tx("app.company.schedule-follow-up", "Schedule follow-up")}
               </Button>
               {followUpError && <p className="text-xs text-red-600">{followUpError}</p>}
-              <p className="text-[11px] text-slate-400">Follow-ups are all-day and appear in your Calendar.</p>
+              <p className="text-[11px] text-slate-400">{tx("app.company.follow-ups-are-all-day-and", "Follow-ups are all-day and appear in your Calendar.")}</p>
             </div>
           </section>
 
           <section className={sectionCard}>
             <PanelHeader
-              title="Follow-ups"
+              title={tx("app.company.follow-ups", "Follow-ups")}
               icon={CalendarCheck}
               count={followUps.length}
               crm
               right={
                 <Link href="/calendar" className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-white px-2 py-1 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-50 focus-ring">
-                  <CalendarDays className="h-3.5 w-3.5" /> Open Calendar
+                  <CalendarDays className="h-3.5 w-3.5" /> {tx("app.company.open-calendar", "Open Calendar")}
                 </Link>
               }
             />
             {followUps.length === 0 ? (
-              <EmptyState crm icon={CalendarCheck} title="No follow-ups scheduled" hint="Schedule a reminder to chase this company; it will show in your Calendar." />
+              <EmptyState crm icon={CalendarCheck} title={tx("app.company.no-follow-ups-scheduled", "No follow-ups scheduled")} hint={tx("app.company.follow-ups-empty-hint", "Schedule a reminder to chase this company; it will show in your Calendar.")} />
             ) : (
               <div>
                 {(
                   [
-                    { key: "overdue", title: "Overdue", items: overdueFollowUps, dot: "bg-red-500", row: "border-l-red-500 bg-red-50/30" },
-                    { key: "scheduled", title: "Scheduled", items: scheduledFollowUps, dot: "bg-indigo-500", row: "border-l-indigo-400" },
-                    { key: "done", title: "Completed", items: completedFollowUps, dot: "bg-emerald-500", row: "border-l-emerald-400" },
+                    { key: "overdue", title: tx("app.company.overdue", "Overdue"), items: overdueFollowUps, dot: "bg-red-500", row: "border-l-red-500 bg-red-50/30" },
+                    { key: "scheduled", title: tx("app.company.scheduled", "Scheduled"), items: scheduledFollowUps, dot: "bg-indigo-500", row: "border-l-indigo-400" },
+                    { key: "done", title: tx("app.company.completed", "Completed"), items: completedFollowUps, dot: "bg-emerald-500", row: "border-l-emerald-400" },
                   ] as const
                 )
                   .filter((g) => g.items.length > 0)
@@ -952,14 +953,14 @@ export function CompanyDetailClient({
                             <button
                               type="button"
                               onClick={() => markFollowUpDone(f.id, !f.done)}
-                              aria-label={f.done ? "Mark as not done" : "Mark as done"}
-                              title={f.done ? "Mark as not done" : "Mark as done"}
+                              aria-label={f.done ? tx("app.company.mark-as-not-done", "Mark as not done") : tx("app.company.mark-as-done", "Mark as done")}
+                              title={f.done ? tx("app.company.mark-as-not-done", "Mark as not done") : tx("app.company.mark-as-done", "Mark as done")}
                               className={f.done ? "text-emerald-500" : "text-slate-300 hover:text-emerald-500"}
                             >
                               {f.done ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                             </button>
                             <div className="min-w-0 flex-1">
-                              <p className={cn("truncate text-[13px] font-medium", f.done ? "text-slate-400 line-through" : "text-slate-900")}>{f.note || "Follow-up"}</p>
+                              <p className={cn("truncate text-[13px] font-medium", f.done ? "text-slate-400 line-through" : "text-slate-900")}>{f.note || tx("app.company.follow-up", "Follow-up")}</p>
                               <p className="text-[11px] text-slate-500">{formatDateOnly(f.dueDate)} · All day</p>
                             </div>
                             <Badge tone={f.done ? "green" : g.key === "overdue" ? "red" : "indigo"}>{relativeDue(f.done, f.dueDate)}</Badge>
@@ -979,7 +980,7 @@ export function CompanyDetailClient({
         <div id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
           <section className={sectionCard}>
             <PanelHeader
-              title="Activity"
+              title={tx("app.company.activity", "Activity")}
               icon={History}
               count={activity.length}
               crm
@@ -993,31 +994,31 @@ export function CompanyDetailClient({
                     }}
                     className="rounded-md border border-violet-200 bg-white px-2 py-1 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-50 focus-ring"
                   >
-                    Clear all activities
+                    {tx("app.company.clear-all-activities", "Clear all activities")}
                   </button>
                 ) : undefined
               }
             />
             {activityConfirm !== null && (
-              <div role="alertdialog" aria-label="Confirm activity deletion" className="border-b border-red-100 bg-red-50 px-4 py-2.5 text-xs text-red-800">
+              <div role="alertdialog" aria-label={tx("app.company.confirm-activity-deletion", "Confirm activity deletion")} className="border-b border-red-100 bg-red-50 px-4 py-2.5 text-xs text-red-800">
                 <p className="font-medium">
                   {activityConfirm === "all"
-                    ? `Remove ${activity.length >= 50 ? "all (50 or more)" : `all ${activity.length}`} activity entr${activity.length === 1 ? "y" : "ies"} for this company? Your notes, contacts, follow-ups and company status are not changed.`
-                    : "Remove this activity entry? The action itself is not undone."}
+                    ? (activity.length === 1 ? tx("app.company.remove-activity-one", "Remove all 1 activity entry for this company? Your notes, contacts, follow-ups and company status are not changed.") : tx("app.company.remove-activity-all", "Remove {count} activity entries for this company? Your notes, contacts, follow-ups and company status are not changed.").replace("{count}", activity.length >= 50 ? tx("app.company.all-50-or-more", "all (50 or more)") : tx("app.company.all-n", "all {n}").replace("{n}", String(activity.length))))
+                    : tx("app.company.remove-this-activity-entry-the-action", "Remove this activity entry? The action itself is not undone.")}
                 </p>
                 {activityError && <p className="mt-1 font-semibold">{activityError}</p>}
                 <div className="mt-1.5 flex gap-2">
                   <button type="button" disabled={activityBusy} onClick={() => deleteActivity(activityConfirm)} className="rounded-md bg-red-600 px-2 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-60">
-                    {activityBusy ? "Removing…" : "Remove"}
+                    {activityBusy ? tx("app.company.removing", "Removing…") : tx("app.company.remove", "Remove")}
                   </button>
                   <button type="button" disabled={activityBusy} onClick={() => setActivityConfirm(null)} className="rounded-md border border-red-200 bg-white px-2 py-1 font-semibold text-red-700 hover:bg-red-100">
-                    Cancel
+                    {tx("app.company.cancel", "Cancel")}
                   </button>
                 </div>
               </div>
             )}
             {activity.length === 0 ? (
-              <EmptyState crm icon={History} title="No activity yet" hint="Saving, flagging, adding notes or contacts and scheduling follow-ups will appear here." />
+              <EmptyState crm icon={History} title={tx("app.company.no-activity-yet", "No activity yet")} hint={tx("app.company.saving-flagging-adding-notes-or-contacts", "Saving, flagging, adding notes or contacts and scheduling follow-ups will appear here.")} />
             ) : (
               <ol className="px-5 py-4">
                 {activity.map((a, i) => {
@@ -1027,7 +1028,7 @@ export function CompanyDetailClient({
                     flag: "bg-red-100 text-red-600",
                     follow: "bg-amber-100 text-amber-600",
                     trash: "bg-slate-100 text-slate-500",
-                    note: "bg-sky-100 text-sky-600",
+                    note: tx("app.company.bg-sky-100-text-sky-600", "bg-sky-100 text-sky-600"),
                     contact: "bg-violet-100 text-violet-600",
                     followup: "bg-indigo-100 text-indigo-600",
                     done: "bg-emerald-100 text-emerald-600",
@@ -1048,8 +1049,8 @@ export function CompanyDetailClient({
                           setActivityError(null);
                           setActivityConfirm(a.id);
                         }}
-                        aria-label={`Delete activity: ${a.text}`}
-                        title="Delete this entry"
+                        aria-label={tx("app.company.delete-activity-aria", "Delete activity: {text}").replace("{text}", a.text)}
+                        title={tx("app.company.delete-this-entry", "Delete this entry")}
                         className="relative z-10 h-fit shrink-0 rounded p-1 text-slate-300 hover:text-red-600 focus-ring"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1063,31 +1064,31 @@ export function CompanyDetailClient({
           </section>
 
           <section className={sectionCard}>
-            <PanelHeader title="CRM snapshot" icon={ClipboardList} crm />
+            <PanelHeader title={tx("app.company.crm-snapshot", "CRM snapshot")} icon={ClipboardList} crm />
             <dl className="divide-y divide-slate-100 text-[13px]">
               {(
                 [
-                  ["Saved", saved],
-                  ["Red flagged", redFlagged],
-                  ["Followed", followed],
-                  ["In trash", trashed],
+                  [tx("app.company.saved", "Saved"), saved],
+                  [tx("app.company.red-flagged", "Red flagged"), redFlagged],
+                  [tx("app.company.followed", "Followed"), followed],
+                  [tx("app.company.in-trash", "In trash"), trashed],
                 ] as const
               ).map(([label, on]) => (
                 <div key={label} className="flex items-center justify-between px-4 py-1.5">
                   <dt className="text-slate-500">{label}</dt>
-                  <dd className={cn("font-medium", on ? "text-indigo-700" : "text-slate-400")}>{on ? "Yes" : "No"}</dd>
+                  <dd className={cn("font-medium", on ? "text-indigo-700" : "text-slate-400")}>{on ? tx("app.company.yes", "Yes") : tx("app.company.no", "No")}</dd>
                 </div>
               ))}
               <div className="flex items-center justify-between px-4 py-2">
-                <dt className="text-slate-500">Notes</dt>
+                <dt className="text-slate-500">{tx("app.company.notes", "Notes")}</dt>
                 <dd className="font-medium text-slate-900">{notes.length}</dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2">
-                <dt className="text-slate-500">Contacts</dt>
+                <dt className="text-slate-500">{tx("app.company.contacts", "Contacts")}</dt>
                 <dd className="font-medium text-slate-900">{contacts.length}</dd>
               </div>
               <div className="flex items-center justify-between px-4 py-2">
-                <dt className="text-slate-500">Open follow-ups</dt>
+                <dt className="text-slate-500">{tx("app.company.open-follow-ups", "Open follow-ups")}</dt>
                 <dd className="font-medium text-slate-900">
                   {openFollowUps}
                   {overdueFollowUps.length > 0 && <span className="ml-1.5 text-xs font-semibold text-red-600">{overdueFollowUps.length} overdue</span>}

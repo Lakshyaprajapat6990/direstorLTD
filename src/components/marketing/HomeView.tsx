@@ -1,4 +1,8 @@
 import Link from "next/link";
+import type { Tx } from "@/lib/text/tx";
+
+// Without the CMS replacements (e.g. in the editor preview before they load) every text is its built-in default.
+const keepText: Tx = (_key, fallback) => fallback;
 import {
   ArrowRight,
   Building2,
@@ -19,6 +23,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { MarketingHeader } from "@/components/marketing/Header";
 import { MarketingFooter } from "@/components/marketing/Footer";
+import { DEFAULT_COMPANY, DEFAULT_HOME_EXTRAS, type HomeExtras, DEFAULT_CORPORATE, DEFAULT_FOOTER_LABELS, DEFAULT_HEADER_LABELS, type CompanyDetails, type CorporateText, type FooterLabels, type HeaderLabels } from "@/lib/site-content/pages-basic";
 import { SearchShowcase, WorkflowShowcase } from "@/components/marketing/LandingTabs";
 import { CorporateStructure } from "./CorporateStructure";
 import { CountUp } from "@/components/marketing/CountUp";
@@ -30,6 +35,7 @@ import type { PublicSiteStats } from "@/lib/data/public-stats";
 import type { StructureCompany } from "@/lib/data/structure-company";
 import { formatDate } from "@/lib/data/format";
 import { COMPANY_FILTER_FIELDS } from "@/lib/filters/fields";
+import { groupLabel } from "@/lib/filters/fields";
 import type { SiteContent } from "@/lib/site-content/defaults";
 import { composeFaqRows } from "@/lib/site-content/protected-claims";
 import { cycle, splitWords } from "@/lib/site-content/helpers";
@@ -125,7 +131,11 @@ function Stat({ value, labelKey, label, valueClassName = "text-2xl sm:text-3xl",
 // (published content), by the Super Admin draft preview and by the visual editor's canvas (draft content). With `editing`
 // off (every public use) nothing is added to the markup; with it on, elements carry data-cms paths so the editor can map a
 // click to the field behind it, and code-controlled elements carry data-cms-locked so it can say why they cannot be edited.
-export function HomeView({ content: c, stats, structure = null, editing = false }: { content: SiteContent; stats: PublicSiteStats; structure?: StructureCompany | null; editing?: boolean }) {
+export function HomeView({ content: c, stats, structure = null, editing = false, pages, tx = keepText }: { content: SiteContent; stats: PublicSiteStats; structure?: StructureCompany | null; editing?: boolean; pages?: { header: HeaderLabels; footer: FooterLabels; corporate: CorporateText; company?: CompanyDetails; homeExtras?: HomeExtras }; tx?: Tx }) {
+  const x = pages?.homeExtras ?? DEFAULT_HOME_EXTRAS;
+  const headerLabels = pages?.header ?? DEFAULT_HEADER_LABELS;
+  const footerLabels = pages?.footer ?? DEFAULT_FOOTER_LABELS;
+  const corp = pages?.corporate ?? DEFAULT_CORPORATE;
   const texts = c.styles?.texts ?? {};
   // Marks elements for the editor (editing only) and applies the validated look an editor gave a plain-text element, by its path.
   const withLook = (path: string, key: string, extra?: CSSProperties): EdAttrs => {
@@ -171,12 +181,12 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
   // Never a made-up number: when the register figures are not available every figure is "—".
   const n = (v: number | undefined) => (v === undefined ? "—" : v.toLocaleString());
   const pct = (v: number) => (r && r.total > 0 ? (v / r.total) * 100 : 0);
-  const dataAsOf = stats.state === "ok" && stats.dataAsOf ? formatDate(stats.dataAsOf) : "Unavailable";
+  const dataAsOf = stats.state === "ok" && stats.dataAsOf ? formatDate(stats.dataAsOf) : tx("public.home.sync-unavailable", "Unavailable");
   const figuresNotice =
     stats.state === "unavailable"
-      ? "Live register figures are temporarily unavailable."
+      ? tx("public.home.figures-unavailable", "Live register figures are temporarily unavailable.")
       : stats.state === "empty"
-        ? "Register figures will appear once company data has been loaded."
+        ? tx("public.home.figures-empty", "Register figures will appear once company data has been loaded.")
         : null;
   const filterGroups = Object.entries(
     COMPANY_FILTER_FIELDS.reduce<Record<string, string[]>>((acc, f) => {
@@ -232,9 +242,9 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
           </div>
           <div className="motion-fade-up mt-5 flex flex-col items-center gap-2 [animation-delay:560ms]" {...lock(LOCK.structure)}>
             <LinkButton href="/register" size="lg" className="w-full max-w-xs rounded-md px-8 py-4 text-base shadow-md sm:w-auto sm:max-w-none">
-              Create Your Free Account
+              {x.signupButton}
             </LinkButton>
-            <p className="text-sm text-slate-500">Free to join. No payment details needed.</p>
+            <p className="text-sm text-slate-500">{x.signupNote}</p>
           </div>
         </div>
         {stripInHero && builtForStrip("mx-auto max-w-5xl px-6 pb-10 text-center sm:pb-12")}
@@ -261,7 +271,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
                 <Stat value={dataAsOf} labelKey="sync" label={L("sync")} valueClassName="text-xl sm:text-2xl" count={false} edm={edm} sc={scOf("sync")} />
             </div>
             <p className="mt-4 text-sm leading-relaxed text-slate-500" {...lock(LOCK.notes)}>
-              {figuresNotice ?? "Figures are counted from the DIRECTOR.LTD database and refreshed every few minutes."} “Last data sync” is when the most recent Companies House synchronisation run finished; it does not mean every record was updated on that date, and the loaded companies may not include every company on the Companies House register.
+              {figuresNotice ?? tx("public.home.figures-note", "Figures are counted from the DIRECTOR.LTD database and refreshed every few minutes.")} {tx("public.home.sync-note", "“Last data sync” is when the most recent Companies House synchronisation run finished; it does not mean every record was updated on that date, and the loaded companies may not include every company on the Companies House register.")}
             </p>
           </div>
           <div className="min-w-0 rounded-3xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-white p-8 shadow-xl shadow-blue-100/60" style={regCard} {...lock(LOCK.stats)} {...ed("card:register")}>
@@ -308,12 +318,12 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
                 </SiteButton>
               </div>
               <div className="border-t border-slate-100 bg-slate-50/50 p-10 lg:border-l lg:border-t-0 lg:p-14" {...lock(LOCK.stats)}>
-                <p className="flex items-center gap-2 text-sm font-semibold text-indigo-900"><ShieldCheck className="h-4 w-4 text-indigo-600" /> United Kingdom</p>
+                <p className="flex items-center gap-2 text-sm font-semibold text-indigo-900"><ShieldCheck className="h-4 w-4 text-indigo-600" /> {x.region}</p>
                 <p className="mt-3 text-4xl font-extrabold tabular-nums tracking-tight text-indigo-600 min-[375px]:text-5xl sm:text-6xl"><CountUp value={n(r?.total)} /></p>
-                <p className="mt-1 text-sm text-slate-500">companies · Companies House</p>
+                <p className="mt-1 text-sm text-slate-500">{x.companiesCaption}</p>
                 <div className="mt-8 border-t border-slate-200 pt-8">
                   <p className="text-4xl font-bold tabular-nums text-indigo-900">{n(r?.directorsConfirmed)}</p>
-                  <p className="mt-1 text-sm text-slate-500">companies have confirmed director data so far. The rest show “Not fetched”, never zero.</p>
+                  <p className="mt-1 text-sm text-slate-500">{tx("public.home.directors-note", "companies have confirmed director data so far. The rest show “Not fetched”, never zero.")}</p>
                 </div>
               </div>
             </div>
@@ -328,15 +338,13 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
       <section className="py-24" style={secStyle("structure")} {...ed("section:structure")} {...lock(LOCK.claim)}>
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1fr_1.2fr]">
           <div className="min-w-0">
-            <Eyebrow>Ownership data · planned</Eyebrow>
-            <h2 className="mt-4 text-5xl font-extrabold leading-tight tracking-tight text-indigo-900">Corporate structure</h2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-500">
-              Parent companies, subsidiaries and beneficial ownership are not part of the data DIRECTOR.LTD holds today, so none is shown or implied. Each company record has a Corporate structure section that will light up if verified data is added.
-            </p>
+            <Eyebrow>{corp.eyebrow}</Eyebrow>
+            <h2 className="mt-4 text-5xl font-extrabold leading-tight tracking-tight text-indigo-900">{corp.heading}</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-500">{corp.text}</p>
             <ul className="mt-6 space-y-2 text-[15px] text-slate-600">
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-900" /> Parent company · planned</li>
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-400" /> Subsidiaries · planned</li>
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-200" /> Beneficial owners · planned</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-900" /> {corp.items[0]}</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-400" /> {corp.items[1]}</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-indigo-200" /> {corp.items[2]}</li>
             </ul>
           </div>
           <CorporateStructure company={structure} />
@@ -358,15 +366,15 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
             <SearchShowcase content={c.search.tabs} editing={editing} />
           </div>
           <p className="mt-6 text-center text-sm text-slate-600" {...lock(LOCK.notes)}>
-            Source: <span className="text-indigo-600">Companies House</span> · <Link href="#filters" className="rounded-sm font-semibold text-indigo-600 hover:underline focus-ring">See all filter fields →</Link>
+            {x.sourceLabel} <span className="text-indigo-600">{x.sourceName}</span> · <Link href="#filters" className="rounded-sm font-semibold text-indigo-600 hover:underline focus-ring">{x.allFiltersLink}</Link>
           </p>
           <div className="mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-y-8 divide-slate-300 text-center md:grid-cols-5 md:divide-x" {...lock(LOCK.stats)}>
             {[
-              [n(r?.total), "UK companies"],
-              [n(r?.active), "Active companies"],
-              [n(r?.directorsConfirmed), "Companies with confirmed directors"],
-              [String(COMPANY_FILTER_FIELDS.length), "Filter fields"],
-              ["DS01 · DS02", "Strike-off filings supported"],
+              [n(r?.total), x.statCompanies],
+              [n(r?.active), x.statActive],
+              [n(r?.directorsConfirmed), x.statDirectors],
+              [String(COMPANY_FILTER_FIELDS.length), x.statFilters],
+              ["DS01 · DS02", x.statStrikeOff],
             ].map(([v, l]) => (
               <div key={l} className="min-w-0 px-3 md:px-2 lg:px-3">
                 <p className="text-xl font-extrabold tabular-nums tracking-tight text-indigo-900 min-[400px]:text-2xl lg:text-3xl xl:text-4xl"><CountUp value={v} /></p>
@@ -391,7 +399,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3" {...lock(LOCK.structure)}>
             {filterGroups.map(([group, fields]) => (
               <div key={group} className="rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md">
-                <p className="text-lg font-bold text-indigo-900">{group}</p>
+                <p className="text-lg font-bold text-indigo-900">{groupLabel(group)}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {fields.map((f) => (
                     <span key={f} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700">{f}</span>
@@ -439,7 +447,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
                 <Icon className="h-6 w-6 text-indigo-600" />
                 <p className="mt-4 text-xl font-bold text-indigo-900" {...ed(`platform.cards.${i}.title`)}>{title}</p>
                 <RichP value={text} attrs={ed(`platform.cards.${i}.text`)} className="mt-1 text-sm text-slate-500" />
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Open <ArrowRight className="h-3.5 w-3.5" /></span>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">{x.openLink} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
               );
             })}
@@ -585,7 +593,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
       >
         Skip to main content
       </a>
-      <MarketingHeader content={c.header} ed={ed} />
+      <MarketingHeader content={c.header} ed={ed} labels={headerLabels} />
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {order.map((key) => {
@@ -597,7 +605,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false 
         })}
       </main>
 
-      <MarketingFooter content={c.footer} ed={ed} />
+      <MarketingFooter content={c.footer} ed={ed} labels={footerLabels} company={pages?.company ?? DEFAULT_COMPANY} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { payAmountMinor } from "./money";
+import { tx } from "@/lib/text/t";
 
 // Timesheet rules and the payable-amount breakdown. Pure functions, unit-tested.
 //
@@ -11,10 +12,10 @@ import { payAmountMinor } from "./money";
 export type TimesheetStatus = "submitted" | "approved" | "rejected" | "returned";
 
 export const TIMESHEET_STATUS_LABEL: Record<string, string> = {
-  submitted: "Waiting for approval",
-  approved: "Approved",
-  rejected: "Rejected",
-  returned: "Returned for correction",
+  get submitted() { return tx("app.work.timesheet.waiting-for-approval", "Waiting for approval"); },
+  get approved() { return tx("app.work.timesheet.approved", "Approved"); },
+  get rejected() { return tx("app.work.timesheet.rejected", "Rejected"); },
+  get returned() { return tx("app.work.timesheet.returned-for-correction", "Returned for correction"); },
 };
 
 // A person may (re)submit a day unless it is approved. Corrections to an approved day go through the reviewer's amend action.
@@ -89,8 +90,8 @@ export interface EvidenceInput {
 export function evidenceWarnings(e: EvidenceInput): string[] {
   const out: string[] = [];
   const claimedMs = e.claimedMinutes * 60_000;
-  if (e.sessionMs === 0) out.push("No session recorded that day");
-  else if (e.sessionMs < claimedMs * 0.5) out.push("Session time is well below the claim");
-  if (e.recordedActions === 0) out.push("No recorded actions that day");
+  if (e.sessionMs === 0) out.push(tx("app.work.timesheet.no-session-recorded-that-day", "No session recorded that day"));
+  else if (e.sessionMs < claimedMs * 0.5) out.push(tx("app.work.timesheet.session-time-is-well-below-the", "Session time is well below the claim"));
+  if (e.recordedActions === 0) out.push(tx("app.work.timesheet.no-recorded-actions-that-day", "No recorded actions that day"));
   return out;
 }

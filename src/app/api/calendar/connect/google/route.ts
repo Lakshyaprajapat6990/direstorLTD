@@ -3,20 +3,21 @@ import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { googleCalendarProvider, googleCalendarSetupIssues } from "@/lib/calendar/providers/google";
 import { createOAuthState, OAUTH_STATE_COOKIE, OAUTH_STATE_TTL_SECONDS } from "@/lib/calendar/oauth-state";
+import { tx } from "@/lib/text/t";
 
 // Starts "Connect Google Calendar" for the signed-in user (each user connects their OWN Google account).
 // The state sent to Google is random and tied to this browser by a signed HttpOnly cookie (see oauth-state.ts); the
 // callback refuses anything that does not match it.
 export async function GET() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "calendar.use");
   if (denied) return denied;
 
   const issues = googleCalendarSetupIssues();
   if (issues.length > 0) {
     // Names of the missing settings only, never their values.
-    return NextResponse.json({ error: "Google Calendar is not configured on the server yet.", missing: issues }, { status: 503 });
+    return NextResponse.json({ error: tx("app.api.google-calendar-is-not-configured-on", "Google Calendar is not configured on the server yet."), missing: issues }, { status: 503 });
   }
 
   const { state, cookie } = createOAuthState(session.userId);

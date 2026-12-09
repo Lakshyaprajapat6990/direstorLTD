@@ -5,8 +5,9 @@ import { listMedia, saveMedia } from "@/lib/site-content/media-store";
 import { readBoundedBytes, requireSameOrigin } from "@/lib/site-content/request";
 import { actorOf } from "@/lib/site-content/route-helpers";
 import { isMissingTable } from "@/lib/site-content/store";
+import { tx } from "@/lib/text/t";
 
-const notMigrated = () => NextResponse.json({ error: "Images are not set up in this database yet (the migration has not been applied).", code: "not_migrated" }, { status: 503 });
+const notMigrated = () => NextResponse.json({ error: tx("app.api.images-are-not-set-up-in", "Images are not set up in this database yet (the migration has not been applied)."), code: "not_migrated" }, { status: 503 });
 
 // Super Admin only. The image library for the editor's picker (metadata only, never the bytes).
 export async function GET() {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   const originProblem = requireSameOrigin(request);
   if (originProblem) return originProblem;
   const declared = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (!(IMAGE_TYPES as readonly string[]).includes(declared)) return NextResponse.json({ error: "Send the image as image/jpeg, image/png or image/webp.", code: "bad_type" }, { status: 415 });
+  if (!(IMAGE_TYPES as readonly string[]).includes(declared)) return NextResponse.json({ error: tx("app.api.send-the-image-as-image-jpeg", "Send the image as image/jpeg, image/png or image/webp."), code: "bad_type" }, { status: 415 });
   const body = await readBoundedBytes(request, MAX_IMAGE_BYTES + 1024);
   if (!body.ok) return body.response;
   try {

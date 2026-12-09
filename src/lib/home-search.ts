@@ -1,6 +1,7 @@
 import { emptyFilterGroup, type FilterGroupNode } from "@/lib/filters/types";
 import { setBool, setChecked, setRange, setText } from "@/lib/filters/criteria";
 import { COMPANY_TYPE_OPTIONS } from "@/lib/filters/fields";
+import { tx } from "@/lib/text/t";
 
 // The homepage search widget and the /companies deep link share this one definition, so a search typed on the public homepage
 // becomes exactly the filters the signed-in UK Companies page already understands (same filter registry, same compiler, same
@@ -19,20 +20,20 @@ export type SearchMode = (typeof SEARCH_MODES)[number];
 
 // The data is the UK Companies House register only, so this is the one honest jurisdiction. It is a real control (and a real URL
 // parameter) so a second register can be added later without reshaping the widget.
-export const COUNTRY_OPTIONS = [{ value: "gb", label: "United Kingdom" }] as const;
+export const COUNTRY_OPTIONS = [{ value: "gb", label: tx("app.exports.united-kingdom", "United Kingdom") }] as const;
 
 export const TYPE_OPTIONS = COMPANY_TYPE_OPTIONS;
 
 export const FILING_OPTIONS = [
-  { value: "ds01", label: "DS01 strike-off filed", field: "hasDS01" },
-  { value: "late-accounts", label: "Late accounts", field: "accountsOverdue" },
-  { value: "late-confirmation", label: "Late confirmation statement", field: "confirmationOverdue" },
-  { value: "dormant", label: "Dormant companies", field: "dormant" },
+  { value: "ds01", get label() { return tx("app.exports.ds01-strike-off-filed", "DS01 strike-off filed"); }, field: "hasDS01" },
+  { value: "late-accounts", get label() { return tx("app.exports.late-accounts", "Late accounts"); }, field: "accountsOverdue" },
+  { value: "late-confirmation", get label() { return tx("app.exports.late-confirmation-statement", "Late confirmation statement"); }, field: "confirmationOverdue" },
+  { value: "dormant", get label() { return tx("app.exports.dormant-companies", "Dormant companies"); }, field: "dormant" },
 ] as const;
 
 export const DIRECTOR_OPTIONS = [
-  { value: "single", label: "Single director" },
-  { value: "multiple", label: "Two or more directors" },
+  { value: "single", get label() { return tx("app.exports.single-director", "Single director"); } },
+  { value: "multiple", get label() { return tx("app.exports.two-or-more-directors", "Two or more directors"); } },
 ] as const;
 
 export const MAX_QUERY_LENGTH = 100;
@@ -85,13 +86,13 @@ export function validateHomeSearch(s: HomeSearch): string | null {
   const text = s.q.length >= MIN_QUERY_LENGTH;
   switch (s.mode) {
     case "sic":
-      return /^\d{2,5}$/.test(s.sic) ? null : "Enter a SIC code of 2 to 5 digits, for example 62012.";
+      return /^\d{2,5}$/.test(s.sic) ? null : tx("app.exports.enter-a-sic-code-of-2", "Enter a SIC code of 2 to 5 digits, for example 62012.");
     case "filings":
-      return s.filing || text ? null : "Choose a filing position, or enter a company name, number or postcode.";
+      return s.filing || text ? null : tx("app.exports.choose-a-filing-position-or-enter", "Choose a filing position, or enter a company name, number or postcode.");
     case "directors":
-      return s.directors || text ? null : "Choose a director position, or enter a company name, number or postcode.";
+      return s.directors || text ? null : tx("app.exports.choose-a-director-position-or-enter", "Choose a director position, or enter a company name, number or postcode.");
     default:
-      return text || s.type ? null : `Enter at least ${MIN_QUERY_LENGTH} characters of a company name, number or postcode, or choose a company type.`;
+      return text || s.type ? null : tx("app.exports.enter-at-least-1-characters-of", "Enter at least {1} characters of a company name, number or postcode, or choose a company type.").replace("{1}", String(MIN_QUERY_LENGTH));
   }
 }
 

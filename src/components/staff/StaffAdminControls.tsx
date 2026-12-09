@@ -9,6 +9,7 @@ import { PermissionMatrix } from "./PermissionMatrix";
 import { CURRENCIES, parseRateToMinor } from "@/lib/staff/money";
 import type { PermissionKey } from "@/lib/auth/permissions";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 interface Props {
   user: { id: string; name: string; role: UserRole; active: boolean; managerId: string | null; hourlyRateMinor: number | null; rateCurrency: string };
@@ -32,19 +33,19 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  async function call(label: string, url: string, method: string, body?: unknown, ok = "Saved.") {
+  async function call(label: string, url: string, method: string, body?: unknown, ok = tx("app.work.saved", "Saved.")) {
     setBusy(label);
     setMsg(null);
     try {
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setMsg({ ok: false, text: data.error ?? "That change was not allowed." });
+      if (!res.ok) setMsg({ ok: false, text: data.error ?? tx("app.work.that-change-was-not-allowed", "That change was not allowed.") });
       else {
         setMsg({ ok: true, text: ok });
         router.refresh();
       }
     } catch {
-      setMsg({ ok: false, text: "Could not reach the server. Try again." });
+      setMsg({ ok: false, text: tx("app.work.could-not-reach-the-server-try", "Could not reach the server. Try again.") });
     } finally {
       setBusy(null);
     }
@@ -55,10 +56,10 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
     if (role !== user.role) patch.role = role;
     if ((managerId || null) !== user.managerId) patch.managerId = managerId || null;
     const minor = rate.trim() === "" ? null : parseRateToMinor(rate);
-    if (rate.trim() !== "" && minor === null) return setMsg({ ok: false, text: "Enter the hourly rate like 20 or 20.50." });
+    if (rate.trim() !== "" && minor === null) return setMsg({ ok: false, text: tx("app.work.enter-the-hourly-rate-like-20", "Enter the hourly rate like 20 or 20.50.") });
     if (minor !== user.hourlyRateMinor) patch.hourlyRateMinor = minor;
     if (currency !== user.rateCurrency) patch.rateCurrency = currency;
-    if (Object.keys(patch).length === 0) return setMsg({ ok: true, text: "Nothing to change." });
+    if (Object.keys(patch).length === 0) return setMsg({ ok: true, text: tx("app.work.nothing-to-change", "Nothing to change.") });
     call("profile", `/api/users/${user.id}`, "PATCH", patch);
   }
 
@@ -71,11 +72,11 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" disabled={isSelf || busy !== null} onClick={() => call("active", `/api/users/${user.id}`, "PATCH", { active: !user.active }, user.active ? "Account deactivated and signed out." : "Account activated.")}>
-          {user.active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />} {user.active ? "Deactivate account" : "Activate account"}
+        <Button variant="outline" size="sm" disabled={isSelf || busy !== null} onClick={() => call("active", `/api/users/${user.id}`, "PATCH", { active: !user.active }, user.active ? tx("app.work.account-deactivated-and-signed-out", "Account deactivated and signed out.") : tx("app.work.account-activated", "Account activated."))}>
+          {user.active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />} {user.active ? tx("app.work.deactivate-account", "Deactivate account") : tx("app.work.activate-account", "Activate account")}
         </Button>
-        <Button variant="outline" size="sm" disabled={isSelf || busy !== null} onClick={() => call("end", `/api/users/${user.id}/end-sessions`, "POST", undefined, "Open sessions ended.")}>
-          <LogOut className="h-4 w-4" /> End all open sessions
+        <Button variant="outline" size="sm" disabled={isSelf || busy !== null} onClick={() => call("end", `/api/users/${user.id}/end-sessions`, "POST", undefined, tx("app.work.open-sessions-ended", "Open sessions ended."))}>
+          <LogOut className="h-4 w-4" /> {tx("app.work.end-all-open-sessions", "End all open sessions")}
         </Button>
       </div>
 
@@ -83,17 +84,17 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <Label>Role</Label>
+              <Label>{tx("app.work.role", "Role")}</Label>
               <Select value={role} onChange={(e) => setRole(e.target.value as UserRole)} disabled={isSelf}>
-                <option value="USER">User</option>
-                <option value="ADMIN">Admin (supervisor)</option>
-                <option value="SUPER_ADMIN">Super Admin</option>
+                <option value="USER">{tx("app.work.user", "User")}</option>
+                <option value="ADMIN">{tx("app.work.admin-supervisor", "Admin (supervisor)")}</option>
+                <option value="SUPER_ADMIN">{tx("app.work.super-admin", "Super Admin")}</option>
               </Select>
             </div>
             <div>
-              <Label>Supervisor</Label>
+              <Label>{tx("app.work.supervisor", "Supervisor")}</Label>
               <Select value={managerId} onChange={(e) => setManagerId(e.target.value)}>
-                <option value="">No supervisor</option>
+                <option value="">{tx("app.work.no-supervisor", "No supervisor")}</option>
                 {supervisors
                   .filter((s) => s.id !== user.id)
                   .map((s) => (
@@ -104,11 +105,11 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
               </Select>
             </div>
             <div>
-              <Label>Hourly rate (for approved hours)</Label>
+              <Label>{tx("app.work.hourly-rate-for-approved-hours", "Hourly rate (for approved hours)")}</Label>
               <Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="e.g. 20.00" />
             </div>
             <div>
-              <Label>Currency</Label>
+              <Label>{tx("app.work.currency", "Currency")}</Label>
               <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 {CURRENCIES.map((c) => (
                   <option key={c} value={c}>
@@ -119,26 +120,26 @@ export function StaffAdminControls({ user, permissions, usesRoleDefault, supervi
             </div>
           </div>
           <Button size="sm" onClick={saveProfile} disabled={busy !== null}>
-            <Save className="h-4 w-4" /> {busy === "profile" ? "Saving…" : "Save account details"}
+            <Save className="h-4 w-4" /> {busy === "profile" ? tx("app.work.saving", "Saving…") : tx("app.work.save-account-details", "Save account details")}
           </Button>
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <ShieldCheck className="h-4 w-4 text-indigo-600" /> Permissions
-                {usesRoleDefault && <span className="rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">role default</span>}
+                <ShieldCheck className="h-4 w-4 text-indigo-600" /> {tx("app.work.permissions", "Permissions")}
+                {usesRoleDefault && <span className="rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">{tx("app.work.role-default", "role default")}</span>}
               </h4>
               {role !== "SUPER_ADMIN" && (
-                <Button variant="ghost" size="sm" disabled={busy !== null || usesRoleDefault} onClick={() => call("reset", `/api/users/${user.id}`, "PATCH", { permissions: null }, "Back to the role default.")}>
-                  Reset to role default
+                <Button variant="ghost" size="sm" disabled={busy !== null || usesRoleDefault} onClick={() => call("reset", `/api/users/${user.id}`, "PATCH", { permissions: null }, tx("app.work.back-to-the-role-default", "Back to the role default."))}>
+                  {tx("app.work.reset-to-role-default", "Reset to role default")}
                 </Button>
               )}
             </div>
             <PermissionMatrix role={user.role} value={perms} onChange={setPerms} disabled={isSelf || user.role === "SUPER_ADMIN"} />
-            {isSelf && <p className="text-xs text-slate-500">You cannot change your own permissions.</p>}
+            {isSelf && <p className="text-xs text-slate-500">{tx("app.work.you-cannot-change-your-own-permissions", "You cannot change your own permissions.")}</p>}
             {!isSelf && user.role !== "SUPER_ADMIN" && (
-              <Button size="sm" onClick={() => call("perms", `/api/users/${user.id}`, "PATCH", { permissions: perms }, "Permissions saved.")} disabled={busy !== null}>
-                <Save className="h-4 w-4" /> {busy === "perms" ? "Saving…" : "Save permissions"}
+              <Button size="sm" onClick={() => call("perms", `/api/users/${user.id}`, "PATCH", { permissions: perms }, tx("app.work.permissions-saved", "Permissions saved."))} disabled={busy !== null}>
+                <Save className="h-4 w-4" /> {busy === "perms" ? tx("app.work.saving", "Saving…") : tx("app.work.save-permissions", "Save permissions")}
               </Button>
             )}
           </div>

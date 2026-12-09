@@ -11,17 +11,18 @@ import { filterErrorResponse } from "@/lib/api/filter-errors";
 import { z } from "zod";
 import { parseFilter } from "@/lib/filters/validate";
 import { validateReportColumns, validateReportSort } from "@/lib/columns/store";
+import { tx } from "@/lib/text/t";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.viewOwn");
   if (denied) return denied;
 
   const { id } = await params;
   const report = await db.report.findUnique({ where: { id } });
   if (!report || (report.ownerId !== session.userId && !can(session, "reports.viewOthers"))) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   // Opening a report is worth knowing (especially someone else's), but paging / sorting it is not: one event per 30 minutes.
@@ -63,14 +64,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.edit");
   if (denied) return denied;
 
   const { id } = await params;
   const report = await db.report.findUnique({ where: { id } });
   if (!report || report.ownerId !== session.userId) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   await db.report.delete({ where: { id } });
@@ -92,18 +93,18 @@ const patchSchema = z
 // Edits an existing saved report IN PLACE (same id, same owner). Mirrors POST's validation.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.edit");
   if (denied) return denied;
 
   const { id } = await params;
   const report = await db.report.findUnique({ where: { id } });
   if (!report || report.ownerId !== session.userId) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   const parsed = patchSchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request", "Invalid request.") }, { status: 400 });
   const { name, description, filter, dailyRefresh, columns, sort } = parsed.data;
 
   const data: Record<string, unknown> = {};
@@ -133,7 +134,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const checked = parseFilter(filter);
     if (!checked.ok || !checked.filter) {
       return NextResponse.json(
-        { error: "Invalid filter.", details: checked.ok ? ["filter is required"] : checked.errors.slice(0, 10) },
+        { error: tx("app.api.invalid-filter", "Invalid filter."), details: checked.ok ? ["filter is required"] : checked.errors.slice(0, 10) },
         { status: 400 }
       );
     }

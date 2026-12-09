@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Input";
+import { tx } from "@/lib/text/t";
 
 export function CompleteAssignmentButton({ id }: { id: string }) {
   const router = useRouter();
@@ -15,10 +16,10 @@ export function CompleteAssignmentButton({ id }: { id: string }) {
     setError(null);
     try {
       const res = await fetch(`/api/assignments/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete" }) });
-      if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? "Could not complete that.");
+      if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? tx("app.work.could-not-complete-that", "Could not complete that."));
       else router.refresh();
     } catch {
-      setError("Could not reach the server.");
+      setError(tx("app.work.could-not-reach-the-server", "Could not reach the server."));
     } finally {
       setBusy(false);
     }
@@ -26,7 +27,7 @@ export function CompleteAssignmentButton({ id }: { id: string }) {
   return (
     <span className="inline-flex flex-col items-end gap-1">
       <Button size="sm" variant="outline" disabled={busy} onClick={go}>
-        <CheckCircle2 className="h-4 w-4" /> {busy ? "Saving…" : "Mark complete"}
+        <CheckCircle2 className="h-4 w-4" /> {busy ? tx("app.work.saving", "Saving…") : tx("app.work.mark-complete", "Mark complete")}
       </Button>
       {error && (
         <span role="alert" className="text-[11px] font-medium text-red-600">
@@ -52,21 +53,21 @@ export function TimesheetForm({ today, minDate }: { today: string; minDate: stri
     const m = Number(mins || 0);
     const minutes = h * 60 + m;
     if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || m > 59 || minutes < 1 || minutes > 1440) {
-      return setMsg({ ok: false, text: "Enter hours and minutes (minutes 0-59), up to 24 hours in total." });
+      return setMsg({ ok: false, text: tx("app.work.enter-hours-and-minutes-minutes-0", "Enter hours and minutes (minutes 0-59), up to 24 hours in total.") });
     }
     setBusy(true);
     setMsg(null);
     try {
       const res = await fetch("/api/timesheets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workDate, minutes, ...(note.trim() ? { note: note.trim() } : {}) }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) return setMsg({ ok: false, text: data.error ?? "Could not submit that." });
-      setMsg({ ok: true, text: "Submitted for approval." });
+      if (!res.ok) return setMsg({ ok: false, text: data.error ?? tx("app.work.could-not-submit-that", "Could not submit that.") });
+      setMsg({ ok: true, text: tx("app.work.submitted-for-approval", "Submitted for approval.") });
       setHours("");
       setMins("0");
       setNote("");
       router.refresh();
     } catch {
-      setMsg({ ok: false, text: "Could not reach the server." });
+      setMsg({ ok: false, text: tx("app.work.could-not-reach-the-server", "Could not reach the server.") });
     } finally {
       setBusy(false);
     }
@@ -76,23 +77,23 @@ export function TimesheetForm({ today, minDate }: { today: string; minDate: stri
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[10rem_6rem_6rem_minmax(0,1fr)_auto] sm:items-end">
         <div>
-          <Label>Day worked</Label>
+          <Label>{tx("app.work.day-worked", "Day worked")}</Label>
           <Input type="date" value={workDate} min={minDate} max={today} onChange={(e) => setWorkDate(e.target.value)} />
         </div>
         <div>
-          <Label>Hours</Label>
+          <Label>{tx("app.work.hours", "Hours")}</Label>
           <Input inputMode="numeric" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="0" />
         </div>
         <div>
-          <Label>Minutes</Label>
+          <Label>{tx("app.work.minutes", "Minutes")}</Label>
           <Input inputMode="numeric" value={mins} onChange={(e) => setMins(e.target.value)} placeholder="0" />
         </div>
         <div>
-          <Label>What you worked on (optional)</Label>
+          <Label>{tx("app.work.what-you-worked-on-optional", "What you worked on (optional)")}</Label>
           <Input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
         </div>
         <Button size="sm" onClick={submit} disabled={busy}>
-          <Send className="h-4 w-4" /> {busy ? "Submitting…" : "Submit"}
+          <Send className="h-4 w-4" /> {busy ? tx("app.work.submitting", "Submitting…") : tx("app.work.submit", "Submit")}
         </Button>
       </div>
       {msg && (

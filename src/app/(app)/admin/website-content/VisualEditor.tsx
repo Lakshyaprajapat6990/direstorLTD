@@ -17,6 +17,7 @@ import { HistoryProvider, useUndoStack } from "./editor/history";
 import { Inspector } from "./editor/Inspector";
 import { MediaPicker } from "./editor/MediaPicker";
 import { ToolbarProvider } from "./editor/RunEditor";
+import { tx } from "@/lib/text/t";
 
 type Msg = { tone: "ok" | "error" | "warn"; text: string; undo?: boolean } | null;
 interface Issue {
@@ -25,9 +26,9 @@ interface Issue {
 }
 
 const DEVICES = {
-  desktop: { width: 1280, label: "Desktop", Icon: Monitor },
-  tablet: { width: 768, label: "Tablet", Icon: Tablet },
-  mobile: { width: 375, label: "Mobile", Icon: Smartphone },
+  desktop: { width: 1280, get label() { return tx("app.admin.cms.desktop", "Desktop"); }, Icon: Monitor },
+  tablet: { width: 768, get label() { return tx("app.admin.cms.tablet", "Tablet"); }, Icon: Tablet },
+  mobile: { width: 375, get label() { return tx("app.admin.cms.mobile", "Mobile"); }, Icon: Smartphone },
 } as const;
 type DeviceId = keyof typeof DEVICES;
 
@@ -170,8 +171,8 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
   // Section order. The page renders from content.order, so every change here shows on the canvas at once.
   const orderNow = currentOrder(content);
   const isDefaultOrder = content.order === undefined;
-  const announceMove = (label: string) => setMsg({ tone: "ok", text: `${label} moved. The page on the left shows the new order.`, undo: true });
-  const keyLabel = (k: OrderKey) => (isBuiltinKey(k) ? sectionInfo(k).label : "Section");
+  const announceMove = (label: string) => setMsg({ tone: "ok", text: tx("app.admin.cms.1-moved-the-page-on-the", "{1} moved. The page on the left shows the new order.").replace("{1}", String(label)), undo: true });
+  const keyLabel = (k: OrderKey) => (isBuiltinKey(k) ? sectionInfo(k).label : tx("app.admin.cms.section", "Section"));
   const moveTo = (key: OrderKey, finalIndex: number) => {
     const r = moveSection(content, key, finalIndex);
     if (r.error) return setMsg({ tone: "warn", text: r.error });
@@ -186,19 +187,19 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
     if (r.error) return setMsg({ tone: "warn", text: r.error });
     boundary();
     setContent(r.content);
-    announceMove("Section");
+    announceMove(tx("app.admin.cms.section", "Section"));
   };
   const onResetOrder = () => {
     boundary();
     setContent(resetOrder(content));
-    setMsg({ tone: "ok", text: "Every section is back in its original place.", undo: true });
+    setMsg({ tone: "ok", text: tx("app.admin.cms.every-section-is-back-in-its", "Every section is back in its original place."), undo: true });
   };
   const onDuplicate = (index: number) => {
     const copy = duplicateSection(content.custom[index]);
     boundary();
     setContent(addCustomSection(content, copy, index + 1, customKey(content.custom[index].id)));
     select(`custom.${index + 1}`, true);
-    setMsg({ tone: "ok", text: "Section duplicated below the original.", undo: true });
+    setMsg({ tone: "ok", text: tx("app.admin.cms.section-duplicated-below-the-original", "Section duplicated below the original."), undo: true });
   };
   const addSection = (input: NewSectionInput, slot: SlotId) => {
     const idx = insertionIndex(content.custom, slot);
@@ -209,15 +210,15 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
 
   const onPick = (m: MediaDTO) => {
     if (!picker) return;
-    const alt = (m.originalName ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim().slice(0, 160) || "Image";
+    const alt = (m.originalName ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim().slice(0, 160) || tx("app.admin.cms.image", "Image");
     if (picker.kind === "card") {
       const t = picker.target;
       boundary();
       setContent((c) => setCardImage(c, t, { mediaId: m.id, alt: alt.slice(0, 160) }));
-      setMsg({ tone: "ok", text: "Picture set. Describe it for screen readers in the panel on the right." });
+      setMsg({ tone: "ok", text: tx("app.admin.cms.picture-set-describe-it-for-screen", "Picture set. Describe it for screen readers in the panel on the right.") });
     } else if (picker.kind === "new") {
       addSection({ type: "image", mediaId: m.id, alt, width: m.width, height: m.height }, picker.slot);
-      setMsg({ tone: "ok", text: "Image added. Describe it for screen readers in the panel on the right." });
+      setMsg({ tone: "ok", text: tx("app.admin.cms.image-added-describe-it-for-screen", "Image added. Describe it for screen readers in the panel on the right.") });
     } else if (picker.kind === "change") {
       const i = picker.index;
       boundary();
@@ -230,7 +231,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
         const at = after === undefined ? len : Math.min(after + 1, len);
         setContent((c) => ({ ...c, custom: c.custom.map((x, i) => (i === section && x.type === "text" ? { ...x, blocks: [...x.blocks.slice(0, at), newImageBlock({ mediaId: m.id, alt, width: m.width, height: m.height }), ...x.blocks.slice(at)] } : x)) }));
         select(`custom.${section}.blocks.${at}`, true);
-        setMsg({ tone: "ok", text: "Image added to the section. Choose its size and position in the panel." });
+        setMsg({ tone: "ok", text: tx("app.admin.cms.image-added-to-the-section-choose", "Image added to the section. Choose its size and position in the panel.") });
       } else {
         setContent((c) => ({ ...c, custom: c.custom.map((x, i) => (i === section && x.type === "text" ? { ...x, blocks: x.blocks.map((b, j) => (j === block && b.kind === "image" ? { ...b, mediaId: m.id, width: m.width, height: m.height } : b)) } : x)) }));
       }
@@ -242,7 +243,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
   const report = (r: { status: number; json: Record<string, unknown> }) => {
     setIssues(Array.isArray(r.json.issues) ? (r.json.issues as Issue[]) : []);
     const code = typeof r.json.code === "string" ? r.json.code : "";
-    setMsg({ tone: ["version_conflict", "stale_draft", "no_changes"].includes(code) ? "warn" : "error", text: (typeof r.json.error === "string" && r.json.error) || `The request failed (${r.status}).` });
+    setMsg({ tone: ["version_conflict", "stale_draft", "no_changes"].includes(code) ? "warn" : "error", text: (typeof r.json.error === "string" && r.json.error) || tx("app.admin.cms.the-request-failed-1", "The request failed ({1}).").replace("{1}", String(r.status)) });
   };
   const adopt = (next: CmsState | null, keepWorking: boolean) => {
     if (!next) return;
@@ -269,7 +270,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
         setContent(body);
         setSaved(JSON.stringify(body));
         adopt(r.json.state as CmsState, true);
-        setMsg({ tone: "ok", text: rebase ? "Draft saved and re-based onto the published version. Review it, then publish." : "Draft saved. It is not public until you publish it." });
+        setMsg({ tone: "ok", text: rebase ? tx("app.admin.cms.draft-saved-and-re-based-onto", "Draft saved and re-based onto the published version. Review it, then publish.") : tx("app.admin.cms.draft-saved-it-is-not-public", "Draft saved. It is not public until you publish it.") });
       } else {
         report(r);
         if (r.status === 409) await reload(true);
@@ -290,7 +291,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
         setNote("");
         adopt(r.json.state as CmsState, false);
         const stale = r.json.revalidated === false ? " The cache refresh failed, so the public page will update on its own schedule." : "";
-        setMsg({ tone: r.json.revalidated === false ? "warn" : "ok", text: `Published as version ${r.json.version}. The public page can take up to about a minute (longer behind a CDN or on several servers) to show it.${stale}` });
+        setMsg({ tone: r.json.revalidated === false ? "warn" : "ok", text: tx("app.admin.cms.published-as-version-1-the-public", "Published as version {1}. The public page can take up to about a minute (longer behind a CDN or on several servers) to show it.{2}").replace("{1}", String(r.json.version)).replace("{2}", String(stale)) });
       } else {
         report(r);
         if (r.status === 409) await reload(true);
@@ -310,7 +311,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       if (r.status === 200) {
         setNote("");
         adopt(r.json.state as CmsState, state.hasDraft || dirty);
-        setMsg({ tone: r.json.revalidated === false ? "warn" : "ok", text: `Version ${toVersion} restored as version ${r.json.version}. The public page can take up to about a minute to show it.${state.hasDraft ? " Your saved draft is unchanged; it must be re-based before it can be published." : ""}` });
+        setMsg({ tone: r.json.revalidated === false ? "warn" : "ok", text: tx("app.admin.cms.version-1-restored-as-version-2", "Version {1} restored as version {2}. The public page can take up to about a minute to show it.{3}").replace("{1}", String(toVersion)).replace("{2}", String(r.json.version)).replace("{3}", String(state.hasDraft ? " Your saved draft is unchanged; it must be re-based before it can be published." : "")) });
       } else {
         report(r);
         if (r.status === 409) await reload(true);
@@ -327,7 +328,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
   const dw = DEVICES[device].width;
   const scale = Math.min(1, Math.max(0.2, (pane.w - 16) / dw));
   const canPublish = !busy && !dirty && state.hasDraft && !state.draftStale;
-  const publishHint = dirty ? "Save the draft first" : !state.hasDraft ? "There is no saved draft to publish" : state.draftStale ? "Re-base the draft first" : "Publish the saved draft";
+  const publishHint = dirty ? tx("app.admin.cms.save-the-draft-first", "Save the draft first") : !state.hasDraft ? tx("app.admin.cms.there-is-no-saved-draft-to", "There is no saved draft to publish") : state.draftStale ? tx("app.admin.cms.re-base-the-draft-first", "Re-base the draft first") : tx("app.admin.cms.publish-the-saved-draft", "Publish the saved draft");
   const panelHeight = fullscreen ? "calc(100vh - 8.5rem)" : "calc(100vh - 17rem)";
 
   return (
@@ -337,13 +338,13 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       <div className={cn(fullscreen ? "fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-slate-100 p-3" : "space-y-3")} data-testid="visual-editor">
         {/* Top bar */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label="Status">
-            {state.publishedVersion > 0 ? pill("ok", `Published v${state.publishedVersion}`) : pill("muted", "Built-in wording")}
-            {state.hasDraft ? (state.draftStale ? pill("warn", `Draft v${state.draftVersion} (stale)`) : pill("muted", `Draft v${state.draftVersion}`)) : pill("muted", "No saved draft")}
-            {dirty && pill("warn", "Unsaved changes")}
+          <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label={tx("app.admin.cms.status", "Status")}>
+            {state.publishedVersion > 0 ? pill("ok", `Published v${state.publishedVersion}`) : pill("muted", tx("app.admin.cms.built-in-wording", "Built-in wording"))}
+            {state.hasDraft ? (state.draftStale ? pill("warn", `Draft v${state.draftVersion} (stale)`) : pill("muted", `Draft v${state.draftVersion}`)) : pill("muted", tx("app.admin.cms.no-saved-draft", "No saved draft"))}
+            {dirty && pill("warn", tx("app.admin.cms.unsaved-changes", "Unsaved changes"))}
           </div>
 
-          <div role="group" aria-label="Preview size" className="mx-auto flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+          <div role="group" aria-label={tx("app.admin.cms.preview-size", "Preview size")} className="mx-auto flex items-center gap-1 rounded-lg bg-slate-100 p-1">
             {(Object.keys(DEVICES) as DeviceId[]).map((id) => {
               const D = DEVICES[id];
               return (
@@ -355,32 +356,32 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Undo and redo" className="flex items-center">
-              <Button variant="ghost" size="sm" onClick={history.api.undo} disabled={!history.api.canUndo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" data-testid="top-undo">
+            <div role="group" aria-label={tx("app.admin.cms.undo-and-redo", "Undo and redo")} className="flex items-center">
+              <Button variant="ghost" size="sm" onClick={history.api.undo} disabled={!history.api.canUndo} aria-label={tx("app.admin.cms.undo-ctrl-z", "Undo (Ctrl+Z)")} title={tx("app.admin.cms.undo-ctrl-z", "Undo (Ctrl+Z)")} data-testid="top-undo">
                 <Undo2 className="h-4 w-4" aria-hidden />
               </Button>
-              <Button variant="ghost" size="sm" onClick={history.api.redo} disabled={!history.api.canRedo} aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)" data-testid="top-redo">
+              <Button variant="ghost" size="sm" onClick={history.api.redo} disabled={!history.api.canRedo} aria-label={tx("app.admin.cms.redo-ctrl-y", "Redo (Ctrl+Y)")} title={tx("app.admin.cms.redo-ctrl-y", "Redo (Ctrl+Y)")} data-testid="top-redo">
                 <Redo2 className="h-4 w-4" aria-hidden />
               </Button>
             </div>
             <Button variant="outline" size="sm" onClick={() => setDialog("add")} data-testid="add-section">
-              <Plus className="h-4 w-4" aria-hidden /> Add section
+              <Plus className="h-4 w-4" aria-hidden /> {tx("app.admin.cms.add-section", "Add section")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setDialog("history")}>
-              <History className="h-4 w-4" aria-hidden /> History
+              <History className="h-4 w-4" aria-hidden /> {tx("app.admin.cms.history", "History")}
             </Button>
             <a href="/website-preview" target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 focus-ring">
-              <Eye className="h-4 w-4" aria-hidden /> Private preview
+              <Eye className="h-4 w-4" aria-hidden /> {tx("app.admin.cms.private-preview", "Private preview")}
             </a>
             <Button variant="ghost" size="sm" onClick={() => setFullscreen((f) => !f)} aria-pressed={fullscreen}>
-              {fullscreen ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />} {fullscreen ? "Exit full screen" : "Full screen"}
+              {fullscreen ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />} {fullscreen ? tx("app.admin.cms.exit-full-screen", "Exit full screen") : tx("app.admin.cms.full-screen", "Full screen")}
             </Button>
             <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
             <Button variant="outline" onClick={() => saveDraft(false)} disabled={busy || !dirty} data-testid="save-draft">
-              <Save className="h-4 w-4" aria-hidden /> Save draft
+              <Save className="h-4 w-4" aria-hidden /> {tx("app.admin.cms.save-draft", "Save draft")}
             </Button>
             <Button onClick={() => setDialog("publish")} disabled={!canPublish} title={publishHint} data-testid="publish">
-              <Send className="h-4 w-4" aria-hidden /> Publish
+              <Send className="h-4 w-4" aria-hidden /> {tx("app.admin.cms.publish", "Publish")}
             </Button>
           </div>
         </div>
@@ -406,7 +407,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
               {msg.text}
               {msg.undo && history.api.canUndo && (
                 <button type="button" onClick={() => { history.api.undo(); setMsg(null); }} data-testid="message-undo" className="ml-3 font-semibold underline focus-ring">
-                  Undo
+                  {tx("app.admin.cms.undo", "Undo")}
                 </button>
               )}
             </p>
@@ -434,7 +435,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
               <iframe
                 ref={iframe}
                 src="/website-preview/editor"
-                title="Your homepage. Click any text to edit it."
+                title={tx("app.admin.cms.your-homepage-click-any-text-to", "Your homepage. Click any text to edit it.")}
                 data-testid="canvas"
                 data-device={device}
                 onLoad={() => setReady(false)}
@@ -443,7 +444,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
               />
             </div>
           </div>
-          <aside aria-label="Edit panel" className="overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm" style={{ height: panelHeight, minHeight: 520 }} data-testid="inspector">
+          <aside aria-label={tx("app.admin.cms.edit-panel", "Edit panel")} className="overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm" style={{ height: panelHeight, minHeight: 520 }} data-testid="inspector">
             <Inspector
               key={`${selected ?? ""}|${locked ?? ""}`}
               content={content}
@@ -467,7 +468,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
             />
             {(selected || locked) && (
               <button type="button" onClick={() => select(null)} className="mt-6 text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline focus-ring">
-                Done, show page overview
+                {tx("app.admin.cms.done-show-page-overview", "Done, show page overview")}
               </button>
             )}
           </aside>
@@ -475,7 +476,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       </div>
 
       {/* Add section */}
-      <Dialog open={dialog === "add"} onClose={() => setDialog(null)} title="Add a section" size="lg">
+      <Dialog open={dialog === "add"} onClose={() => setDialog(null)} title={tx("app.admin.cms.add-a-section", "Add a section")} size="lg">
         <div className="space-y-4">
           <div>
             <label htmlFor="add-slot" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -491,7 +492,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
           </div>
           {content.custom.length >= 12 ? (
             <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              You have reached the limit of 12 added sections. Remove one to add another.
+              {tx("app.admin.cms.you-have-reached-the-limit-of", "You have reached the limit of 12 added sections. Remove one to add another.")}
             </p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2">
@@ -531,7 +532,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
           )}
           <div className="rounded-xl border border-slate-200 p-3">
             <label htmlFor="add-video-url" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Video: paste a YouTube or Vimeo address
+              {tx("app.admin.cms.video-paste-a-youtube-or-vimeo", "Video: paste a YouTube or Vimeo address")}
             </label>
             <div className="mt-1 flex gap-2">
               <input id="add-video-url" value={videoUrl} onChange={(e) => { setVideoUrl(e.target.value); setVideoError(null); }} placeholder="https://www.youtube.com/watch?v=…" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring" />
@@ -540,13 +541,13 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
                 disabled={content.custom.length >= 12}
                 onClick={() => {
                   const v = parseVideoUrl(videoUrl);
-                  if (!v) return setVideoError("That is not a YouTube or Vimeo video address.");
+                  if (!v) return setVideoError(tx("app.admin.cms.that-is-not-a-youtube-or", "That is not a YouTube or Vimeo video address."));
                   addSection({ type: "video", provider: v.provider, videoId: v.videoId }, addSlot);
                   setVideoUrl("");
                   setDialog(null);
                 }}
               >
-                Add video
+                {tx("app.admin.cms.add-video", "Add video")}
               </Button>
             </div>
             {videoError && (
@@ -564,7 +565,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       <ConfirmDialog
         open={removeIndex !== null}
         title="Remove this section?"
-        confirmLabel="Remove section"
+        confirmLabel={tx("app.admin.cms.remove-section", "Remove section")}
         danger
         onCancel={() => setRemoveIndex(null)}
         onConfirm={() => {
@@ -576,25 +577,25 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
           setMsg({ tone: "warn", text: "Section removed from the draft. Undo brings it back until you leave this page; after saving, restore an older version.", undo: true });
         }}
       >
-        <p>It is removed from your draft only. The public page does not change until you publish. If you have not saved yet, you can still undo this with “Discard unsaved changes”.</p>
+        <p>{tx("app.admin.cms.it-is-removed-from-your-draft", "It is removed from your draft only. The public page does not change until you publish. If you have not saved yet, you can still undo this with “Discard unsaved changes”.")}</p>
       </ConfirmDialog>
 
       {/* Publish */}
-      <ConfirmDialog open={dialog === "publish"} title={`Publish version ${state.publishedVersion + 1}?`} confirmLabel="Publish now" busy={busy} onCancel={() => setDialog(null)} onConfirm={doPublish}>
-        <p>This replaces the wording of the public homepage with your saved draft. A permanent record of this version is kept, and you can restore any earlier version later.</p>
+      <ConfirmDialog open={dialog === "publish"} title={tx("app.admin.cms.publish-version-1", "Publish version {1}?").replace("{1}", String(state.publishedVersion + 1))} confirmLabel={tx("app.admin.cms.publish-now", "Publish now")} busy={busy} onCancel={() => setDialog(null)} onConfirm={doPublish}>
+        <p>{tx("app.admin.cms.this-replaces-the-wording-of-the", "This replaces the wording of the public homepage with your saved draft. A permanent record of this version is kept, and you can restore any earlier version later.")}</p>
         <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Note (optional)</span>
-          <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="What changed and why" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tx("app.admin.cms.note-optional", "Note (optional)")}</span>
+          <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder={tx("app.admin.cms.what-changed-and-why", "What changed and why")} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring" />
         </label>
-        <p className="text-xs text-slate-500">Visitors may keep seeing the old page for up to about a minute (longer behind a CDN or on several servers).</p>
+        <p className="text-xs text-slate-500">{tx("app.admin.cms.visitors-may-keep-seeing-the-old", "Visitors may keep seeing the old page for up to about a minute (longer behind a CDN or on several servers).")}</p>
       </ConfirmDialog>
 
       {/* Restore */}
-      <ConfirmDialog open={restoreVersion !== null} title={`Restore version ${restoreVersion}?`} confirmLabel="Restore and publish" busy={busy} onCancel={() => setRestoreVersion(null)} onConfirm={() => restoreVersion !== null && doRestore(restoreVersion)}>
+      <ConfirmDialog open={restoreVersion !== null} title={tx("app.admin.cms.restore-version-1", "Restore version {1}?").replace("{1}", String(restoreVersion))} confirmLabel={tx("app.admin.cms.restore-and-publish", "Restore and publish")} busy={busy} onCancel={() => setRestoreVersion(null)} onConfirm={() => restoreVersion !== null && doRestore(restoreVersion)}>
         <p>Version {restoreVersion} is published again as a new version ({state.publishedVersion + 1}). History is kept, and any unsaved or saved draft is left as it is.</p>
         <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Note (optional)</span>
-          <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Why you are restoring it" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tx("app.admin.cms.note-optional", "Note (optional)")}</span>
+          <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder={tx("app.admin.cms.why-you-are-restoring-it", "Why you are restoring it")} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-ring" />
         </label>
       </ConfirmDialog>
 
@@ -602,7 +603,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       <ConfirmDialog
         open={dialog === "discard"}
         title="Discard unsaved changes?"
-        confirmLabel="Discard changes"
+        confirmLabel={tx("app.admin.cms.discard-changes", "Discard changes")}
         danger
         onCancel={() => setDialog(null)}
         onConfirm={() => {
@@ -613,24 +614,24 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
           select(null);
         }}
       >
-        <p>Everything you changed since the last time you saved the draft is lost.</p>
+        <p>{tx("app.admin.cms.everything-you-changed-since-the-last", "Everything you changed since the last time you saved the draft is lost.")}</p>
       </ConfirmDialog>
 
       {/* History */}
-      <Dialog open={dialog === "history"} onClose={() => setDialog(null)} title="Revision history" size="lg">
+      <Dialog open={dialog === "history"} onClose={() => setDialog(null)} title={tx("app.admin.cms.revision-history", "Revision history")} size="lg">
         <p className="text-xs text-slate-500">Every publish and restore, newest first. Entries are permanent; restoring publishes an old version again as a new one.</p>
         {state.revisions.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Nothing has been published yet.</p>
+          <p className="mt-3 text-sm text-slate-500">{tx("app.admin.cms.nothing-has-been-published-yet", "Nothing has been published yet.")}</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm" data-testid="history">
               <thead className="text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="py-2 pr-3">Version</th>
-                  <th className="py-2 pr-3">Type</th>
-                  <th className="py-2 pr-3">Author</th>
-                  <th className="py-2 pr-3">When</th>
-                  <th className="py-2 pr-3">Note</th>
+                  <th className="py-2 pr-3">{tx("app.admin.cms.version", "Version")}</th>
+                  <th className="py-2 pr-3">{tx("app.admin.cms.type", "Type")}</th>
+                  <th className="py-2 pr-3">{tx("app.admin.cms.author", "Author")}</th>
+                  <th className="py-2 pr-3">{tx("app.admin.cms.when", "When")}</th>
+                  <th className="py-2 pr-3">{tx("app.admin.cms.note", "Note")}</th>
                   <th className="py-2" />
                 </tr>
               </thead>
@@ -638,16 +639,16 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
                 {state.revisions.map((r) => (
                   <tr key={r.version}>
                     <td className="py-2 pr-3 font-medium text-slate-900">
-                      v{r.version} {r.version === state.publishedVersion && pill("ok", "Live")}
+                      v{r.version} {r.version === state.publishedVersion && pill("ok", tx("app.admin.cms.live", "Live"))}
                     </td>
-                    <td className="py-2 pr-3">{r.kind === "rollback" ? `Restore of v${r.restoredFromVersion}` : "Publish"}</td>
+                    <td className="py-2 pr-3">{r.kind === "rollback" ? `Restore of v${r.restoredFromVersion}` : tx("app.admin.cms.publish", "Publish")}</td>
                     <td className="py-2 pr-3">{r.authorName}</td>
                     <td className="whitespace-nowrap py-2 pr-3">{fmt(r.createdAt)}</td>
                     <td className="max-w-[14rem] break-words py-2 pr-3 text-slate-600">{r.note ?? "—"}</td>
                     <td className="py-2 text-right">
                       {r.version !== state.publishedVersion && (
                         <Button size="sm" variant="outline" disabled={busy} onClick={() => { setDialog(null); setRestoreVersion(r.version); }}>
-                          Restore
+                          {tx("app.admin.cms.restore", "Restore")}
                         </Button>
                       )}
                     </td>
@@ -662,7 +663,7 @@ export function VisualEditor({ initial }: { initial: CmsState }) {
       {dirty && (
         <div className="mt-3 flex justify-end">
           <button type="button" onClick={() => setDialog("discard")} className="text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline focus-ring">
-            Discard unsaved changes
+            {tx("app.admin.cms.discard-unsaved-changes", "Discard unsaved changes")}
           </button>
         </div>
       )}

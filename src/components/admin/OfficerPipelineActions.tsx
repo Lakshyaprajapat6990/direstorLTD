@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { tx } from "@/lib/text/t";
 
 // Manual recovery actions (Super Admin only; the API enforces it).
 export function OfficerPipelineActions({ parked, authOpen, outageOpen }: { parked: number; authOpen: boolean; outageOpen: boolean }) {
@@ -16,7 +17,7 @@ export function OfficerPipelineActions({ parked, authOpen, outageOpen }: { parke
     try {
       const res = await fetch("/api/admin/officers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const json = await res.json().catch(() => ({}));
-      setMessage(res.ok ? done(json) : (json.error ?? "Action failed."));
+      setMessage(res.ok ? done(json) : (json.error ?? tx("app.admin.action-failed", "Action failed.")));
       if (res.ok) router.refresh();
     } finally {
       setBusy(false);
@@ -27,18 +28,18 @@ export function OfficerPipelineActions({ parked, authOpen, outageOpen }: { parke
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       {parked > 0 && (
-        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "retry_parked" }, (j) => `Re-queued ${String(j.requeued)} parked companies.`)}>
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "retry_parked" }, (j) => tx("app.admin.re-queued-1-parked-companies", "Re-queued {1} parked companies.").replace("{1}", String(String(j.requeued))))}>
           Retry parked companies ({parked.toLocaleString()})
         </Button>
       )}
       {authOpen && (
-        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "reset_breaker", breaker: "auth" }, () => "Auth breaker reset. Check the API key first - a wrong key will trip it again.")}>
-          Reset auth breaker
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "reset_breaker", breaker: "auth" }, () => tx("app.admin.auth-breaker-reset-check-the-api", "Auth breaker reset. Check the API key first - a wrong key will trip it again."))}>
+          {tx("app.admin.reset-auth-breaker", "Reset auth breaker")}
         </Button>
       )}
       {outageOpen && (
-        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "reset_breaker", breaker: "outage" }, () => "Outage breaker reset.")}>
-          Reset outage breaker
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => post({ action: "reset_breaker", breaker: "outage" }, () => tx("app.admin.outage-breaker-reset", "Outage breaker reset."))}>
+          {tx("app.admin.reset-outage-breaker", "Reset outage breaker")}
         </Button>
       )}
       {message && <span className="text-xs text-slate-600">{message}</span>}

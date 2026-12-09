@@ -14,6 +14,7 @@ import { describeFilter } from "@/lib/filters/describe";
 import { removeTopLevel } from "@/lib/filters/criteria";
 import { cn } from "@/lib/cn";
 import { BuilderExportMenu, type ExportNotice } from "./BuilderExportMenu";
+import { tx } from "@/lib/text/t";
 
 export interface ReportInitial {
   id: string;
@@ -109,7 +110,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
         const data = await res.json().catch(() => ({}));
         if (ctrl.signal.aborted) return;
         if (!res.ok || typeof data.total !== "number") {
-          setCountError(data.error ?? "The matching count could not be calculated. Try again.");
+          setCountError(data.error ?? tx("app.reports.the-matching-count-could-not-be", "The matching count could not be calculated. Try again."));
           setCountState("error");
           setPreviewCount(null);
           setPreviewRows([]);
@@ -122,7 +123,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
         setPreviewLoading(false);
       } catch {
         if (ctrl.signal.aborted) return;
-        setCountError("The matching count could not be calculated. Check your connection and try again.");
+        setCountError(tx("app.reports.the-matching-count-could-not-be-2", "The matching count could not be calculated. Check your connection and try again."));
         setCountState("error");
         setPreviewCount(null);
         setPreviewLoading(false);
@@ -136,7 +137,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
 
   async function handleSave() {
     if (!name.trim()) {
-      setError("Give the report a name.");
+      setError(tx("app.reports.give-the-report-a-name", "Give the report a name."));
       return;
     }
     setSaving(true);
@@ -149,7 +150,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Could not save the report.");
+        setError(data.error ?? tx("app.reports.could-not-save-the-report", "Could not save the report."));
         return;
       }
       router.push(`/reports/${data.report.id}?saved=${editing ? "updated" : "created"}`);
@@ -171,17 +172,17 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">1</span>
-            Report details
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">{editing ? "Editing saved report" : "New report"}</span>
+            {tx("app.reports.report-details", "Report details")}
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">{editing ? tx("app.reports.editing-saved-report", "Editing saved report") : tx("app.reports.new-report", "New report")}</span>
           </h3>
           <div className="grid items-end gap-3 lg:grid-cols-[1fr_1fr_auto]">
             <div>
-              <Label>Report name</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dormant companies with DS01 filed" />
+              <Label>{tx("app.reports.report-name", "Report name")}</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tx("app.reports.e-g-dormant-companies-with-ds01", "e.g. Dormant companies with DS01 filed")} />
             </div>
             <div>
-              <Label>Description (optional)</Label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short note for your team" />
+              <Label>{tx("app.reports.description-optional", "Description (optional)")}</Label>
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tx("app.reports.short-note-for-your-team", "Short note for your team")} />
             </div>
             <label
               className={cn(
@@ -190,7 +191,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
               )}
             >
               <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={dailyRefresh} onChange={(e) => setDailyRefresh(e.target.checked)} />
-              Refresh results daily
+              {tx("app.reports.refresh-results-daily", "Refresh results daily")}
               </label>
           </div>
         </section>
@@ -203,12 +204,12 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
           aria-live="polite"
           data-testid="matching-companies"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Matching companies</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">{tx("app.reports.matching-companies", "Matching companies")}</p>
           {countState === "error" ? (
             <p className="mt-1 text-sm text-red-700" data-testid="matching-count-error">{countError}</p>
           ) : countState === "loading" ? (
             <p className="mt-1 flex items-center gap-2 text-sm text-indigo-800" data-testid="matching-count-loading">
-              <Loader2 className="h-4 w-4 animate-spin" /> Counting matching companies…
+              <Loader2 className="h-4 w-4 animate-spin" /> {tx("app.reports.counting-matching-companies", "Counting matching companies…")}
             </p>
           ) : (
             <>
@@ -235,16 +236,16 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
             <div>
               <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">2</span>
-                Choose your criteria
+                {tx("app.reports.choose-your-criteria", "Choose your criteria")}
               </h3>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-              Match
-              <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white" role="group" aria-label="How the criteria combine">
+              {tx("app.reports.match", "Match")}
+              <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white" role="group" aria-label={tx("app.reports.how-the-criteria-combine", "How the criteria combine")}>
                 {(
                   [
-                    { c: "AND", label: "ALL", hint: "Every condition must be true (AND)" },
-                    { c: "OR", label: "ANY", hint: "At least one condition must be true (OR)" },
+                    { c: "AND", label: "ALL", hint: tx("app.reports.every-condition-must-be-true-and", "Every condition must be true (AND)") },
+                    { c: "OR", label: "ANY", hint: tx("app.reports.at-least-one-condition-must-be", "At least one condition must be true (OR)") },
                   ] as const
                 ).map(({ c, label, hint }) => (
                   <button
@@ -273,12 +274,12 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
           >
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <ChevronRight className={cn("h-4 w-4 text-slate-500 transition-transform", advOpen && "rotate-90")} />
-              Advanced AND / OR logic
+              {tx("app.reports.advanced-and-or-logic", "Advanced AND / OR logic")}
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                 {filter.children.length} {filter.children.length === 1 ? "item" : "items"}
               </span>
             </span>
-            <span className="hidden text-xs text-slate-500 sm:inline">Nested groups, e.g. (Dormant AND Active) OR DS01</span>
+            <span className="hidden text-xs text-slate-500 sm:inline">{tx("app.reports.nested-groups-e-g-dormant-and", "Nested groups, e.g. (Dormant AND Active) OR DS01")}</span>
           </button>
           {advOpen && (
             <div className="border-t border-slate-100 p-4">
@@ -312,12 +313,12 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
       <aside className="min-w-0 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto">
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="rounded-lg bg-linear-to-br from-indigo-950 to-indigo-700 p-4 text-white">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-200">Matching companies</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-200">{tx("app.reports.matching-companies", "Matching companies")}</p>
             {countState === "error" ? (
               <p className="mt-1 text-sm text-red-200">{countError}</p>
             ) : countState === "loading" ? (
               <p className="mt-1 flex items-center gap-2 text-sm text-indigo-100">
-                <Loader2 className="h-4 w-4 animate-spin" /> Calculating…
+                <Loader2 className="h-4 w-4 animate-spin" /> {tx("app.reports.calculating", "Calculating…")}
               </p>
             ) : (
               <p className="mt-1 flex items-baseline gap-2">
@@ -326,19 +327,19 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
               </p>
             )}
             <p className="mt-1 text-xs text-indigo-200">
-              {rules === 0 ? "No conditions yet — this is every company." : `${rules} condition${rules === 1 ? "" : "s"} applied`}
+              {rules === 0 ? tx("app.reports.no-conditions-yet-this-is-every", "No conditions yet — this is every company.") : tx("app.reports.1-condition-2-applied", "{1} condition{2} applied").replace("{1}", String(rules)).replace("{2}", String(rules === 1 ? "" : "s"))}
             </p>
           </div>
 
           <div>
             <p className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              <span>Active conditions</span>
+              <span>{tx("app.reports.active-conditions", "Active conditions")}</span>
               {chips.length > 1 && (
-                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] text-indigo-700">{isAll ? "ALL must match (AND)" : "ANY can match (OR)"}</span>
+                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] text-indigo-700">{isAll ? tx("app.reports.all-must-match-and", "ALL must match (AND)") : tx("app.reports.any-can-match-or", "ANY can match (OR)")}</span>
               )}
             </p>
             {chips.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-400">Nothing selected yet.</p>
+              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-400">{tx("app.reports.nothing-selected-yet", "Nothing selected yet.")}</p>
             ) : (
               <ul className="space-y-1.5">
                 {chips.map((c, i) => (
@@ -350,7 +351,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
                         type="button"
                         onClick={() => setFilter(removeTopLevel(filter, c.id))}
                         className="mt-0.5 shrink-0 rounded text-indigo-400 hover:text-red-600"
-                        aria-label={`Remove condition: ${c.text}`}
+                        aria-label={tx("app.reports.remove-condition-1", "Remove condition: {1}").replace("{1}", String(c.text))}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -361,18 +362,18 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
             )}
             {chips.length > 0 && (
               <button type="button" onClick={() => setFilter({ ...filter, children: [] })} className="mt-2 text-xs font-medium text-slate-500 hover:text-red-600">
-                Clear all conditions
+                {tx("app.reports.clear-all-conditions", "Clear all conditions")}
               </button>
             )}
           </div>
 
           <Button variant="outline" className="w-full" onClick={() => setShowPreview((v) => !v)}>
             {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            {showPreview ? "Hide preview" : "Preview results"}
+            {showPreview ? tx("app.reports.hide-preview", "Hide preview") : tx("app.reports.preview-results", "Preview results")}
           </Button>
           <div className="flex items-stretch gap-2">
             <Button className="min-w-0 flex-1" onClick={handleSave} disabled={saving}>
-              <Save className="h-4 w-4" /> {saving ? "Saving…" : editing ? "Save changes" : "Save report"}
+              <Save className="h-4 w-4" /> {saving ? tx("app.reports.saving", "Saving…") : editing ? tx("app.reports.save-changes", "Save changes") : tx("app.reports.save-report", "Save report")}
             </Button>
             <BuilderExportMenu
               filter={filter}
@@ -380,7 +381,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
               sort={sort}
               name={name}
               disabled={countState !== "ready" || !previewCount}
-              disabledReason={countState !== "ready" ? "Wait for the matching count to finish" : "No companies match these conditions"}
+              disabledReason={countState !== "ready" ? tx("app.reports.wait-for-the-matching-count-to", "Wait for the matching count to finish") : tx("app.reports.no-companies-match-these-conditions", "No companies match these conditions")}
               canCsv={canCsv}
               canDocs={canDocs}
               onNotice={(n) => {
@@ -395,7 +396,7 @@ export function ReportBuilderClient({ mode = "create", initial, totalCompanies, 
             </p>
           )}
           {error && <p className="text-sm text-red-600">{error}</p>}
-          {editing && <p className="text-xs text-slate-400">Saving updates this report in place — it keeps its link and history.</p>}
+          {editing && <p className="text-xs text-slate-400">{tx("app.reports.saving-updates-this-report-in-place", "Saving updates this report in place — it keeps its link and history.")}</p>}
         </div>
       </aside>
     </div>

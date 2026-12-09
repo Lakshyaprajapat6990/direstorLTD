@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { formatDateOnly } from "@/lib/data/format";
+import { tx } from "@/lib/text/t";
 
 // "What have I already done with this company?" - the caller's OWN ActivityLog rows that mention this company.
 // Only genuine CRM events are listed (searches, logins etc. never are), and the log is strictly filtered by userId,
@@ -34,37 +35,37 @@ export interface CompanyActivityItem {
 function describe(action: string, meta: Record<string, unknown>): { text: string; kind: ActivityKind } | null {
   switch (action) {
     case "company_follow_toggle":
-      return { text: meta.followed ? "Company followed" : "Company unfollowed", kind: "follow" };
+      return { text: meta.followed ? tx("app.company.activity.company-followed", "Company followed") : tx("app.company.activity.company-unfollowed", "Company unfollowed"), kind: "follow" };
     case "company_trash_toggle":
-      return { text: meta.trashed ? "Moved to trash" : "Restored from trash", kind: "trash" };
+      return { text: meta.trashed ? tx("app.company.activity.moved-to-trash", "Moved to trash") : tx("app.company.activity.restored-from-trash", "Restored from trash"), kind: "trash" };
     case "company_state_change":
-      if (meta.saved !== undefined) return { text: meta.saved ? "Company saved" : "Removed from saved", kind: "saved" };
-      if (meta.redFlagged !== undefined) return { text: meta.redFlagged ? "Company red flagged" : "Red flag removed", kind: "flag" };
-      return { text: "Company status changed", kind: "saved" };
+      if (meta.saved !== undefined) return { text: meta.saved ? tx("app.company.activity.company-saved", "Company saved") : tx("app.company.activity.removed-from-saved", "Removed from saved"), kind: "saved" };
+      if (meta.redFlagged !== undefined) return { text: meta.redFlagged ? tx("app.company.activity.company-red-flagged", "Company red flagged") : tx("app.company.activity.red-flag-removed", "Red flag removed"), kind: "flag" };
+      return { text: tx("app.company.activity.company-status-changed", "Company status changed"), kind: "saved" };
     case "note_added":
-      return { text: "Note added", kind: "note" };
+      return { text: tx("app.company.activity.note-added", "Note added"), kind: "note" };
     case "note_edited":
-      return { text: "Note edited", kind: "note" };
+      return { text: tx("app.company.activity.note-edited", "Note edited"), kind: "note" };
     case "note_deleted":
-      return { text: "Note deleted", kind: "note" };
+      return { text: tx("app.company.activity.note-deleted", "Note deleted"), kind: "note" };
     case "director_contact_added":
-      return { text: meta.name ? `Contact added: ${String(meta.name)}` : "Contact added", kind: "contact" };
+      return { text: meta.name ? tx("app.company.activity.contact-added-1", "Contact added: {1}").replace("{1}", String(String(meta.name))) : tx("app.company.activity.contact-added", "Contact added"), kind: "contact" };
     case "contact_edited":
-      return { text: meta.name ? `Contact updated: ${String(meta.name)}` : "Contact updated", kind: "contact" };
+      return { text: meta.name ? tx("app.company.activity.contact-updated-1", "Contact updated: {1}").replace("{1}", String(String(meta.name))) : tx("app.company.activity.contact-updated", "Contact updated"), kind: "contact" };
     case "contact_deleted":
-      return { text: meta.name ? `Contact removed: ${String(meta.name)}` : "Contact removed", kind: "contact" };
+      return { text: meta.name ? tx("app.company.activity.contact-removed-1", "Contact removed: {1}").replace("{1}", String(String(meta.name))) : tx("app.company.activity.contact-removed", "Contact removed"), kind: "contact" };
     case "followup_created":
-      return { text: meta.dueDate ? `Follow-up scheduled for ${formatDateOnly(String(meta.dueDate))}` : "Follow-up scheduled", kind: "followup" };
+      return { text: meta.dueDate ? tx("app.company.activity.follow-up-scheduled-for-1", "Follow-up scheduled for {1}").replace("{1}", String(formatDateOnly(String(meta.dueDate)))) : tx("app.company.activity.follow-up-scheduled", "Follow-up scheduled"), kind: "followup" };
     case "followup_done":
-      return { text: "Follow-up completed", kind: "done" };
+      return { text: tx("app.company.activity.follow-up-completed", "Follow-up completed"), kind: "done" };
     case "followup_reopened":
-      return { text: "Follow-up reopened", kind: "followup" };
+      return { text: tx("app.company.activity.follow-up-reopened", "Follow-up reopened"), kind: "followup" };
     case "followup_deleted":
-      return { text: "Completed follow-up removed", kind: "followup" };
+      return { text: tx("app.company.activity.completed-follow-up-removed", "Completed follow-up removed"), kind: "followup" };
     case "followups_cleared":
-      return { text: "Completed follow-ups cleared", kind: "followup" };
+      return { text: tx("app.company.activity.completed-follow-ups-cleared", "Completed follow-ups cleared"), kind: "followup" };
     case "contact_logged":
-      return { text: "Contact recorded", kind: "contact" };
+      return { text: tx("app.company.activity.contact-recorded", "Contact recorded"), kind: "contact" };
     default:
       return null;
   }

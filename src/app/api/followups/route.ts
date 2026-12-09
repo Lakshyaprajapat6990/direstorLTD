@@ -5,10 +5,11 @@ import { denyUnless } from "@/lib/auth/require";
 import { can } from "@/lib/auth/permissions";
 import { logActivity } from "@/lib/activity";
 import { deleteFollowUpCalendarEvent } from "@/lib/calendar/sync-followup";
+import { tx } from "@/lib/text/t";
 
 export async function GET() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "calendar.use");
   if (denied) return denied;
 
@@ -56,7 +57,7 @@ export async function GET() {
 // untouched; activity history is kept and one "followups_cleared" entry is added per affected company.
 export async function DELETE() {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "calendar.use");
   if (denied) return denied;
 

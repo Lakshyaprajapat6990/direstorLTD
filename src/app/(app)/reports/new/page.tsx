@@ -11,8 +11,11 @@ import { formatDate } from "@/lib/data/format";
 import { autoRefreshState, autoRefreshText } from "@/lib/reports/autoRefresh";
 import { ReportModeTabs } from "../ReportModeTabs";
 import { ReportBuilderClient } from "./ReportBuilderClient";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Report Builder" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.report-builder", "Report Builder") };
+}
 
 export default async function ReportBuilderPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   const { mode } = await searchParams;
@@ -31,12 +34,12 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
       <PageHero
         icon={FilePlus2}
         accent="violet"
-        eyebrow="Report builder"
-        title="Reports"
-        description="Combine any number of conditions to build the exact report you need. Save it once — results refresh daily."
+        eyebrow={tx("app.reports.report-builder", "Report builder")}
+        title={tx("app.reports.reports", "Reports")}
+        description={tx("app.reports.combine-any-number-of-conditions-to", "Combine any number of conditions to build the exact report you need. Save it once — results refresh daily.")}
       >
-        <HeroChip label="Saved reports" value={savedCount.toLocaleString()} />
-        <HeroChip label="Daily refresh on" value={refreshCount.toLocaleString()} dot={refreshCount > 0 ? "green" : undefined} />
+        <HeroChip label={tx("app.reports.saved-reports", "Saved reports")} value={savedCount.toLocaleString()} />
+        <HeroChip label={tx("app.reports.daily-refresh-on", "Daily refresh on")} value={refreshCount.toLocaleString()} dot={refreshCount > 0 ? "green" : undefined} />
       </PageHero>
 
       <ReportModeTabs active={editMode ? "edit" : "create"} />
@@ -48,20 +51,20 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
           <EmptyPanel
             icon={FileSearch}
             tone="violet"
-            title="No saved reports to edit yet"
-            description="Create your first report and it will appear here."
+            title={tx("app.reports.no-saved-reports-to-edit-yet", "No saved reports to edit yet")}
+            description={tx("app.reports.create-your-first-report-and-it", "Create your first report and it will appear here.")}
           />
         ) : (
           <section className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
             <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead className="border-b border-slate-200 bg-slate-100/70 text-[11px] uppercase tracking-wide text-slate-600">
                 <tr>
-                  <th className="px-3 py-2.5 font-semibold">Report</th>
-                  <th className="px-3 py-2.5 font-semibold">Description</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Results</th>
-                  <th className="px-3 py-2.5 font-semibold">Last automatic update</th>
-                  <th className="px-3 py-2.5 font-semibold">Daily refresh</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Actions</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.reports.report", "Report")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.reports.description", "Description")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.reports.results", "Results")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.reports.last-automatic-update", "Last automatic update")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.reports.daily-refresh", "Daily refresh")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.reports.actions", "Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -79,10 +82,10 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
                     <td className="px-3 py-2.5">
                       <div className="flex justify-end gap-2">
                         <Link href={`/reports/${r.id}`} className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                          View
+                          {tx("app.reports.view", "View")}
                         </Link>
                         <Link href={`/reports/${r.id}/edit`} className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700">
-                          <Pencil className="h-3 w-3" /> Edit
+                          <Pencil className="h-3 w-3" /> {tx("app.reports.edit", "Edit")}
                         </Link>
                       </div>
                     </td>

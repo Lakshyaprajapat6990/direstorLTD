@@ -14,9 +14,12 @@ import { loadOfficerPipelineStatus } from "@/lib/companies-house/officerStatus";
 import { OfficerPipelinePanel } from "@/components/admin/OfficerPipelinePanel";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { describeAction } from "@/lib/staff/actions";
+import { tx } from "@/lib/text/t";
 
 
-export const metadata: Metadata = { title: "Super Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.super-admin", "Super Admin") };
+}
 
 export default async function SuperAdminPage() {
   await requireRole("SUPER_ADMIN");
@@ -62,41 +65,41 @@ export default async function SuperAdminPage() {
   return (
     <div className="space-y-6">
       <AdminTabs active="overview" />
-      <PageHero icon={ShieldCheck} eyebrow="Super Admin" title="System-wide oversight" description="Every user's searches, reports, exports and CRM activity, in one place.">
-        <HeroChip label="Pipeline" value={failedRuns.length === 0 ? "No failed jobs" : `${failedRuns.length} failed job${failedRuns.length === 1 ? "" : "s"}`} dot={failedRuns.length === 0 ? "green" : "red"} />
-        <HeroChip label="Officer data" value={officerStatus.healthy ? "Healthy" : "Needs attention"} dot={officerStatus.healthy ? "green" : "amber"} />
-        <HeroChip label="Companies House" value={restOk && streamOk ? "Configured" : "Not fully configured"} dot={restOk && streamOk ? "green" : "amber"} />
+      <PageHero icon={ShieldCheck} eyebrow={tx("app.admin.super-admin", "Super Admin")} title={tx("app.admin.system-wide-oversight", "System-wide oversight")} description={tx("app.admin.every-user-s-searches-reports-exports", "Every user's searches, reports, exports and CRM activity, in one place.")}>
+        <HeroChip label={tx("app.admin.pipeline", "Pipeline")} value={failedRuns.length === 0 ? tx("app.admin.no-failed-jobs", "No failed jobs") : tx("app.admin.1-failed-job-2", "{1} failed job{2}").replace("{1}", String(failedRuns.length)).replace("{2}", String(failedRuns.length === 1 ? "" : "s"))} dot={failedRuns.length === 0 ? "green" : "red"} />
+        <HeroChip label={tx("app.admin.officer-data", "Officer data")} value={officerStatus.healthy ? tx("app.admin.healthy", "Healthy") : tx("app.admin.needs-attention", "Needs attention")} dot={officerStatus.healthy ? "green" : "amber"} />
+        <HeroChip label={tx("app.admin.companies-house", "Companies House")} value={restOk && streamOk ? tx("app.admin.configured", "Configured") : tx("app.admin.not-fully-configured", "Not fully configured")} dot={restOk && streamOk ? "green" : "amber"} />
       </PageHero>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricTile label="Total users" value={userCount.toLocaleString()} icon={Users} tone="blue" />
-        <MetricTile label="Active users" value={activeUserCount.toLocaleString()} icon={UserCheck} tone="emerald" />
-        <MetricTile label="Reports created" value={reportCount.toLocaleString()} icon={FileSearch} tone="amber" />
-        <MetricTile label="Companies stored" value={companiesCount.toLocaleString()} icon={Database} tone="violet" />
+        <MetricTile label={tx("app.admin.total-users", "Total users")} value={userCount.toLocaleString()} icon={Users} tone="blue" />
+        <MetricTile label={tx("app.admin.active-users", "Active users")} value={activeUserCount.toLocaleString()} icon={UserCheck} tone="emerald" />
+        <MetricTile label={tx("app.admin.reports-created", "Reports created")} value={reportCount.toLocaleString()} icon={FileSearch} tone="amber" />
+        <MetricTile label={tx("app.admin.companies-stored", "Companies stored")} value={companiesCount.toLocaleString()} icon={Database} tone="violet" />
       </div>
 
       <SectionCard
         icon={Activity}
         tone="blue"
-        title="Companies House pipeline health"
-        description="Connection status and the latest run of each ingestion job."
-        action={failedRuns.length > 0 ? <StatusPill tone="red">{failedRuns.length} failed</StatusPill> : <StatusPill tone="green">All jobs OK</StatusPill>}
+        title={tx("app.admin.companies-house-pipeline-health", "Companies House pipeline health")}
+        description={tx("app.admin.connection-status-and-the-latest-run", "Connection status and the latest run of each ingestion job.")}
+        action={failedRuns.length > 0 ? <StatusPill tone="red">{failedRuns.length} failed</StatusPill> : <StatusPill tone="green">{tx("app.admin.all-jobs-ok", "All jobs OK")}</StatusPill>}
       >
         <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <Panel icon={Plug} tone="blue" title="Connections">
-            <StatRow label="REST API">
-              <StatusPill tone={restOk ? "green" : "amber"}>{restOk ? "Configured" : "Not configured"}</StatusPill>
+          <Panel icon={Plug} tone="blue" title={tx("app.admin.connections", "Connections")}>
+            <StatRow label={tx("app.admin.rest-api", "REST API")}>
+              <StatusPill tone={restOk ? "green" : "amber"}>{restOk ? tx("app.admin.configured", "Configured") : tx("app.admin.not-configured", "Not configured")}</StatusPill>
             </StatRow>
-            <StatRow label="Filing stream">
-              <StatusPill tone={streamOk ? "green" : "amber"}>{streamOk ? "Configured" : "Not configured"}</StatusPill>
+            <StatRow label={tx("app.admin.filing-stream", "Filing stream")}>
+              <StatusPill tone={streamOk ? "green" : "amber"}>{streamOk ? tx("app.admin.configured", "Configured") : tx("app.admin.not-configured", "Not configured")}</StatusPill>
             </StatRow>
-            <StatRow label="Real Companies House companies">{realCompanies.toLocaleString()}</StatRow>
-            <StatRow label="Calendars connected">
+            <StatRow label={tx("app.admin.real-companies-house-companies", "Real Companies House companies")}>{realCompanies.toLocaleString()}</StatRow>
+            <StatRow label={tx("app.admin.calendars-connected", "Calendars connected")}>
               {connectedCalendars}
               {erroredCalendars > 0 && <span className="ml-1 text-red-600">({erroredCalendars} in error)</span>}
             </StatRow>
           </Panel>
-          <Panel icon={Workflow} tone="indigo" title="Latest job runs">
+          <Panel icon={Workflow} tone="indigo" title={tx("app.admin.latest-job-runs", "Latest job runs")}>
             <div className="space-y-1.5">
               {latestRuns.map((v, i) => (
                 <div
@@ -114,7 +117,7 @@ export default async function SuperAdminPage() {
                       <span className="text-xs text-slate-400">{formatDate(v.run.finishedAt ?? v.run.startedAt)}</span>
                     </span>
                   ) : (
-                    <span className="text-xs text-slate-400">Never run</span>
+                    <span className="text-xs text-slate-400">{tx("app.admin.never-run", "Never run")}</span>
                   )}
                 </div>
               ))}
@@ -126,7 +129,7 @@ export default async function SuperAdminPage() {
       <OfficerPipelinePanel status={officerStatus} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard icon={FileText} tone="amber" title="All saved reports" description="Most recent 20 across all users.">
+        <SectionCard icon={FileText} tone="amber" title={tx("app.admin.all-saved-reports", "All saved reports")} description={tx("app.admin.most-recent-20-across-all-users", "Most recent 20 across all users.")}>
           <ul className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
             {allReports.map((r) => (
               <li key={r.id} className="px-5 py-3 transition-colors hover:bg-indigo-50/40">
@@ -141,11 +144,11 @@ export default async function SuperAdminPage() {
                 </p>
               </li>
             ))}
-            {allReports.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">No reports yet.</li>}
+            {allReports.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.no-reports-yet", "No reports yet.")}</li>}
           </ul>
         </SectionCard>
 
-        <SectionCard icon={History} tone="slate" title="Activity across all users" description="Latest 25 events.">
+        <SectionCard icon={History} tone="slate" title={tx("app.admin.activity-across-all-users", "Activity across all users")} description={tx("app.admin.latest-25-events", "Latest 25 events.")}>
           <ul className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
             {recentActivity.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-slate-50">
@@ -155,7 +158,7 @@ export default async function SuperAdminPage() {
                 <span className="text-xs text-slate-400">{formatDate(entry.createdAt)}</span>
               </li>
             ))}
-            {recentActivity.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">No activity yet.</li>}
+            {recentActivity.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.no-activity-yet", "No activity yet.")}</li>}
           </ul>
         </SectionCard>
       </div>

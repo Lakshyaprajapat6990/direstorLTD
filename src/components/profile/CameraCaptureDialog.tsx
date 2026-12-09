@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Loader2, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { CAMERA_MESSAGES, cameraSupport, classifyCameraError } from "@/lib/camera";
+import { tx } from "@/lib/text/t";
 
 // Opens the device camera with getUserMedia (only when this dialog is opened by a click), shows a live preview, captures one still,
 // lets the person retake or confirm it, and hands the confirmed image to the existing profile-picture pipeline (validation,
@@ -148,24 +149,24 @@ export function CameraCaptureDialog({ onClose, onUse }: { onClose: () => void; o
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="camera-title" className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 id="camera-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Camera className="h-4 w-4 text-indigo-600" aria-hidden /> Take a photo
+            <Camera className="h-4 w-4 text-indigo-600" aria-hidden /> {tx("app.settings.take-a-photo", "Take a photo")}
           </h2>
-          <button type="button" onClick={close} aria-label="Close camera" className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 focus-ring">
+          <button type="button" onClick={close} aria-label={tx("app.settings.close-camera", "Close camera")} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 focus-ring">
             <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
 
         <div className="p-4">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
-            <video ref={videoRef} playsInline muted autoPlay aria-label="Live camera preview" className={`h-full w-full -scale-x-100 object-cover ${phase === "live" ? "" : "invisible"}`} />
+            <video ref={videoRef} playsInline muted autoPlay aria-label={tx("app.settings.live-camera-preview", "Live camera preview")} className={`h-full w-full -scale-x-100 object-cover ${phase === "live" ? "" : "invisible"}`} />
             {phase === "captured" && shot && (
               // eslint-disable-next-line @next/next/no-img-element -- a local blob preview, not an optimisable asset
-              <img src={shot.url} alt="Your captured photo" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+              <img src={shot.url} alt={tx("app.settings.your-captured-photo", "Your captured photo")} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
             )}
             {phase === "starting" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm text-slate-200" role="status">
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-                Waiting for camera permission…
+                {tx("app.settings.waiting-for-camera-permission", "Waiting for camera permission…")}
               </div>
             )}
             {phase === "error" && (
@@ -175,7 +176,7 @@ export function CameraCaptureDialog({ onClose, onUse }: { onClose: () => void; o
             )}
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            {phase === "captured" ? "Happy with it? Use this photo, or retake it. Nothing is saved until you press Save picture." : "The picture is cropped to a square. The camera switches off as soon as you capture, cancel or close."}
+            {phase === "captured" ? tx("app.settings.happy-with-it-use-this-photo", "Happy with it? Use this photo, or retake it. Nothing is saved until you press Save picture.") : tx("app.settings.the-picture-is-cropped-to-a", "The picture is cropped to a square. The camera switches off as soon as you capture, cancel or close.")}
           </p>
         </div>
 
@@ -183,24 +184,24 @@ export function CameraCaptureDialog({ onClose, onUse }: { onClose: () => void; o
           {phase === "captured" ? (
             <>
               <Button type="button" variant="ghost" size="sm" onClick={restart}>
-                <RotateCcw className="h-4 w-4" aria-hidden /> Retake
+                <RotateCcw className="h-4 w-4" aria-hidden /> {tx("app.settings.retake", "Retake")}
               </Button>
               <Button type="button" size="sm" onClick={use}>
-                Use this photo
+                {tx("app.settings.use-this-photo", "Use this photo")}
               </Button>
             </>
           ) : (
             <>
               <Button type="button" variant="ghost" size="sm" onClick={close}>
-                Cancel
+                {tx("app.settings.cancel", "Cancel")}
               </Button>
               {phase === "error" ? (
                 <Button type="button" variant="outline" size="sm" onClick={restart}>
-                  Try again
+                  {tx("app.settings.try-again", "Try again")}
                 </Button>
               ) : (
                 <Button type="button" size="sm" onClick={capture} disabled={phase !== "live"}>
-                  <Camera className="h-4 w-4" aria-hidden /> Capture photo
+                  <Camera className="h-4 w-4" aria-hidden /> {tx("app.settings.capture-photo", "Capture photo")}
                 </Button>
               )}
             </>

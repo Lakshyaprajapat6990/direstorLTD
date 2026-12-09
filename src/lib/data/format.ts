@@ -1,4 +1,5 @@
 import type { CompanyStatus } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 export function formatDate(date: Date | string | null | undefined): string {
   if (!date) return "—";
@@ -34,18 +35,18 @@ export function companyAgeYears(incorporationDate: Date | string, now: Date = ne
 // Matches the real Companies House company_status enum (see
 // src/lib/types.ts) — every value CH can actually return has a label here.
 export const STATUS_LABELS: Record<CompanyStatus, string> = {
-  active: "Active",
-  dissolved: "Dissolved",
-  liquidation: "Liquidation",
-  receivership: "Receivership",
-  "converted-closed": "Converted / closed",
-  "voluntary-arrangement": "Voluntary arrangement",
-  "insolvency-proceedings": "Insolvency proceedings",
-  administration: "Administration",
-  open: "Open",
-  closed: "Closed",
-  registered: "Registered",
-  removed: "Removed",
+  get active() { return tx("app.common.format.active", "Active"); },
+  get dissolved() { return tx("app.common.format.dissolved", "Dissolved"); },
+  get liquidation() { return tx("app.common.format.liquidation", "Liquidation"); },
+  get receivership() { return tx("app.common.format.receivership", "Receivership"); },
+  get "converted-closed"() { return tx("app.common.format.converted-closed", "Converted / closed"); },
+  get "voluntary-arrangement"() { return tx("app.common.format.voluntary-arrangement", "Voluntary arrangement"); },
+  get "insolvency-proceedings"() { return tx("app.common.format.insolvency-proceedings", "Insolvency proceedings"); },
+  get administration() { return tx("app.common.format.administration", "Administration"); },
+  get open() { return tx("app.common.format.open", "Open"); },
+  get closed() { return tx("app.common.format.closed", "Closed"); },
+  get registered() { return tx("app.common.format.registered", "Registered"); },
+  get removed() { return tx("app.common.format.removed", "Removed"); },
 };
 
 export const STATUS_TONE: Record<CompanyStatus, "green" | "red" | "amber" | "slate"> = {
@@ -68,14 +69,14 @@ export const STATUS_TONE: Record<CompanyStatus, "green" | "red" | "amber" | "sla
 // dropdown curates; anything else falls back to a humanized version of the
 // raw value rather than silently rendering nothing.
 const COMMON_TYPE_LABELS: Record<string, string> = {
-  ltd: "Private limited company",
-  plc: "Public limited company",
-  llp: "Limited liability partnership",
-  "limited-partnership": "Limited partnership",
-  "private-unlimited": "Private unlimited company",
-  "community-interest-company": "Community interest company",
-  "scottish-partnership": "Scottish partnership",
-  "uk-establishment": "UK establishment (overseas company)",
+  get ltd() { return tx("app.common.format.private-limited-company", "Private limited company"); },
+  get plc() { return tx("app.common.format.public-limited-company", "Public limited company"); },
+  get llp() { return tx("app.common.format.limited-liability-partnership", "Limited liability partnership"); },
+  get "limited-partnership"() { return tx("app.common.format.limited-partnership", "Limited partnership"); },
+  get "private-unlimited"() { return tx("app.common.format.private-unlimited-company", "Private unlimited company"); },
+  get "community-interest-company"() { return tx("app.common.format.community-interest-company", "Community interest company"); },
+  get "scottish-partnership"() { return tx("app.common.format.scottish-partnership", "Scottish partnership"); },
+  get "uk-establishment"() { return tx("app.common.format.uk-establishment-overseas-company", "UK establishment (overseas company)"); },
 };
 
 export function typeLabel(type: string): string {

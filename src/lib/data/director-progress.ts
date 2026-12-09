@@ -15,6 +15,7 @@ import {
   type DirectorProgress,
   type EstimateStatus,
 } from "./director-progress-calc";
+import { tx } from "@/lib/text/t";
 
 // Database side of the Director Data progress panel: reads the existing Company, OfficerSyncJob and IngestionRun rows and hands them to the
 // pure calculator in director-progress-calc.ts, where every number is defined and explained. Nothing is stored, nothing is simulated.

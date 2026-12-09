@@ -34,7 +34,7 @@ test("'Take a photo' uses getUserMedia, not a capture file input, and the galler
   assert.ok(!/capture\s*=/.test(editor), "the old <input capture> (ignored on desktops) is gone");
   assert.match(editor, /CameraCaptureDialog/);
   assert.match(editor, /Upload \/ choose from gallery/);
-  assert.match(editor, /aria-label="Choose a picture from your device"/);
+  assert.match(editor, /aria-label=(?:"Choose a picture from your device"|\{tx\("[^"]+", "Choose a picture from your device"\)\})/);
   assert.match(editor, /chooseRef\.current\?\.click\(\)/);
   // the confirmed photo goes through the same validation / crop / upload as a gallery file
   assert.match(editor, /onUse=\{\(file\) => void onPick\(file\)\}/);
@@ -109,12 +109,16 @@ test("social preview images are real 1200x630 pictures, separate from the favico
 // ---- consent ------------------------------------------------------------------------------------------------------------------
 test("consent matches what the app really uses: essential (always on) and embedded video only; no tracking anywhere in the source", () => {
   const ui = read("src/components/consent/CookieConsent.tsx");
-  assert.match(ui, /Accept all/);
-  assert.match(ui, /Reject non-essential/);
+  // The button labels are editable in the CMS; their built-in text lives in pages-basic.ts.
+  const labels = read("src/lib/site-content/pages-basic.ts");
+  assert.match(labels, /Accept all/);
+  assert.match(labels, /Reject non-essential/);
+  assert.match(ui, /\{text\.accept\}/);
+  assert.match(ui, /\{text\.reject\}/);
   assert.match(ui, /Cookie settings/);
   assert.match(ui, /Always on/);
   assert.match(ui, /Embedded videos \(YouTube, Vimeo\)/);
-  assert.match(ui, /We do not use advertising or analytics cookies/);
+  assert.match(labels, /We do not use advertising or analytics cookies/);
   assert.match(ui, /Strictly necessary/);
   assert.match(ui, /role="dialog" aria-modal="true"/);
   assert.match(ui, /Escape/);
@@ -140,7 +144,7 @@ test("every third-party video iframe is behind the consent gate; the banner is o
   const gate = read("src/components/consent/ConsentGate.tsx");
   assert.match(gate, /getServerConsentSnapshot/, "server HTML and first render never contain the player");
   const home = read("src/app/page.tsx");
-  assert.match(home, /<CookieConsent \/>/);
+  assert.match(home, /<CookieConsent text=\{pages\.cookieBanner\} \/>/);
   assert.ok(!/CookieConsent/.test(read("src/components/marketing/HomeView.tsx")), "the CMS editor canvas / draft preview must not show the banner");
   assert.match(read("src/components/marketing/Footer.tsx"), /<CookieSettingsLink/);
 });

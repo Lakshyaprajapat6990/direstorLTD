@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { safeNextPath } from "@/lib/home-search";
+import { useTx } from "@/components/text/TextProvider";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const tx = useTx();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,13 +38,13 @@ export function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Something went wrong.");
+        setError(data.error ?? tx("public.auth.login.error-generic", "Something went wrong."));
         setLoading(false);
         return;
       }
       finish();
     } catch {
-      setError("Could not reach the server. Please try again.");
+      setError(tx("public.auth.common.error-offline", "Could not reach the server. Please try again."));
       setLoading(false);
     }
   }
@@ -55,7 +57,7 @@ export function LoginForm() {
         </div>
       )}
       <div>
-        <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium text-slate-700">Email address</label>
+        <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium text-slate-700">{tx("public.auth.common.email-label", "Email address")}</label>
         <Input
           id="login-email"
           type="email"
@@ -63,14 +65,14 @@ export function LoginForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@company.com"
+          placeholder={tx("public.auth.common.email-placeholder", "you@company.com")}
         />
       </div>
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="login-password" className="block text-xs font-medium text-slate-700">Password</label>
+          <label htmlFor="login-password" className="block text-xs font-medium text-slate-700">{tx("public.auth.common.password-label", "Password")}</label>
           <Link href="/forgot-password" className="text-xs font-medium text-indigo-600 hover:text-indigo-700 focus-ring rounded-sm">
-            Forgot password?
+            {tx("public.auth.login.forgot-link", "Forgot password?")}
           </Link>
         </div>
         <PasswordInput
@@ -84,7 +86,7 @@ export function LoginForm() {
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-        Sign in
+        {tx("public.auth.login.submit", "Sign in")}
       </Button>
     </form>
   );

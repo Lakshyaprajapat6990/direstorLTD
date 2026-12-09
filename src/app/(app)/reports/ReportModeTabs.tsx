@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { FilePlus2, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // The two report workflows, always visible at the top of the Report Builder.
 export function ReportModeTabs({ active }: { active: "create" | "edit" }) {
   const tabs = [
-    { key: "create", href: "/reports/new", label: "Create report", sub: "Start a new report from scratch", Icon: FilePlus2 },
-    { key: "edit", href: "/reports/new?mode=edit", label: "Edit existing", sub: "Change a saved report's criteria", Icon: Pencil },
+    { key: "create", href: "/reports/new", label: tx("app.reports.create-report", "Create report"), sub: tx("app.reports.start-a-new-report-from-scratch", "Start a new report from scratch"), Icon: FilePlus2 },
+    { key: "edit", href: "/reports/new?mode=edit", label: tx("app.reports.edit-existing", "Edit existing"), sub: tx("app.reports.change-a-saved-report-s-criteria", "Change a saved report's criteria"), Icon: Pencil },
   ] as const;
   return (
     <div className="grid max-w-[640px] gap-3 sm:grid-cols-2">

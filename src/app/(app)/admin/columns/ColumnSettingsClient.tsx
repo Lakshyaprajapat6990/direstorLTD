@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FIELD_CATEGORIES } from "@/lib/columns/catalogue";
 import { PHASE1_COLUMNS, LOCKED_FIRST, MAX_COLUMNS } from "@/lib/columns/resolve";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 interface AdminField {
   key: string;
@@ -60,7 +61,7 @@ export function ColumnSettingsClient() {
     setError(null);
     try {
       const res = await fetch("/api/admin/columns", { cache: "no-store" });
-      if (!res.ok) throw new Error(res.status === 403 ? "Only a Super Admin can open this page." : "Could not load column settings.");
+      if (!res.ok) throw new Error(res.status === 403 ? tx("app.admin.only-a-super-admin-can-open", "Only a Super Admin can open this page.") : tx("app.admin.could-not-load-column-settings", "Could not load column settings."));
       setData((await res.json()) as AdminData);
       setPending({});
       setDefaultEdit(null);
@@ -160,7 +161,7 @@ export function ColumnSettingsClient() {
         const res = await fetch("/api/admin/columns/fields", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ updates }) });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setMsg({ tone: "error", text: out.error ?? "Could not save which columns users can choose." });
+          setMsg({ tone: "error", text: out.error ?? tx("app.admin.could-not-save-which-columns-users", "Could not save which columns users can choose.") });
           return;
         }
       }
@@ -168,13 +169,13 @@ export function ColumnSettingsClient() {
         const res = await fetch(`/api/admin/columns/layouts/${defaultLayout.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ columns: defaultCols }) });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setMsg({ tone: "error", text: out.error ?? "Could not save the default columns." });
+          setMsg({ tone: "error", text: out.error ?? tx("app.admin.could-not-save-the-default-columns", "Could not save the default columns.") });
           await load();
           return;
         }
       }
       await load();
-      setMsg({ tone: "ok", text: "Defaults saved. Users' own saved columns were not changed." });
+      setMsg({ tone: "ok", text: tx("app.admin.defaults-saved-users-own-saved-columns", "Defaults saved. Users' own saved columns were not changed.") });
     } finally {
       setBusy(false);
     }
@@ -187,7 +188,7 @@ export function ColumnSettingsClient() {
       </div>
     );
   }
-  if (!data) return <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading column settings…</div>;
+  if (!data) return <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">{tx("app.admin.loading-column-settings", "Loading column settings…")}</div>;
 
   // One list: default columns first (in their order, with arrows), then the rest. Same 33 rows, no repeated grids.
   return (
@@ -203,25 +204,25 @@ export function ColumnSettingsClient() {
           </span>
         )}
         <div className="ml-auto flex items-center gap-2">
-          {dirty && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Unsaved changes</span>}
+          {dirty && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{tx("app.admin.unsaved-changes", "Unsaved changes")}</span>}
           <Button size="sm" variant="outline" disabled={!dirty || busy} onClick={discard}>
-            Discard
+            {tx("app.admin.discard", "Discard")}
           </Button>
           <Button size="sm" disabled={!dirty || busy || !defaultLayout} onClick={() => void save()}>
-            <Save className="h-4 w-4" /> Save
+            <Save className="h-4 w-4" /> {tx("app.admin.save", "Save")}
           </Button>
         </div>
       </div>
 
-      <section aria-label="Default column order" className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <section aria-label={tx("app.admin.default-column-order", "Default column order")} className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
         <header className="mb-2.5 flex flex-wrap items-center gap-2">
           <h4 className="flex items-center gap-2 text-[13px] font-semibold text-slate-900">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-white">
               <ListOrdered className="h-3.5 w-3.5" />
             </span>
-            Default order
+            {tx("app.admin.default-order", "Default order")}
           </h4>
-          <span className="text-xs text-slate-500">Left to right, as users without their own columns see them. Use the arrows to move a column.</span>
+          <span className="text-xs text-slate-500">{tx("app.admin.left-to-right-as-users-without", "Left to right, as users without their own columns see them. Use the arrows to move a column.")}</span>
         </header>
         <ol className="flex flex-wrap gap-1.5">
           {defaultCols.map((key, i) => {
@@ -233,7 +234,7 @@ export function ColumnSettingsClient() {
                 <span className="text-[11px] font-semibold tabular-nums text-slate-400">{i + 1}</span>
                 <span className="font-medium text-slate-800">{name}</span>
                 {locked ? (
-                  <Lock className="h-3 w-3 text-slate-500" aria-label="Always on, always first" />
+                  <Lock className="h-3 w-3 text-slate-500" aria-label={tx("app.admin.always-on-always-first", "Always on, always first")} />
                 ) : (
                   <span className="flex items-center">
                     <button type="button" onClick={() => move(key, -1)} disabled={i <= 1} aria-label={`Move ${name} earlier`} className="rounded p-0.5 text-slate-500 hover:bg-white disabled:opacity-30">
@@ -270,8 +271,8 @@ export function ColumnSettingsClient() {
               </header>
               <div className="mb-1 grid grid-cols-[1fr_3.75rem_3.75rem] gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                 <span />
-                <span className="text-center">Available</span>
-                <span className="text-center">Default</span>
+                <span className="text-center">{tx("app.admin.available", "Available")}</span>
+                <span className="text-center">{tx("app.admin.default", "Default")}</span>
               </div>
               <div className="divide-y divide-slate-100">
                 {g.fields.map((f) => {
@@ -283,7 +284,7 @@ export function ColumnSettingsClient() {
                       <div className="min-w-0">
                         <p className={cn("text-sm font-medium leading-snug", available ? "text-slate-900" : "text-slate-400")}>
                           {f.label}
-                          {locked && <Lock className="ml-1.5 inline h-3 w-3 text-slate-400" aria-label="Always on, always first" />}
+                          {locked && <Lock className="ml-1.5 inline h-3 w-3 text-slate-400" aria-label={tx("app.admin.always-on-always-first", "Always on, always first")} />}
                         </p>
                         <p className="text-[11px] leading-snug text-slate-400">{f.description}</p>
                       </div>
@@ -294,7 +295,7 @@ export function ColumnSettingsClient() {
                         <input
                           type="checkbox"
                           className="h-4 w-4 cursor-pointer accent-indigo-600"
-                          aria-label={`${f.label} shown by default`}
+                          aria-label={tx("app.admin.1-shown-by-default", "{1} shown by default").replace("{1}", String(f.label))}
                           checked={isDefault}
                           disabled={locked || !available || (!isDefault && defaultCols.length >= MAX_COLUMNS)}
                           onChange={() => toggleDefault(f.key)}

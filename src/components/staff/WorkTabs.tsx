@@ -2,16 +2,17 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { can } from "@/lib/auth/permissions";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 const TABS = [
-  { key: "work", href: "/work", label: "Assigned companies", permission: "work.assigned" },
-  { key: "timesheets", href: "/work/timesheets", label: "My timesheets", permission: "timesheets.submit" },
+  { key: "work", href: "/work", get label() { return tx("app.work.assigned-companies", "Assigned companies"); }, permission: "work.assigned" },
+  { key: "timesheets", href: "/work/timesheets", get label() { return tx("app.work.my-timesheets", "My timesheets"); }, permission: "timesheets.submit" },
 ] as const;
 
 export function WorkTabs({ active, viewer }: { active: "work" | "timesheets"; viewer: { role: UserRole; permissions: readonly string[] } }) {
   const tabs = TABS.filter((t) => can(viewer, t.permission));
   return (
-    <nav aria-label="My work sections" className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+    <nav aria-label={tx("app.work.my-work-sections", "My work sections")} className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
       {tabs.map((t) => (
         <Link
           key={t.key}

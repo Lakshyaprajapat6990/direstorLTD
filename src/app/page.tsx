@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { HomeView } from "@/components/marketing/HomeView";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import { getPublicSiteStats } from "@/lib/data/public-stats";
 import { getStructureCompany } from "@/lib/data/structure-company";
 import { getPublishedSiteContent } from "@/lib/site-content/reader";
+import { getPagesContent } from "@/lib/site-content/pages-store";
+import { getTx } from "@/lib/text/store";
 
 // Register figures come from the database through getPublicSiteStats (the dashboard's own calculation, memoised for five
 // minutes). The page is prerendered at build and then regenerated at most every 60 seconds, so a figure can be a few
@@ -12,13 +15,19 @@ import { getPublishedSiteContent } from "@/lib/site-content/reader";
 // regeneration, sooner when the publish route calls revalidatePath("/").
 export const revalidate = 60;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPagesContent();
+  const { title, description } = seo.home;
+  return { title: { absolute: title }, description, openGraph: { title, description }, twitter: { title, description } };
+}
+
 export default async function Home() {
-  const [stats, content, structure] = await Promise.all([getPublicSiteStats(), getPublishedSiteContent(), getStructureCompany()]);
+  const [stats, content, structure, pages] = await Promise.all([getPublicSiteStats(), getPublishedSiteContent(), getStructureCompany(), getPagesContent()]);
   // The consent banner lives here, on the public route only, so the CMS editor canvas and draft preview (which render HomeView) never show it.
   return (
     <>
-      <HomeView content={content} stats={stats} structure={structure} />
-      <CookieConsent />
+      <HomeView content={content} stats={stats} structure={structure} pages={pages} tx={await getTx()} />
+      <CookieConsent text={pages.cookieBanner} />
     </>
   );
 }

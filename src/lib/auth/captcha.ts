@@ -1,6 +1,7 @@
 import { createHmac, hkdfSync, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 import { getAuthSecret } from "@/lib/auth/session";
+import { tx } from "@/lib/text/t";
 
 // Numeric CAPTCHA for public registration. The server draws a random number, shows it only as a distorted image, and hands the
 // browser a signed ticket {id, expiry} that does NOT contain the answer. The ticket's signature is an HMAC over id, expiry and the
@@ -17,10 +18,10 @@ const ISSUE_WINDOW_MS = 15 * 60 * 1000;
 
 export type CaptchaFailure = "missing" | "invalid" | "expired" | "used";
 export const CAPTCHA_MESSAGES: Record<CaptchaFailure, string> = {
-  missing: "Please type the number shown in the security check.",
-  invalid: "That number is not right. Please try again with the new one shown.",
-  expired: "The security check expired. Please type the number from the new one.",
-  used: "That security check was already used. Please type the number from the new one.",
+  get missing() { return tx("public.auth.captcha.please-type-the-number-shown-in", "Please type the number shown in the security check."); },
+  get invalid() { return tx("public.auth.captcha.that-number-is-not-right-please", "That number is not right. Please try again with the new one shown."); },
+  get expired() { return tx("public.auth.captcha.the-security-check-expired-please-type", "The security check expired. Please type the number from the new one."); },
+  get used() { return tx("public.auth.captcha.that-security-check-was-already-used", "That security check was already used. Please type the number from the new one."); },
 };
 
 const key = () => Buffer.from(hkdfSync("sha256", getAuthSecret(), "director.ltd/captcha", "numeric-captcha-v1", 32));

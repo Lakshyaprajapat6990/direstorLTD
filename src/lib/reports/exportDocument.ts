@@ -17,6 +17,7 @@ import { buildXlsx } from "@/lib/reports/xlsx";
 import { filterAccessResponse, stripDirectorColumns } from "@/lib/auth/access";
 import { can } from "@/lib/auth/permissions";
 import { logActivity } from "@/lib/activity";
+import { tx } from "@/lib/text/t";
 
 // ONE implementation of the report downloads (PDF, Word, Excel). Used by the saved-report route
 // (/api/reports/[id]/export) and by the Report Builder's unsaved export (/api/reports/export), so both apply the same
@@ -66,10 +67,10 @@ export async function exportReportDocument(session: SessionPayload, input: Docum
   const blocked = filterAccessResponse(session, rawFilter);
   if (blocked) return blocked;
   const checked = parseFilter(rawFilter);
-  if (!checked.ok) return NextResponse.json({ error: "Invalid filter.", details: checked.errors.slice(0, 10) }, { status: 400 });
+  if (!checked.ok) return NextResponse.json({ error: tx("app.exports.invalid-filter", "Invalid filter."), details: checked.errors.slice(0, 10) }, { status: 400 });
   const activeRules = checked.filter ? countActiveRules(checked.filter) : 0;
   if ((session.role === "USER" || session.role === "CUSTOMER") && activeRules === 0) {
-    return NextResponse.json({ error: "Add at least one filter before exporting - exporting the entire register is not available." }, { status: 403 });
+    return NextResponse.json({ error: tx("app.exports.add-at-least-one-filter-before", "Add at least one filter before exporting - exporting the entire register is not available.") }, { status: 403 });
   }
 
   let where;
@@ -86,8 +87,8 @@ export async function exportReportDocument(session: SessionPayload, input: Docum
   if (counted > cap) {
     const error =
       input.format === "xlsx"
-        ? `${input.subject} has ${counted.toLocaleString()} companies; Excel downloads are limited to ${cap.toLocaleString()}. Use Export CSV for the full set, or narrow the filter.`
-        : `${input.subject} has ${counted.toLocaleString()} companies; your export limit is ${cap.toLocaleString()}. Narrow the filter and try again.`;
+        ? tx("app.exports.1-has-2-companies-excel-downloads", "{1} has {2} companies; Excel downloads are limited to {3}. Use Export CSV for the full set, or narrow the filter.").replace("{1}", String(input.subject)).replace("{2}", String(counted.toLocaleString())).replace("{3}", String(cap.toLocaleString()))
+        : tx("app.exports.1-has-2-companies-your-export", "{1} has {2} companies; your export limit is {3}. Narrow the filter and try again.").replace("{1}", String(input.subject)).replace("{2}", String(counted.toLocaleString())).replace("{3}", String(cap.toLocaleString()));
     return NextResponse.json({ error }, { status: 413 });
   }
 
@@ -142,7 +143,7 @@ export async function exportReportDocument(session: SessionPayload, input: Docum
     const { rows: companies } = await searchCompanies({ where, sortField, sortDir, page: 1, pageSize: Math.max(1, counted) });
     if (companies.length !== counted) {
       // The register changed between the count and the read; refuse rather than label a partial list as complete.
-      return NextResponse.json({ error: "The report changed while it was being prepared. Please try again." }, { status: 409 });
+      return NextResponse.json({ error: tx("app.exports.the-report-changed-while-it-was", "The report changed while it was being prepared. Please try again.") }, { status: 409 });
     }
     const body = buildXlsx(metaFor(counted), headers, await toCells(companies));
     await audit(counted);
@@ -152,7 +153,7 @@ export async function exportReportDocument(session: SessionPayload, input: Docum
   // PDF / Word: stream. The id list is the single source of truth for the file - its length is the "Matching companies"
   // figure in the header and exactly what the batches deliver.
   const opened = await openCompaniesSorted(where, sortField, sortDir, BATCH, cap + 1);
-  if (opened.total > cap) return NextResponse.json({ error: `${input.subject} grew past your export limit of ${cap.toLocaleString()} while it was being prepared. Narrow the filter and try again.` }, { status: 413 });
+  if (opened.total > cap) return NextResponse.json({ error: tx("app.exports.1-grew-past-your-export-limit", "{1} grew past your export limit of {2} while it was being prepared. Narrow the filter and try again.").replace("{1}", String(input.subject)).replace("{2}", String(cap.toLocaleString())) }, { status: 413 });
   async function* cellBatches() {
     for await (const batch of opened.batches) yield await toCells(batch);
   }

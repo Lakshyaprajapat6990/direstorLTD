@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
+import { LegalSections } from "@/components/legal/LegalSections";
+import { getPagesContent } from "@/lib/site-content/pages-store";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { SESSION_MAX_AGE_SECONDS } from "@/lib/staff/sessions";
 import { OAUTH_STATE_COOKIE, OAUTH_STATE_TTL_SECONDS } from "@/lib/calendar/oauth-state";
 import { CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS } from "@/lib/consent";
+import { getTx } from "@/lib/text/store";
 
-export const metadata: Metadata = { title: "Cookie policy" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPagesContent();
+  return { title: { absolute: seo.cookie.title }, description: seo.cookie.description };
+}
+export const revalidate = 60;
 
 const days = (s: number) => `${Math.round(s / 86400)} days`;
 const minutes = (s: number) => `${Math.round(s / 60)} minutes`;
@@ -31,36 +36,37 @@ const ROWS: Row[] = [
   { names: ["cms-colour-memory-v1"], kind: "Browser local storage", provider: "DIRECTOR.LTD (first party)", purpose: "Remembers recently used colours in the website editor. Used only by the Super Admin's editor. Never set for public visitors or customers.", lifetime: "Until cleared from the browser", category: "Staff-only editor preference" },
 ];
 
-const FIELDS: { key: keyof Row; label: string }[] = [
-  { key: "purpose", label: "What it is for" },
-  { key: "lifetime", label: "How long" },
-  { key: "category", label: "Category" },
-];
 
-export default function CookiePolicyPage() {
+// The text sections are edited in Admin > Website content > Other pages. The table of cookies is NOT editable: it is built from the
+// code that sets each cookie, so it always matches what the site really does.
+export default async function CookiePolicyPage() {
+  const pages = await getPagesContent();
+  const tx = await getTx();
+  const doc = pages.cookie;
+  // The cookie names and lifetimes come from the code; what each one is for, and its category, can be reworded in the CMS.
+  const purposes = [tx("public.legal.cookies.row-1-purpose", "Keeps you signed in and protects your account. Set only when you sign in. HttpOnly (not readable by page scripts), SameSite=Lax, and Secure on HTTPS."), tx("public.legal.cookies.row-2-purpose", "Protects the connection of a Google Calendar from forged requests. Set only while a signed-in user starts that connection. HttpOnly, SameSite=Lax, limited to /api/calendar."), tx("public.legal.cookies.row-3-purpose", "Remembers your cookie choice so you are not asked on every visit. Holds only the policy version, your choice for embedded videos and the time you chose. No personal data."), tx("public.legal.cookies.row-4-purpose", "Carries the search or filter you were looking at to the Report Builder when a signed-in user clicks to create a report from it. Removed as soon as it is used."), tx("public.legal.cookies.row-5-purpose", "Remembers recently used colours in the website editor. Used only by the Super Admin's editor. Never set for public visitors or customers.")];
+  const categories = [tx("public.legal.cookies.row-1-category", "Strictly necessary"), tx("public.legal.cookies.row-2-category", "Strictly necessary"), tx("public.legal.cookies.row-3-category", "Strictly necessary (records your choice)"), tx("public.legal.cookies.row-4-category", "Strictly necessary (for a feature you asked for)"), tx("public.legal.cookies.row-5-category", "Staff-only editor preference")];
+  const rows = ROWS.map((r, i) => ({ ...r, purpose: purposes[i] ?? r.purpose, category: categories[i] ?? r.category }));
+  const fields = [{ key: "purpose" as const, label: tx("public.legal.cookies.col-purpose", "What it is for") }, { key: "lifetime" as const, label: tx("public.legal.cookies.col-lifetime", "How long") }, { key: "category" as const, label: tx("public.legal.cookies.col-category", "Category") }];
+  const [first, ...rest] = doc.sections;
   return (
-    <LegalPage title="Cookie policy" intro="This page explains the cookies and similar technologies DIRECTOR.LTD uses, why, and how to change your choices.">
-      <nav aria-label="On this page" className="text-sm">
+    <LegalPage title={doc.title} intro={doc.intro} lastUpdated={doc.lastUpdated} cookieText={pages.cookieBanner} footer={pages.footer} company={pages.company}>
+      <nav aria-label={tx("public.legal.cookies.toc-label", "On this page")} className="text-sm">
         <ul className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <li><a href="#what-we-use">What we use</a></li>
-          <li><a href="#embedded-videos">Embedded videos</a></li>
-          <li><a href="#change-your-choice">Change or withdraw your choice</a></li>
+          <li><a href="#what-we-use">{tx("public.legal.cookies.toc-use", "What we use")}</a></li>
+          <li><a href="#embedded-videos">{tx("public.legal.cookies.toc-videos", "Embedded videos")}</a></li>
+          <li><a href="#change-your-choice">{tx("public.legal.cookies.toc-choice", "Change or withdraw your choice")}</a></li>
         </ul>
       </nav>
 
-      <section>
-        <h2>What cookies and similar technologies are</h2>
-        <p>
-          Cookies are small text files a website stores in your browser. Similar technologies, such as the browser&rsquo;s session storage and local storage, also keep small pieces of information on your device. Some are essential for a site to work; others are optional. Every one the application uses is listed below.
-        </p>
-      </section>
+      <LegalSections sections={[first]} />
 
       <section id="what-we-use" data-wide>
-        <h2 className="scroll-mt-6">What we use</h2>
+        <h2 className="scroll-mt-6">{tx("public.legal.cookies.toc-use", "What we use")}</h2>
         {/* Wide screens: a table. Phones: one card per item (nothing scrolls sideways). The hidden copy is removed from the page for screen readers too. */}
         <div className="hidden overflow-hidden rounded-xl border border-slate-200 md:block">
           <table className="w-full table-fixed text-left text-[13px]">
-            <caption className="sr-only">Cookies and similar storage used by DIRECTOR.LTD</caption>
+            <caption className="sr-only">{tx("public.legal.cookies.table-caption", "Cookies and similar storage used by DIRECTOR.LTD")}</caption>
             <colgroup>
               <col className="w-[21%]" />
               <col className="w-[14%]" />
@@ -70,15 +76,15 @@ export default function CookiePolicyPage() {
             </colgroup>
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th scope="col" className="px-3 py-2.5">Name</th>
-                <th scope="col" className="px-3 py-2.5">Type and provider</th>
-                <th scope="col" className="px-3 py-2.5">What it is for</th>
-                <th scope="col" className="px-3 py-2.5">How long</th>
-                <th scope="col" className="px-3 py-2.5">Category</th>
+                <th scope="col" className="px-3 py-2.5">{tx("public.legal.cookies.col-name", "Name")}</th>
+                <th scope="col" className="px-3 py-2.5">{tx("public.legal.cookies.col-type", "Type and provider")}</th>
+                <th scope="col" className="px-3 py-2.5">{tx("public.legal.cookies.col-purpose", "What it is for")}</th>
+                <th scope="col" className="px-3 py-2.5">{tx("public.legal.cookies.col-lifetime", "How long")}</th>
+                <th scope="col" className="px-3 py-2.5">{tx("public.legal.cookies.col-category", "Category")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 align-top">
-              {ROWS.map((r) => (
+              {rows.map((r) => (
                 <tr key={r.names[0]}>
                   <th scope="row" className="px-3 py-3 font-mono text-[12px] font-semibold text-slate-900">
                     {r.names.map((n) => (
@@ -97,8 +103,8 @@ export default function CookiePolicyPage() {
             </tbody>
           </table>
         </div>
-        <ul className="space-y-3 md:hidden" aria-label="Cookies and similar storage used by DIRECTOR.LTD">
-          {ROWS.map((r) => (
+        <ul className="space-y-3 md:hidden" aria-label={tx("public.legal.cookies.table-caption", "Cookies and similar storage used by DIRECTOR.LTD")}>
+          {rows.map((r) => (
             <li key={r.names[0]} className="rounded-xl border border-slate-200 p-4">
               <p className="font-mono text-[13px] font-semibold text-slate-900">
                 {r.names.map((n) => (
@@ -109,7 +115,7 @@ export default function CookiePolicyPage() {
                 {r.kind}, {r.provider}
               </p>
               <dl className="mt-3 space-y-2 text-[13px]">
-                {FIELDS.map((f) => (
+                {fields.map((f) => (
                   <div key={f.key}>
                     <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{f.label}</dt>
                     <dd className="mt-0.5">{r[f.key]}</dd>
@@ -121,47 +127,7 @@ export default function CookiePolicyPage() {
         </ul>
       </section>
 
-      <section id="embedded-videos">
-        <h2>Optional: embedded videos</h2>
-        <p>
-          A page on this site can contain a YouTube or Vimeo video if an editor adds one. These are the only optional technologies the site has. Their players come from <strong>youtube-nocookie.com</strong> (YouTube, a Google service) and <strong>player.vimeo.com</strong> (Vimeo), and those companies may set their own cookies or read information from your device when a player loads, under their own policies.
-        </p>
-        <ul className="prose-list mt-3">
-          <li>Until you allow embedded videos, the player is <strong>not loaded</strong>: your browser makes no request to YouTube or Vimeo, and a placeholder is shown instead.</li>
-          <li>If you allow them and later change your mind, the player is removed from the page straight away. Cookies a provider has already stored on its own domain can only be removed through your browser&rsquo;s settings.</li>
-          <li>Most pages have no video at all, in which case this setting has no effect.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>What we do not use</h2>
-        <p>
-          We checked the site&rsquo;s code and its content security policy, which only lets pages load scripts, images, fonts and data connections from the site itself. The site does not load analytics, advertising or tracking scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider.
-        </p>
-      </section>
-
-      <section>
-        <h2>Things you start yourself</h2>
-        <ul className="prose-list">
-          <li>If a signed-in user chooses to connect Google Calendar, they are taken to Google&rsquo;s own sign-in page. Google&rsquo;s cookies and policies apply there.</li>
-          <li>If a signed-in user chooses to share a report by WhatsApp or LinkedIn, that site opens in a new tab only after they click.</li>
-          <li>If you choose &ldquo;Take a photo&rdquo; for a profile picture, your browser asks permission to use the camera. This is a browser permission, not a cookie, and the camera switches off as soon as you finish.</li>
-        </ul>
-      </section>
-
-      <section id="change-your-choice">
-        <h2>Changing or withdrawing your choice</h2>
-        <p>
-          You can review or change your choice at any time with <CookieSettingsLink className="font-semibold text-indigo-700 underline underline-offset-2 focus-ring" /> here, or from the link at the bottom of the home page. Rejecting optional technologies does not affect signing in or any other part of the site. You can also delete or block cookies in your browser&rsquo;s settings; blocking the strictly necessary cookies will stop sign-in from working.
-        </p>
-      </section>
-
-      <section>
-        <h2>Contact and more information</h2>
-        <p>
-          Contact details for the organisation that runs this site have not been added to this page yet. How we handle personal information is described in the <Link href="/privacy-policy">Privacy policy</Link>. General guidance on cookies is published by the UK Information Commissioner&rsquo;s Office at ico.org.uk.
-        </p>
-      </section>
+      <LegalSections sections={rest} />
     </LegalPage>
   );
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label, Select } from "@/components/ui/Input";
 import { CHANNEL_LABEL, CONTACT_CHANNELS, CONTACT_OUTCOMES, OUTCOME_LABEL, type ContactChannel, type ContactOutcome } from "@/lib/staff/contact";
 import { formatDate } from "@/lib/data/format";
+import { tx } from "@/lib/text/t";
 
 export interface ContactEntry {
   id: string;
@@ -44,13 +45,13 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "Could not record the contact.");
+        setError(data.error ?? tx("app.company.could-not-record-the-contact", "Could not record the contact."));
         return;
       }
       setNote("");
       router.refresh();
     } catch {
-      setError("Could not record the contact. Check your connection and try again.");
+      setError(tx("app.company.could-not-record-the-contact-check", "Could not record the contact. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -61,7 +62,7 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
     setError(null);
     try {
       const res = await fetch(`/api/assignments/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete" }) });
-      if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? "Could not complete that.");
+      if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? tx("app.company.could-not-complete-that", "Could not complete that."));
       else router.refresh();
     } finally {
       setBusy(false);
@@ -71,7 +72,7 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
   if (!canLog && entries.length === 0 && assignments.length === 0) return null;
 
   return (
-    <section aria-label="Contact log and assigned work" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section aria-label={tx("app.company.contact-log-and-assigned-work", "Contact log and assigned work")} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       {assignments.map((a) => (
         <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-[13px] text-indigo-900">
           <span className="flex items-center gap-2">
@@ -83,20 +84,20 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
             </span>
           </span>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => complete(a.id)}>
-            <CheckCircle2 className="h-4 w-4" /> Mark complete
+            <CheckCircle2 className="h-4 w-4" /> {tx("app.company.mark-complete", "Mark complete")}
           </Button>
         </div>
       ))}
 
       <div>
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <PhoneCall className="h-4 w-4 text-indigo-600" /> Contact log
-          <span className="text-xs font-normal text-slate-500">Only contacts recorded here count as contacted.</span>
+          <PhoneCall className="h-4 w-4 text-indigo-600" /> {tx("app.company.contact-log", "Contact log")}
+          <span className="text-xs font-normal text-slate-500">{tx("app.company.only-contacts-recorded-here-count-as", "Only contacts recorded here count as contacted.")}</span>
         </h3>
         {canLog && (
           <div className="grid gap-3 sm:grid-cols-[10rem_14rem_minmax(0,1fr)_auto] sm:items-end">
             <div>
-              <Label>How</Label>
+              <Label>{tx("app.company.how", "How")}</Label>
               <Select value={channel} onChange={(e) => setChannel(e.target.value as ContactChannel)}>
                 {CONTACT_CHANNELS.map((c) => (
                   <option key={c} value={c}>
@@ -106,7 +107,7 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
               </Select>
             </div>
             <div>
-              <Label>What happened</Label>
+              <Label>{tx("app.company.what-happened", "What happened")}</Label>
               <Select value={outcome} onChange={(e) => setOutcome(e.target.value as ContactOutcome)}>
                 {CONTACT_OUTCOMES.map((o) => (
                   <option key={o} value={o}>
@@ -116,11 +117,11 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
               </Select>
             </div>
             <div>
-              <Label>Note (optional)</Label>
-              <Input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Asked us to call back Monday" />
+              <Label>{tx("app.company.note-optional", "Note (optional)")}</Label>
+              <Input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={tx("app.company.e-g-asked-us-to-call", "e.g. Asked us to call back Monday")} />
             </div>
             <Button size="sm" onClick={submit} disabled={busy}>
-              {busy ? "Saving…" : "Record contact"}
+              {busy ? tx("app.company.saving", "Saving…") : tx("app.company.record-contact", "Record contact")}
             </Button>
           </div>
         )}
@@ -130,7 +131,7 @@ export function ContactLogPanel({ companyId, canLog, entries, assignments }: { c
           </p>
         )}
         {entries.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-500">No contact recorded for this company yet.</p>
+          <p className="mt-3 text-xs text-slate-500">{tx("app.company.no-contact-recorded-for-this-company", "No contact recorded for this company yet.")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100 text-[13px]">
             {entries.map((e) => (

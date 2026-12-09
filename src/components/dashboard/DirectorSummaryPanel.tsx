@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Dialog } from "@/app/(app)/admin/website-content/editor/Dialog"; // the project's accessible modal (focus trap, Escape, backdrop, focus returns)
 import type { DirectorSummaryView } from "@/lib/data/director-summary-view";
+import { tx } from "@/lib/text/t";
 
 // The Director Data card's detail lines and its modal. Every string arrives ready-made from the server (buildDirectorSummaryView); nothing here
 // calculates or formats a number. IMPORTED is an actual database count; the ESTIMATED TOTAL is imported + an estimate and is always labelled so.
@@ -61,18 +62,18 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
           type="button"
           data-testid="director-progress-open"
           aria-haspopup="dialog"
-          aria-label="View processing progress"
-          title={`View processing progress (figures as of ${view.asOfText})`}
+          aria-label={tx("app.dashboard.view-processing-progress", "View processing progress")}
+          title={tx("app.dashboard.director-progress-title", "View processing progress (figures as of {time})").replace("{time}", view.asOfText)}
           onClick={() => setOpen(true)}
           className="pointer-events-auto flex max-w-full items-center gap-1 whitespace-nowrap rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold leading-[14px] text-violet-700 ring-1 ring-violet-200 hover:bg-white hover:underline focus-ring"
         >
           <BarChart3 className="h-3 w-3 shrink-0" aria-hidden />
-          <span className="@[12rem]:hidden">Progress</span>
+          <span className="@[12rem]:hidden">{tx("app.dashboard.progress", "Progress")}</span>
           <span className="hidden @[12rem]:inline @[14.75rem]:hidden">
-            Processing progress
+            {tx("app.dashboard.processing-progress", "Processing progress")}
           </span>
           <span className="hidden @[14.75rem]:inline">
-            View processing progress
+            {tx("app.dashboard.view-processing-progress", "View processing progress")}
           </span>
           <ChevronRight
             className="hidden h-3 w-3 shrink-0 @[12rem]:block"
@@ -85,7 +86,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
         createPortal(
           <div className="app-light"><Dialog
             open
-            title="Director data"
+            title={tx("app.dashboard.director-data", "Director data")}
             onClose={() => setOpen(false)}
             size="lg"
           >
@@ -119,16 +120,16 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                     className="flex items-center gap-2 text-[13px] font-bold text-violet-800"
                   >
                     <Database className="h-4 w-4 shrink-0" aria-hidden />
-                    Total Director Data Imported
+                    {tx("app.dashboard.total-director-data-imported", "Total Director Data Imported")}
                   </h3>
                   <p
                     data-testid="ds-imported"
                     className="mt-2 whitespace-nowrap text-3xl font-extrabold leading-none tabular-nums tracking-tight text-violet-700"
                   >
-                    {imp.value ?? "Unavailable"}
+                    {imp.value ?? tx("app.dashboard.unavailable", "Unavailable")}
                   </p>
                   <p className="mt-1.5 text-[11px] text-slate-500">
-                    Appointment records stored (not companies)
+                    {tx("app.dashboard.appointment-records-stored-not-companies", "Appointment records stored (not companies)")}
                   </p>
                 </section>
 
@@ -145,7 +146,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                     className="flex items-center gap-2 text-[13px] font-bold text-amber-900"
                   >
                     <Sigma className="h-4 w-4 shrink-0" aria-hidden />
-                    Estimated Total Director Data
+                    {tx("app.dashboard.estimated-total-director-data", "Estimated Total Director Data")}
                   </h3>
                   {e.value ? (
                     <>
@@ -159,7 +160,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                         data-testid="ds-total-detail"
                         className="mt-1.5 text-[11px] text-slate-500"
                       >
-                        Estimated appointment records across UK companies
+                        {tx("app.dashboard.estimated-appointment-records-across-uk-companie", "Estimated appointment records across UK companies")}
                       </p>
                     </>
                   ) : (
@@ -177,7 +178,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                 {/* ---------- 1. Last Successful Update ---------- */}
                 <section
                   data-card="update"
-                  aria-label="Last successful update"
+                  aria-label={tx("app.dashboard.last-successful-update", "Last successful update")}
                   className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm"
                 >
                   <h3 className="flex items-center gap-2 text-[13px] font-bold text-slate-800">
@@ -185,7 +186,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                       className="h-4 w-4 shrink-0 text-emerald-600"
                       aria-hidden
                     />
-                    Last Successful Update
+                    {tx("app.dashboard.last-successful-update-2", "Last Successful Update")}
                   </h3>
                   <p
                     data-testid="ds-update"
@@ -199,7 +200,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                 <section
                   data-card="api"
                   data-testid="ds-api"
-                  aria-label="Total API requests today"
+                  aria-label={tx("app.dashboard.total-api-requests-today", "Total API requests today")}
                   className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm"
                 >
                   <h3 className="flex items-center gap-2 text-[13px] font-bold text-slate-800">
@@ -207,11 +208,11 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                       className="h-4 w-4 shrink-0 text-sky-600"
                       aria-hidden
                     />
-                    Total API Requests Today
+                    {tx("app.dashboard.total-api-requests-today-2", "Total API Requests Today")}
                   </h3>
                   {api.used === null ? (
                     <p className="mt-2 text-xs text-slate-500">
-                      Not available just now
+                      {tx("app.dashboard.not-available-just-now", "Not available just now")}
                     </p>
                   ) : (
                     <>
@@ -231,7 +232,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                             limit
                           </>
                         ) : (
-                          <> requests today (no limit recorded)</>
+                          <> {tx("app.dashboard.requests-today-no-limit-recorded", "requests today (no limit recorded)")}</>
                         )}
                       </p>
                       {api.cap && (
@@ -243,7 +244,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                             aria-valuenow={
                               Math.round(api.barPercent * 100) / 100
                             }
-                            aria-label={`${api.percentText} of today's request limit used`}
+                            aria-label={tx("app.dashboard.api-limit-aria", "{percent} of today’s request limit used").replace("{percent}", api.percentText ?? "")}
                             className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200"
                           >
                             <div
@@ -268,7 +269,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                 {/* ---------- 3. Director Data Imported Today: actual rows inserted since 00:00 UTC ---------- */}
                 <section
                   data-card="today"
-                  aria-label="Director data imported today"
+                  aria-label={tx("app.dashboard.director-data-imported-today", "Director data imported today")}
                   className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm"
                 >
                   <h3 className="flex items-center gap-2 text-[13px] font-bold text-slate-800">
@@ -276,13 +277,13 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                       className="h-4 w-4 shrink-0 text-violet-600"
                       aria-hidden
                     />
-                    Director Data Imported Today
+                    {tx("app.dashboard.director-data-imported-today-2", "Director Data Imported Today")}
                   </h3>
                   <p
                     data-testid="ds-today"
                     className="mt-2 text-base font-bold tabular-nums text-slate-900"
                   >
-                    {view.importedToday.value ?? "Unavailable"}
+                    {view.importedToday.value ?? tx("app.dashboard.unavailable", "Unavailable")}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     appointment records, since 00:00 UTC
@@ -293,7 +294,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
               {/* ---------- 6. Estimated Time to Complete: remaining RECORDS / records imported per day ---------- */}
               <section
                 data-card="eta"
-                aria-label="Estimated time to complete"
+                aria-label={tx("app.dashboard.estimated-time-to-complete", "Estimated time to complete")}
                 title={view.eta.note}
                 className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm"
               >
@@ -305,7 +306,7 @@ export function DirectorSummaryPanel({ view }: { view: DirectorSummaryView }) {
                     className="h-4 w-4 shrink-0 text-blue-600"
                     aria-hidden
                   />
-                  Estimated Time to Complete
+                  {tx("app.dashboard.estimated-time-to-complete-2", "Estimated Time to Complete")}
                 </h3>
                 {view.eta.value ? (
                   <>

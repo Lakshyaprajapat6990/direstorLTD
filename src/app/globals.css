@@ -71,7 +71,7 @@ html {
 }
 @media (min-width: 768px) {
   html {
-    scroll-padding-top: 7.5rem;
+    scroll-padding-top: 10.5rem;
   }
 }
 

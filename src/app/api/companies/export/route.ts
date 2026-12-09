@@ -18,6 +18,7 @@ import { logActivity } from "@/lib/activity";
 import { BUILTIN_DEFAULT, effectiveColumns, enabledKeys } from "@/lib/columns/resolve";
 import { isMissingTable, loadFieldSettings } from "@/lib/columns/store";
 import { exportHeaders, exportRow, needsCrmState } from "@/lib/columns/exportCells";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({
   filter: z.unknown().optional(),
@@ -32,22 +33,22 @@ const bodySchema = z.object({
 // "Officer data as of": confirmed rows carry the date officers were last
 // verified (suffixed when stale / changes are pending); unfetched and
 // unavailable rows say so instead of showing a false 0 / "No".
-const CSV_HEADERS = [
-  "Company number",
-  "Name",
-  "Status",
-  "Type",
-  "Incorporated",
-  "Dormant",
-  "City/Town",
-  "Postcode",
-  "Address",
-  "Director count",
-  "Single director",
-  "Officer data as of",
-  "Accounts overdue",
-  "Confirmation overdue",
-  "DS01 filed",
+const csvHeaders = () => [
+  tx("app.api.company-number", "Company number"),
+  tx("app.api.name", "Name"),
+  tx("app.api.status", "Status"),
+  tx("app.api.type", "Type"),
+  tx("app.api.incorporated", "Incorporated"),
+  tx("app.api.dormant", "Dormant"),
+  tx("app.api.city-town", "City/Town"),
+  tx("app.api.postcode", "Postcode"),
+  tx("app.api.address", "Address"),
+  tx("app.api.director-count", "Director count"),
+  tx("app.api.single-director", "Single director"),
+  tx("app.api.officer-data-as-of", "Officer data as of"),
+  tx("app.api.accounts-overdue", "Accounts overdue"),
+  tx("app.api.confirmation-overdue", "Confirmation overdue"),
+  tx("app.api.ds01-filed", "DS01 filed"),
 ];
 
 // Export boundary. Anyone signed in can export the results of a filter they
@@ -59,19 +60,19 @@ const CSV_HEADERS = [
 //  - every export is written to the activity log.
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.exportCsv");
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const blocked = filterAccessResponse(session, parsed.data.filter);
   if (blocked) return blocked;
 
   const parsedFilter = parseFilter(parsed.data.filter ?? null);
   if (!parsedFilter.ok) {
-    return NextResponse.json({ error: "Invalid filter.", details: parsedFilter.errors.slice(0, 10) }, { status: 400 });
+    return NextResponse.json({ error: tx("app.api.invalid-filter", "Invalid filter."), details: parsedFilter.errors.slice(0, 10) }, { status: 400 });
   }
 
   const activeRules = parsedFilter.filter ? countActiveRules(parsedFilter.filter) : 0;
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
   const narrowedByScope = !!parsed.data.scope && parsed.data.scope !== "all";
   if ((session.role === "USER" || session.role === "CUSTOMER") && activeRules === 0 && !hasSearch && !narrowedByScope) {
     return NextResponse.json(
-      { error: "Add at least one filter or a search term before exporting - exporting the entire register is not available." },
+      { error: tx("app.api.add-at-least-one-filter-or", "Add at least one filter or a search term before exporting - exporting the entire register is not available.") },
       { status: 403 }
     );
   }
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
   const total = await countCompanies(where);
   if (total > cap) {
     return NextResponse.json(
-      { error: `This export has ${total.toLocaleString()} rows; your limit is ${cap.toLocaleString()}. Narrow the filter and try again.` },
+      { error: tx("app.api.this-export-has-1-rows-your", "This export has {1} rows; your limit is {2}. Narrow the filter and try again.").replace("{1}", String(total.toLocaleString())).replace("{2}", String(cap.toLocaleString())) },
       { status: 413 }
     );
   }
@@ -127,7 +128,7 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        controller.enqueue(encoder.encode(csvLine(cols ? exportHeaders(cols) : CSV_HEADERS) + "\r\n"));
+        controller.enqueue(encoder.encode(csvLine(cols ? exportHeaders(cols) : csvHeaders()) + "\r\n"));
         // Streamed in fixed-size batches so exports stay memory-safe no matter
         // how large the matching result set is.
         const staleAfterDays = loadOfficerConfig().staleAfterDays;
@@ -154,14 +155,14 @@ export async function POST(request: Request) {
                   STATUS_LABELS[c.status as CompanyStatus] ?? c.status,
                   typeLabel(c.type),
                   formatDateOnly(c.incorporationDate),
-                  c.dormant ? "Yes" : "No",
+                  c.dormant ? tx("app.api.yes", "Yes") : tx("app.api.no", "No"),
                   c.registeredCity,
                   c.registeredPostcode,
                   formatAddress(c),
                   ...directorCsvCells(c, new Date(), staleAfterDays),
-                  c.accountsOverdue ? "Yes" : "No",
-                  c.confirmationOverdue ? "Yes" : "No",
-                  c.hasDS01 ? "Yes" : "No",
+                  c.accountsOverdue ? tx("app.api.yes", "Yes") : tx("app.api.no", "No"),
+                  c.confirmationOverdue ? tx("app.api.yes", "Yes") : tx("app.api.no", "No"),
+                  c.hasDS01 ? tx("app.api.yes", "Yes") : tx("app.api.no", "No"),
                 ])
               )
               .join("\r\n");

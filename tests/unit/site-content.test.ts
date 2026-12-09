@@ -89,8 +89,9 @@ test("navigation keeps its destinations: header and footer section links, and th
   const header = html(createElement(MarketingHeader));
   const footer = html(createElement(MarketingFooter));
   assert.ok(header.includes('href="/login"') && footer.includes('href="/login"'));
-  // The header's own "Explore UK data" button comes first, then the desktop section row (the mobile menu is closed, so not rendered).
-  assert.deepEqual(anchors(header), ["#uk-data", ...expected]);
+  // The section links sit in the top row (wide screens), then the header's own "Explore UK data" button, then the same links in the
+  // second row (medium screens; only one of the two rows is visible at a time). The mobile menu is closed, so not rendered.
+  assert.deepEqual(anchors(header), [...expected, "#uk-data", ...expected]);
   assert.deepEqual(anchors(footer), expected);
 });
 

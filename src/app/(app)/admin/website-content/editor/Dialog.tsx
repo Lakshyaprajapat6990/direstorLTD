@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // Accessible modal: role="dialog" aria-modal, focus moves in and returns, Tab stays inside, Escape and the backdrop close it.
 export function Dialog({ open, title, onClose, children, size = "md" }: { open: boolean; title: string; onClose: () => void; children: ReactNode; size?: "md" | "lg" }) {
@@ -53,7 +54,7 @@ export function Dialog({ open, title, onClose, children, size = "md" }: { open: 
           <h2 id={titleId} className="text-lg font-semibold text-slate-900">
             {title}
           </h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100 focus-ring">
+          <button type="button" aria-label={tx("app.admin.cms.close", "Close")} onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100 focus-ring">
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -69,7 +70,7 @@ export function ConfirmDialog({ open, title, confirmLabel, danger, busy, onConfi
       <div className="space-y-4 text-sm text-slate-600">{children}</div>
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel} disabled={busy}>
-          Cancel
+          {tx("app.admin.cms.cancel", "Cancel")}
         </Button>
         <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={busy} data-testid="confirm-action">
           {confirmLabel}

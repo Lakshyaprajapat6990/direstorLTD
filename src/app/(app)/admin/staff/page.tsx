@@ -15,11 +15,14 @@ import { PresenceBadge } from "@/components/staff/PresenceBadge";
 import { Badge } from "@/components/ui/Badge";
 import { StatusPill } from "@/components/admin/AdminUi";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Staff" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.staff", "Staff") };
+}
 
 const PAGE_SIZE = 20;
-const ROLE_LABEL = { USER: "User", ADMIN: "Admin", SUPER_ADMIN: "Super Admin", CUSTOMER: "Customer" } as const;
+const ROLE_LABEL = { get USER() { return tx("app.admin.user", "User"); }, get ADMIN() { return tx("app.admin.admin", "Admin"); }, get SUPER_ADMIN() { return tx("app.admin.super-admin", "Super Admin"); }, get CUSTOMER() { return tx("app.admin.customer", "Customer"); } } as const;
 
 type SP = { q?: string; role?: string; status?: string; signedIn?: string; page?: string };
 
@@ -88,20 +91,20 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <AdminTabs active="staff" viewer={session} />
-      <PageHero icon={Users} eyebrow={session.role === "SUPER_ADMIN" ? "Super Admin" : "Team"} title="Staff" description="Accounts, sign-in status and recorded activity for the people you manage." compact>
-        <HeroChip label="Timezone" value={tz} />
+      <PageHero icon={Users} eyebrow={session.role === "SUPER_ADMIN" ? tx("app.admin.super-admin", "Super Admin") : tx("app.admin.team", "Team")} title={tx("app.admin.staff", "Staff")} description={tx("app.admin.accounts-sign-in-status-and-recorded", "Accounts, sign-in status and recorded activity for the people you manage.")} compact>
+        <HeroChip label={tx("app.admin.timezone", "Timezone")} value={tz} />
         {can(session, "staff.manage") && (
           <Link href="/users" className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 font-semibold text-indigo-800 hover:bg-indigo-50">
-            <UserPlus className="h-3.5 w-3.5" /> Create or manage accounts
+            <UserPlus className="h-3.5 w-3.5" /> {tx("app.admin.create-or-manage-accounts", "Create or manage accounts")}
           </Link>
         )}
       </PageHero>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricTile label="Staff accounts" value={scoped.length.toLocaleString()} icon={Users} tone="blue" />
-        <MetricTile label="Active accounts" value={scoped.filter((u) => u.active).length.toLocaleString()} icon={UserCheck} tone="emerald" hint={`${scoped.filter((u) => !u.active).length} inactive`} />
-        <MetricTile label="Recently active" value={countStatus("active").toLocaleString()} icon={Activity} tone="violet" hint={`seen within ${Math.round(thresholds.activeMs / 60000)} min`} />
-        <MetricTile label="Signed in, idle" value={countStatus("idle").toLocaleString()} icon={Radio} tone="amber" hint={`quiet ${Math.round(thresholds.activeMs / 60000)}-${Math.round(thresholds.idleMs / 60000)} min`} />
+        <MetricTile label={tx("app.admin.staff-accounts", "Staff accounts")} value={scoped.length.toLocaleString()} icon={Users} tone="blue" />
+        <MetricTile label={tx("app.admin.active-accounts", "Active accounts")} value={scoped.filter((u) => u.active).length.toLocaleString()} icon={UserCheck} tone="emerald" hint={`${scoped.filter((u) => !u.active).length} inactive`} />
+        <MetricTile label={tx("app.admin.recently-active", "Recently active")} value={countStatus("active").toLocaleString()} icon={Activity} tone="violet" hint={tx("app.admin.seen-within-1-min", "seen within {1} min").replace("{1}", String(Math.round(thresholds.activeMs / 60000)))} />
+        <MetricTile label={tx("app.admin.signed-in-idle", "Signed in, idle")} value={countStatus("idle").toLocaleString()} icon={Radio} tone="amber" hint={`quiet ${Math.round(thresholds.activeMs / 60000)}-${Math.round(thresholds.idleMs / 60000)} min`} />
       </div>
       <p className="-mt-2 text-xs text-slate-500">
         &ldquo;Recently active&rdquo; and &ldquo;Idle&rdquo; describe when a signed-in browser last contacted the app. They do not prove anyone is working. Sessions with no logout and no recent contact are shown as &ldquo;No logout recorded&rdquo;.
@@ -109,59 +112,59 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
 
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <label className="text-xs font-medium text-slate-700">
-          Search
+          {tx("app.admin.search", "Search")}
           <span className="relative mt-1 block">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-            <input name="q" defaultValue={q} placeholder="Name or email" className={cn(field, "w-56 pl-8")} />
+            <input name="q" defaultValue={q} placeholder={tx("app.admin.name-or-email", "Name or email")} className={cn(field, "w-56 pl-8")} />
           </span>
         </label>
         <label className="text-xs font-medium text-slate-700">
-          Role
+          {tx("app.admin.role", "Role")}
           <select name="role" defaultValue={role ?? ""} className={cn(field, "mt-1 block")}>
-            <option value="">All roles</option>
-            <option value="USER">User</option>
-            <option value="ADMIN">Admin</option>
-            <option value="SUPER_ADMIN">Super Admin</option>
+            <option value="">{tx("app.admin.all-roles", "All roles")}</option>
+            <option value="USER">{tx("app.admin.user", "User")}</option>
+            <option value="ADMIN">{tx("app.admin.admin", "Admin")}</option>
+            <option value="SUPER_ADMIN">{tx("app.admin.super-admin", "Super Admin")}</option>
           </select>
         </label>
         <label className="text-xs font-medium text-slate-700">
-          Account
+          {tx("app.admin.account", "Account")}
           <select name="status" defaultValue={status ?? ""} className={cn(field, "mt-1 block")}>
-            <option value="">Active and inactive</option>
-            <option value="active">Active only</option>
-            <option value="inactive">Inactive only</option>
+            <option value="">{tx("app.admin.active-and-inactive", "Active and inactive")}</option>
+            <option value="active">{tx("app.admin.active-only", "Active only")}</option>
+            <option value="inactive">{tx("app.admin.inactive-only", "Inactive only")}</option>
           </select>
         </label>
         <label className="flex h-9 items-center gap-2 text-xs font-medium text-slate-700">
-          <input type="checkbox" name="signedIn" value="1" defaultChecked={signedIn} className="h-4 w-4 accent-indigo-600" /> Signed in now
+          <input type="checkbox" name="signedIn" value="1" defaultChecked={signedIn} className="h-4 w-4 accent-indigo-600" /> {tx("app.admin.signed-in-now", "Signed in now")}
         </label>
         <button type="submit" className="h-9 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus-ring">
-          Filter
+          {tx("app.admin.filter", "Filter")}
         </button>
         {(q || role || status || signedIn) && (
           <Link href="/admin/staff" className="h-9 self-end py-2 text-sm text-slate-500 hover:text-slate-800">
-            Clear
+            {tx("app.admin.clear", "Clear")}
           </Link>
         )}
       </form>
 
       {users.length === 0 ? (
-        <EmptyPanel icon={Users} title="No staff match" description="Try clearing the filters. A supervisor only sees the people in their own team." />
+        <EmptyPanel icon={Users} title={tx("app.admin.no-staff-match", "No staff match")} description={tx("app.admin.try-clearing-the-filters-a-supervisor", "Try clearing the filters. A supervisor only sees the people in their own team.")} />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-gradient-to-r from-indigo-50/70 to-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Staff member</th>
-                  <th className="px-4 py-3 font-semibold">Role</th>
-                  <th className="px-4 py-3 font-semibold">Account</th>
-                  <th className="px-4 py-3 font-semibold">Session</th>
-                  <th className="px-4 py-3 font-semibold">Last login</th>
-                  <th className="px-4 py-3 font-semibold">Last recorded action</th>
-                  {canActivity && <th className="px-4 py-3 text-right font-semibold">Actions today</th>}
-                  <th className="px-4 py-3 text-right font-semibold">Open work</th>
-                  <th className="px-4 py-3 text-right font-semibold">Reports</th>
+                  <th className="px-5 py-3 font-semibold">{tx("app.admin.staff-member", "Staff member")}</th>
+                  <th className="px-4 py-3 font-semibold">{tx("app.admin.role", "Role")}</th>
+                  <th className="px-4 py-3 font-semibold">{tx("app.admin.account", "Account")}</th>
+                  <th className="px-4 py-3 font-semibold">{tx("app.admin.session", "Session")}</th>
+                  <th className="px-4 py-3 font-semibold">{tx("app.admin.last-login", "Last login")}</th>
+                  <th className="px-4 py-3 font-semibold">{tx("app.admin.last-recorded-action", "Last recorded action")}</th>
+                  {canActivity && <th className="px-4 py-3 text-right font-semibold">{tx("app.admin.actions-today", "Actions today")}</th>}
+                  <th className="px-4 py-3 text-right font-semibold">{tx("app.admin.open-work", "Open work")}</th>
+                  <th className="px-4 py-3 text-right font-semibold">{tx("app.admin.reports", "Reports")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -173,7 +176,7 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
                       <td className="px-5 py-3">
                         <Link href={`/admin/staff/${u.id}`} className="font-semibold text-slate-900 hover:text-indigo-600">
                           {u.name}
-                          {u.id === session.userId && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">You</span>}
+                          {u.id === session.userId && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">{tx("app.admin.you", "You")}</span>}
                         </Link>
                         <div className="truncate text-xs text-slate-500">{u.email}</div>
                       </td>
@@ -182,13 +185,13 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
                         {u.manager && <div className="mt-0.5 text-[11px] text-slate-400">Supervisor: {u.manager.name}</div>}
                       </td>
                       <td className="px-4 py-3">
-                        <StatusPill tone={u.active ? "green" : "slate"}>{u.active ? "Active" : "Inactive"}</StatusPill>
+                        <StatusPill tone={u.active ? "green" : "slate"}>{u.active ? tx("app.admin.active", "Active") : tx("app.admin.inactive", "Inactive")}</StatusPill>
                       </td>
                       <td className="px-4 py-3">
                         <PresenceBadge status={p.status} />
                         {p.lastSeenAt && <div className="mt-0.5 text-[11px] text-slate-400">last seen {when(p.lastSeenAt)}</div>}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{u.lastLoginAt ? when(u.lastLoginAt) : "Never"}</td>
+                      <td className="px-4 py-3 text-slate-600">{u.lastLoginAt ? when(u.lastLoginAt) : tx("app.admin.never", "Never")}</td>
                       <td className="px-4 py-3 text-slate-600">{when(lastActions.get(u.id))}</td>
                       {canActivity && <td className="px-4 py-3 text-right tabular-nums text-slate-700">{todayStats?.get(u.id)?.meaningfulActions ?? 0}</td>}
                       <td className="px-4 py-3 text-right tabular-nums">
@@ -209,20 +212,20 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
             <span className="flex items-center gap-2">
               {page > 1 ? (
                 <Link href={href({ page: String(page - 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">
-                  Previous
+                  {tx("app.admin.previous", "Previous")}
                 </Link>
               ) : (
-                <span className="px-2 py-1 opacity-40">Previous</span>
+                <span className="px-2 py-1 opacity-40">{tx("app.admin.previous", "Previous")}</span>
               )}
               <span>
                 Page {page} of {pageCount}
               </span>
               {page < pageCount ? (
                 <Link href={href({ page: String(page + 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">
-                  Next
+                  {tx("app.admin.next", "Next")}
                 </Link>
               ) : (
-                <span className="px-2 py-1 opacity-40">Next</span>
+                <span className="px-2 py-1 opacity-40">{tx("app.admin.next", "Next")}</span>
               )}
             </span>
           </div>
@@ -234,7 +237,7 @@ export default async function StaffDirectoryPage({ searchParams }: { searchParam
         </p>
       )}
       <p className="text-xs text-slate-500">
-        Recorded for operational monitoring: sign-ins, sign-outs and in-app actions (searches, CRM changes, reports, exports). Staff are told this on the sign-in page and in Settings. Nothing outside the application is tracked.
+        {tx("app.admin.recorded-for-operational-monitoring-sign-ins", "Recorded for operational monitoring: sign-ins, sign-outs and in-app actions (searches, CRM changes, reports, exports). Staff are told this on the sign-in page and in Settings. Nothing outside the application is tracked.")}
       </p>
     </div>
   );

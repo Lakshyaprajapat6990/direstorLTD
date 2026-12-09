@@ -3,8 +3,11 @@ import { requirePermission } from "@/lib/auth/guard";
 import { loadUserColumns } from "@/lib/columns/store";
 import { paramsToForm } from "@/lib/filters/advancedSearch";
 import { AdvancedSearchClient } from "@/components/companies/AdvancedSearchClient";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Advanced Company Search" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.advanced-company-search", "Advanced Company Search") };
+}
 
 export default async function AdvancedSearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

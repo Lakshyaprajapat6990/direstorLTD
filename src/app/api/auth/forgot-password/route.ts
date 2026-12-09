@@ -10,6 +10,7 @@ import { isJsonContentType, isSameOrigin, readBoundedBytes } from "@/lib/site-co
 import { logActivity } from "@/lib/activity";
 import { resetPasswordEmail } from "@/lib/mail/templates";
 import { makeLogger } from "@/lib/log";
+import { tx } from "@/lib/text/t";
 
 const log = makeLogger("recovery");
 const bodySchema = z.object({ email: z.string().max(254).email() });
@@ -19,8 +20,8 @@ const fail = (status: number, body: Record<string, unknown>, headers?: Record<st
 // The same answer for every well-formed address, registered or not. The account lookup, token creation and email all happen
 // AFTER the response is sent, so the response time carries no information either.
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) return fail(403, { error: "Request not allowed." });
-  if (!isJsonContentType(request)) return fail(415, { error: "Send the form as JSON." });
+  if (!isSameOrigin(request)) return fail(403, { error: tx("app.api.request-not-allowed", "Request not allowed.") });
+  if (!isJsonContentType(request)) return fail(415, { error: tx("app.api.send-the-form-as-json", "Send the form as JSON.") });
   const raw = await readBoundedBytes(request, 2 * 1024);
   if (!raw.ok) return raw.response;
 
@@ -28,20 +29,20 @@ export async function POST(request: Request) {
   try {
     json = JSON.parse(raw.bytes.toString("utf8"));
   } catch {
-    return fail(400, { error: "Enter a valid email address." });
+    return fail(400, { error: tx("app.api.enter-a-valid-email-address", "Enter a valid email address.") });
   }
   const parsed = bodySchema.safeParse(json);
-  if (!parsed.success) return fail(400, { error: "Enter a valid email address." });
+  if (!parsed.success) return fail(400, { error: tx("app.api.enter-a-valid-email-address", "Enter a valid email address.") });
   const email = normaliseEmail(parsed.data.email);
 
   // Without a mail server and a configured site address nothing can be sent. Say so plainly rather than claiming an email left.
   const base = appBaseUrl();
   if (!isMailConfigured() || !base) {
-    return fail(503, { error: "Password recovery by email is not set up on this system. Please contact your administrator." });
+    return fail(503, { error: tx("app.api.password-recovery-by-email-is-not", "Password recovery by email is not set up on this system. Please contact your administrator.") });
   }
 
   if (await forgotBlocked(email, clientIp(request))) {
-    return fail(429, { error: "Too many requests. Please wait a few minutes and try again." }, { "Retry-After": "900" });
+    return fail(429, { error: tx("app.api.too-many-requests-please-wait-a", "Too many requests. Please wait a few minutes and try again.") }, { "Retry-After": "900" });
   }
 
   after(async () => {

@@ -6,6 +6,7 @@ import { can, resolvePermissions } from "@/lib/auth/permissions";
 import { logActivity } from "@/lib/activity";
 import { findScopedUser, userScopeWhere } from "@/lib/staff/scope";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("complete") }),
@@ -18,19 +19,19 @@ const bodySchema = z.discriminatedUnion("action", [
 // reassign  - a supervisor moves it to another member of their scope
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const a = await db.assignment.findUnique({ where: { id }, include: { company: { select: { name: true } }, assignee: { select: { name: true } } } });
   const isAssignee = a?.assigneeId === session.userId;
   const inScope = a ? !!(await db.user.findFirst({ where: { AND: [{ id: a.assigneeId }, userScopeWhere(session)] }, select: { id: true } })) : false;
   const supervisor = inScope && can(session, "team.assign");
   // Out-of-scope assignments are reported as not found.
-  if (!a || (!isAssignee && !supervisor)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (a.status !== "open") return NextResponse.json({ error: "This assignment is already closed." }, { status: 409 });
+  if (!a || (!isAssignee && !supervisor)) return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
+  if (a.status !== "open") return NextResponse.json({ error: tx("app.api.this-assignment-is-already-closed", "This assignment is already closed.") }, { status: 409 });
 
   const meta = { companyName: a.company.name, assigneeName: a.assignee.name };
   if (parsed.data.action === "complete") {
@@ -38,7 +39,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     await logActivity(session, "assignment_completed", { meta, companyId: a.companyId });
     return NextResponse.json({ assignment: updated });
   }
-  if (!supervisor) return NextResponse.json({ error: "You do not have permission to do that.", permission: "team.assign" }, { status: 403 });
+  if (!supervisor) return NextResponse.json({ error: tx("app.api.you-do-not-have-permission-to", "You do not have permission to do that."), permission: "team.assign" }, { status: 403 });
 
   if (parsed.data.action === "cancel") {
     const updated = await db.assignment.update({ where: { id }, data: { status: "cancelled", completedAt: new Date() } });
@@ -47,9 +48,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const target = await findScopedUser(session, parsed.data.assigneeId, "team.assign", { id: true, name: true, active: true, role: true, permissions: true });
-  if (!target || !target.active) return NextResponse.json({ error: "Staff member not found." }, { status: 404 });
+  if (!target || !target.active) return NextResponse.json({ error: tx("app.api.staff-member-not-found", "Staff member not found.") }, { status: 404 });
   if (!can({ role: target.role as UserRole, permissions: resolvePermissions(target.role as UserRole, target.permissions) }, "work.assigned")) {
-    return NextResponse.json({ error: `${target.name} is not set up to receive assigned work.` }, { status: 400 });
+    return NextResponse.json({ error: tx("app.api.1-is-not-set-up-to", "{1} is not set up to receive assigned work.").replace("{1}", String(target.name)) }, { status: 400 });
   }
   const updated = await db.assignment.update({ where: { id }, data: { assigneeId: target.id } });
   await logActivity(session, "assignment_reassigned", { meta: { companyName: a.company.name, assigneeName: target.name, fromName: a.assignee.name }, companyId: a.companyId });

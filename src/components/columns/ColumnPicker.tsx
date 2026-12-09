@@ -9,6 +9,7 @@ import { type Availability } from "@/lib/columns/catalogue";
 import { CheckboxGroups } from "./CheckboxGroups";
 import { LOCKED_FIRST, MAX_COLUMNS } from "@/lib/columns/resolve";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 interface PickerField {
   key: string;
@@ -59,7 +60,7 @@ export function ColumnPicker({
     setLoadError(null);
     try {
       const res = await fetch("/api/columns/config", { cache: "no-store" });
-      if (!res.ok) throw new Error("Could not load column options.");
+      if (!res.ok) throw new Error(tx("app.columns.could-not-load-column-options", "Could not load column options."));
       const data = (await res.json()) as PickerConfig;
       setConfig(data);
       setSelected(data.columns);
@@ -108,7 +109,7 @@ export function ColumnPicker({
 
   function apply() {
     onApply?.(selected);
-    setMessage({ tone: "ok", text: "Applied to this view. Use “Save as my default” to keep it." });
+    setMessage({ tone: "ok", text: tx("app.columns.applied-to-this-view-use-save", "Applied to this view. Use “Save as my default” to keep it.") });
   }
 
   async function save() {
@@ -122,24 +123,24 @@ export function ColumnPicker({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMessage({ tone: "error", text: data.error ?? "Could not save your columns." });
+        setMessage({ tone: "error", text: data.error ?? tx("app.columns.could-not-save-your-columns", "Could not save your columns.") });
         return;
       }
       onApply?.(data.columns ?? selected);
       await load();
-      setMessage({ tone: "ok", text: "Saved. These are now your default columns." });
+      setMessage({ tone: "ok", text: tx("app.columns.saved-these-are-now-your-default", "Saved. These are now your default columns.") });
     } finally {
       setBusy(false);
     }
   }
 
-  async function resetToRecommended(textOk = "Reset. You are using the recommended layout again.") {
+  async function resetToRecommended(textOk = tx("app.columns.reset-you-are-using-the-recommended", "Reset. You are using the recommended layout again.")) {
     setBusy(true);
     setMessage(null);
     try {
       const res = await fetch("/api/columns/preference", { method: "DELETE" });
       if (!res.ok) {
-        setMessage({ tone: "error", text: "Could not reset your columns." });
+        setMessage({ tone: "error", text: tx("app.columns.could-not-reset-your-columns", "Could not reset your columns.") });
         return;
       }
       const data = await load();
@@ -155,7 +156,7 @@ export function ColumnPicker({
     try {
       await fetch("/api/columns/preference", { method: "PATCH" });
       await load();
-      setMessage({ tone: "ok", text: "Kept. Your saved columns are unchanged." });
+      setMessage({ tone: "ok", text: tx("app.columns.kept-your-saved-columns-are-unchanged", "Kept. Your saved columns are unchanged.") });
     } finally {
       setBusy(false);
     }
@@ -165,7 +166,7 @@ export function ColumnPicker({
     const layout = config?.layouts.find((l) => l.id === id);
     if (layout) {
       setSelected(layout.columns);
-      setMessage({ tone: "ok", text: `Loaded “${layout.name}”. Adjust it, then apply or save.` });
+      setMessage({ tone: "ok", text: tx("app.columns.loaded-1-adjust-it-then-apply", "Loaded “{1}”. Adjust it, then apply or save.").replace("{1}", String(layout.name)) });
     }
   }
 
@@ -176,24 +177,24 @@ export function ColumnPicker({
       <div className={cn(wrap, "p-4 text-sm text-red-700")} role="alert">
         {loadError}{" "}
         <button type="button" onClick={() => void load()} className="font-semibold underline">
-          Try again
+          {tx("app.columns.try-again", "Try again")}
         </button>
       </div>
     );
   }
-  if (!config) return <div className={cn(wrap, "p-4 text-sm text-slate-500")}>Loading column options…</div>;
+  if (!config) return <div className={cn(wrap, "p-4 text-sm text-slate-500")}>{tx("app.columns.loading-column-options", "Loading column options…")}</div>;
 
   return (
-    <section className={wrap} aria-label="Choose table columns">
+    <section className={wrap} aria-label={tx("app.columns.choose-table-columns", "Choose table columns")}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-violet-50/70 to-white px-4 py-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">Your table columns</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{tx("app.columns.your-table-columns", "Your table columns")}</h3>
           <p className="text-xs text-slate-500">
-            {config.hasSaved ? "You are using your own saved columns." : "You are using the recommended layout."} {selected.length} column{selected.length === 1 ? "" : "s"} chosen.
+            {config.hasSaved ? tx("app.columns.you-are-using-your-own-saved", "You are using your own saved columns.") : tx("app.columns.you-are-using-the-recommended-layout", "You are using the recommended layout.")} {selected.length} column{selected.length === 1 ? "" : "s"} chosen.
           </p>
         </div>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Close column chooser" className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <button type="button" onClick={onClose} aria-label={tx("app.columns.close-column-chooser", "Close column chooser")} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X className="h-4 w-4" />
           </button>
         )}
@@ -201,13 +202,13 @@ export function ColumnPicker({
 
       {config.recommendedChanged && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="status">
-          <span>The recommended layout was updated. Your saved columns have not changed.</span>
+          <span>{tx("app.columns.the-recommended-layout-was-updated-your", "The recommended layout was updated. Your saved columns have not changed.")}</span>
           <span className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => void resetToRecommended("Now using the recommended layout.")}>
-              Use the new recommendation
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void resetToRecommended(tx("app.columns.now-using-the-recommended-layout", "Now using the recommended layout."))}>
+              {tx("app.columns.use-the-new-recommendation", "Use the new recommendation")}
             </Button>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => void keepMine()}>
-              Keep my columns
+              {tx("app.columns.keep-my-columns", "Keep my columns")}
             </Button>
           </span>
         </div>
@@ -216,7 +217,7 @@ export function ColumnPicker({
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={`col-layout-${variant}`} className="text-xs font-medium text-slate-600">
-            Start from
+            {tx("app.columns.start-from", "Start from")}
           </label>
           <select
             id={`col-layout-${variant}`}
@@ -236,7 +237,7 @@ export function ColumnPicker({
           </select>
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search columns" aria-label="Search columns" className="pl-9" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("app.columns.search-columns", "Search columns")} aria-label={tx("app.columns.search-columns", "Search columns")} className="pl-9" />
           </div>
         </div>
 
@@ -266,7 +267,7 @@ export function ColumnPicker({
                   <span className="min-w-0 flex-1 truncate text-slate-800">{f?.label ?? key}</span>
                   {locked ? (
                     <Badge tone="slate">
-                      <Lock className="h-3 w-3" /> Always first
+                      <Lock className="h-3 w-3" /> {tx("app.columns.always-first", "Always first")}
                     </Badge>
                   ) : (
                     <span className="flex items-center gap-0.5">
@@ -291,14 +292,14 @@ export function ColumnPicker({
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3">
         {onApply && (
           <Button size="sm" variant="outline" disabled={busy} onClick={apply}>
-            <Check className="h-4 w-4" /> Apply to this view
+            <Check className="h-4 w-4" /> {tx("app.columns.apply-to-this-view", "Apply to this view")}
           </Button>
         )}
         <Button size="sm" disabled={busy} onClick={() => void save()}>
-          Save as my default
+          {tx("app.columns.save-as-my-default", "Save as my default")}
         </Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void resetToRecommended()}>
-          <RotateCcw className="h-4 w-4" /> Reset to recommended
+          <RotateCcw className="h-4 w-4" /> {tx("app.columns.reset-to-recommended", "Reset to recommended")}
         </Button>
         {message && (
           <span role="status" className={cn("text-sm", message.tone === "ok" ? "text-emerald-700" : "text-red-600")}>

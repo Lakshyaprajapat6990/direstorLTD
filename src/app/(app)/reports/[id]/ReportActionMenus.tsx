@@ -7,11 +7,12 @@ import { cn } from "@/lib/cn";
 import type { SortableField } from "@/lib/data/companies";
 import type { FilterGroupNode } from "@/lib/filters/types";
 import { ACCESS_NOTE, canNativeShare, copyText, mailtoUrl, shareSummary, shareText, whatsappUrl } from "@/lib/reports/share";
+import { tx } from "@/lib/text/t";
 
 // WhatsApp brand glyph (Simple Icons, CC0).
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" role="img" aria-label="WhatsApp" className={className} fill="currentColor">
+    <svg viewBox="0 0 24 24" role="img" aria-label={tx("app.reports.whatsapp", "WhatsApp")} className={className} fill="currentColor">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
     </svg>
   );
@@ -149,14 +150,14 @@ function ExportMenu({ reportId, filter, columns, sortField, sortDir, flash, canC
           : await fetch(`/api/reports/${reportId}/export?format=${kind}&sortField=${sortField}&sortDir=${sortDir}`);
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        flash({ kind: "error", text: data.error ?? `The ${kind.toUpperCase()} export failed (${res.status}).` });
+        flash({ kind: "error", text: data.error ?? tx("app.reports.the-1-export-failed-2", "The {1} export failed ({2}).").replace("{1}", String(kind.toUpperCase())).replace("{2}", String(res.status)) });
         return;
       }
       const name = filenameFrom(res, kind === "csv" ? `report-${reportId}.csv` : `report-${reportId}.${kind}`);
       saveBlob(await res.blob(), kind === "csv" ? `report-${reportId}.csv` : name);
-      flash({ kind: "ok", text: `${kind === "csv" ? "CSV" : kind === "pdf" ? "PDF" : "Word document"} downloaded.` });
+      flash({ kind: "ok", text: `${kind === "csv" ? "CSV" : kind === "pdf" ? "PDF" : tx("app.reports.word-document", "Word document")} downloaded.` });
     } catch {
-      flash({ kind: "error", text: "The download could not be completed. Check your connection and try again." });
+      flash({ kind: "error", text: tx("app.reports.the-download-could-not-be-completed", "The download could not be completed. Check your connection and try again.") });
     } finally {
       setBusy(null);
     }
@@ -166,19 +167,19 @@ function ExportMenu({ reportId, filter, columns, sortField, sortDir, flash, canC
     <div ref={ref} className="relative">
       <Button variant="outline" size="sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} disabled={busy !== null}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-        {busy ? `Preparing ${busy === "docx" ? "Word" : busy.toUpperCase()}…` : "Export"}
+        {busy ? `Preparing ${busy === "docx" ? tx("app.reports.word", "Word") : busy.toUpperCase()}…` : tx("app.reports.export", "Export")}
         {!busy && <ChevronDown className="h-3.5 w-3.5" />}
       </Button>
       {open && (
-        <div role="menu" aria-label="Export report" className={panel}>
-          {canCsv && <MenuItem icon={Sheet} label="Export CSV (.csv)" hint="Every company in the report, with the report's columns." onClick={() => run("csv")} />}
-          {canDocs && <MenuItem icon={FileText} label="Download PDF (.pdf)" hint="Formatted report, up to 5,000 companies." onClick={() => run("pdf")} />}
-          {canDocs && <MenuItem icon={FileType2} label="Download Word Document (.docx)" hint="Editable table, up to 5,000 companies." onClick={() => run("docx")} />}
+        <div role="menu" aria-label={tx("app.reports.export-report", "Export report")} className={panel}>
+          {canCsv && <MenuItem icon={Sheet} label={tx("app.reports.export-csv-csv", "Export CSV (.csv)")} hint={tx("app.reports.every-company-in-the-report-with", "Every company in the report, with the report's columns.")} onClick={() => run("csv")} />}
+          {canDocs && <MenuItem icon={FileText} label={tx("app.reports.download-pdf-pdf", "Download PDF (.pdf)")} hint={tx("app.reports.formatted-report-up-to-5-000", "Formatted report, up to 5,000 companies.")} onClick={() => run("pdf")} />}
+          {canDocs && <MenuItem icon={FileType2} label={tx("app.reports.download-word-document-docx", "Download Word Document (.docx)")} hint={tx("app.reports.editable-table-up-to-5-000", "Editable table, up to 5,000 companies.")} onClick={() => run("docx")} />}
           {(canCsv || canDocs) && <div className="my-1 border-t border-slate-100" />}
           <MenuItem
             icon={Printer}
-            label="Print Report"
-            hint="Prints the rows currently on screen (this page of results)."
+            label={tx("app.reports.print-report", "Print Report")}
+            hint={tx("app.reports.prints-the-rows-currently-on-screen", "Prints the rows currently on screen (this page of results).")}
             onClick={() => {
               setOpen(false);
               setTimeout(() => window.print(), 50);
@@ -215,9 +216,9 @@ function ShareMenu({ reportId, reportName, total, flash }: { reportId: string; r
       record(kind);
       setCopied(kind);
       setTimeout(() => setCopied(null), 2000);
-      flash({ kind: "ok", text: kind === "link" ? "Report link copied." : "Report summary copied." });
+      flash({ kind: "ok", text: kind === "link" ? tx("app.reports.report-link-copied", "Report link copied.") : tx("app.reports.report-summary-copied", "Report summary copied.") });
     } else {
-      flash({ kind: "error", text: "Could not copy automatically. Select the address bar and copy the link manually." });
+      flash({ kind: "error", text: tx("app.reports.could-not-copy-automatically-select-the", "Could not copy automatically. Select the address bar and copy the link manually.") });
     }
     setOpen(false);
   }
@@ -226,10 +227,10 @@ function ShareMenu({ reportId, reportName, total, flash }: { reportId: string; r
     setOpen(false);
     const i = input();
     try {
-      await navigator.share({ title: `DIRECTOR.LTD report: ${i.title}`, text: shareSummary(i), url: i.url });
+      await navigator.share({ title: tx("app.reports.director-ltd-report-1", "DIRECTOR.LTD report: {1}").replace("{1}", String(i.title)), text: shareSummary(i), url: i.url });
       record("device");
     } catch (err) {
-      if ((err as { name?: string })?.name !== "AbortError") flash({ kind: "error", text: "Sharing was not possible on this device. Use Copy report link instead." });
+      if ((err as { name?: string })?.name !== "AbortError") flash({ kind: "error", text: tx("app.reports.sharing-was-not-possible-on-this", "Sharing was not possible on this device. Use Copy report link instead.") });
     }
   }
 
@@ -237,16 +238,16 @@ function ShareMenu({ reportId, reportName, total, flash }: { reportId: string; r
     <div ref={ref} className="relative">
       <Button variant="outline" size="sm" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-        {copied ? "Copied" : "Share"}
+        {copied ? tx("app.reports.copied", "Copied") : tx("app.reports.share", "Share")}
         <ChevronDown className="h-3.5 w-3.5" />
       </Button>
       {open && (
-        <div role="menu" aria-label="Share report" className={panel}>
-          <MenuItem icon={Link2} label="Copy report link" onClick={() => copy("link")} />
-          <MenuItem iconNode={<WhatsAppIcon className="h-4 w-4 text-[#25D366]" />} label="Share on WhatsApp" href={open ? whatsappUrl(input()) : undefined} onClick={() => { record("whatsapp"); setOpen(false); }} />
-          <MenuItem icon={Mail} label="Share by Email" href={mailtoUrl(input())} onClick={() => { record("email"); setOpen(false); }} />
-          {native && <MenuItem icon={Smartphone} label="Share via device…" hint="Use this device's share menu." onClick={nativeShare} />}
-          <MenuItem icon={ClipboardList} label="Copy report summary" onClick={() => copy("summary")} />
+        <div role="menu" aria-label={tx("app.reports.share-report", "Share report")} className={panel}>
+          <MenuItem icon={Link2} label={tx("app.reports.copy-report-link", "Copy report link")} onClick={() => copy("link")} />
+          <MenuItem iconNode={<WhatsAppIcon className="h-4 w-4 text-[#25D366]" />} label={tx("app.reports.share-on-whatsapp", "Share on WhatsApp")} href={open ? whatsappUrl(input()) : undefined} onClick={() => { record("whatsapp"); setOpen(false); }} />
+          <MenuItem icon={Mail} label={tx("app.reports.share-by-email", "Share by Email")} href={mailtoUrl(input())} onClick={() => { record("email"); setOpen(false); }} />
+          {native && <MenuItem icon={Smartphone} label={tx("app.reports.share-via-device", "Share via device…")} hint={tx("app.reports.use-this-device-s-share-menu", "Use this device's share menu.")} onClick={nativeShare} />}
+          <MenuItem icon={ClipboardList} label={tx("app.reports.copy-report-summary", "Copy report summary")} onClick={() => copy("summary")} />
           <p className="mx-1 mt-1 border-t border-slate-100 px-1.5 pt-2 pb-1 text-[11px] leading-snug text-slate-500">
             Not a public link. {ACCESS_NOTE} Others will be asked to sign in.
           </p>

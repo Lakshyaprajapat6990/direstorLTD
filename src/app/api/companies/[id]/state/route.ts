@@ -5,20 +5,21 @@ import { denyUnless } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity";
 import { resolveStatePatch, statePatchSchema } from "@/lib/data/company-state";
 import { queueTrackedCompanies } from "@/lib/companies-house/officerTriggers";
+import { tx } from "@/lib/text/t";
 
 // Follow/Trash exclusivity lives in resolveStatePatch; Saved and Red Flag are independent.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.manage");
   if (denied) return denied;
 
   const { id } = await params;
   const parsed = statePatchSchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const company = await db.company.findUnique({ where: { id }, select: { id: true, name: true } });
-  if (!company) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+  if (!company) return NextResponse.json({ error: tx("app.api.company-not-found-2", "Company not found") }, { status: 404 });
 
   const next = resolveStatePatch(parsed.data);
 

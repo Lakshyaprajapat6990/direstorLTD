@@ -6,6 +6,7 @@ import { loadOfficerPipelineStatus } from "@/lib/companies-house/officerStatus";
 import { retryParkedJobs } from "@/lib/companies-house/officerQueue";
 import { resetBreaker } from "@/lib/companies-house/breaker";
 import { db } from "@/lib/db";
+import { tx } from "@/lib/text/t";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 // POST = manual recovery actions.
 export async function GET() {
   const session = await getSession();
-  if (!hasRole(session, "SUPER_ADMIN")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!hasRole(session, "SUPER_ADMIN")) return NextResponse.json({ error: tx("app.api.forbidden", "Forbidden") }, { status: 403 });
   return NextResponse.json(await loadOfficerPipelineStatus());
 }
 
@@ -24,10 +25,10 @@ const bodySchema = z.discriminatedUnion("action", [
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session || !hasRole(session, "SUPER_ADMIN")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!session || !hasRole(session, "SUPER_ADMIN")) return NextResponse.json({ error: tx("app.api.forbidden", "Forbidden") }, { status: 403 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   if (parsed.data.action === "retry_parked") {
     const requeued = await retryParkedJobs({ companyIds: parsed.data.companyIds });

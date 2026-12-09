@@ -2,6 +2,7 @@
 
 import type { FilterGroupNode, FilterRule } from "@/lib/filters/types";
 import { COMPANY_STATUS_OPTIONS, COMPANY_TYPE_OPTIONS } from "@/lib/filters/fields";
+import { tx } from "@/lib/text/t";
 
 // Always-visible filter bar (the company-data-platform pattern): a row of simple controls under the search box.
 // Each control owns exactly one top-level rule in the SAME filter tree the advanced AND/OR builder edits, so chips,
@@ -10,24 +11,24 @@ import { COMPANY_STATUS_OPTIONS, COMPANY_TYPE_OPTIONS } from "@/lib/filters/fiel
 type Preset = { value: string; label: string; rule: Pick<FilterRule, "field" | "operator" | "value" | "value2"> };
 
 const AGE: Preset[] = [
-  { value: "lt1", label: "Under 1 year", rule: { field: "companyAgeYears", operator: "lt", value: 1 } },
-  { value: "1-3", label: "1 – 3 years", rule: { field: "companyAgeYears", operator: "between", value: 1, value2: 3 } },
-  { value: "3-10", label: "3 – 10 years", rule: { field: "companyAgeYears", operator: "between", value: 3, value2: 10 } },
-  { value: "10+", label: "10+ years", rule: { field: "companyAgeYears", operator: "gte", value: 10 } },
+  { value: "lt1", get label() { return tx("app.search.under-1-year", "Under 1 year"); }, rule: { field: "companyAgeYears", operator: "lt", value: 1 } },
+  { value: "1-3", get label() { return tx("app.search.1-3-years", "1 – 3 years"); }, rule: { field: "companyAgeYears", operator: "between", value: 1, value2: 3 } },
+  { value: "3-10", get label() { return tx("app.search.3-10-years", "3 – 10 years"); }, rule: { field: "companyAgeYears", operator: "between", value: 3, value2: 10 } },
+  { value: "10+", get label() { return tx("app.search.10-years", "10+ years"); }, rule: { field: "companyAgeYears", operator: "gte", value: 10 } },
 ];
 
 const DIRECTORS: Preset[] = [
-  { value: "none", label: "No directors found", rule: { field: "directorCount", operator: "equals", value: 0 } },
-  { value: "single", label: "Single director", rule: { field: "singleDirector", operator: "isTrue", value: true } },
-  { value: "2-3", label: "2 – 3 directors", rule: { field: "directorCount", operator: "between", value: 2, value2: 3 } },
-  { value: "4+", label: "4+ directors", rule: { field: "directorCount", operator: "gte", value: 4 } },
+  { value: "none", get label() { return tx("app.search.no-directors-found", "No directors found"); }, rule: { field: "directorCount", operator: "equals", value: 0 } },
+  { value: "single", get label() { return tx("app.search.single-director", "Single director"); }, rule: { field: "singleDirector", operator: "isTrue", value: true } },
+  { value: "2-3", get label() { return tx("app.search.2-3-directors", "2 – 3 directors"); }, rule: { field: "directorCount", operator: "between", value: 2, value2: 3 } },
+  { value: "4+", get label() { return tx("app.search.4-directors", "4+ directors"); }, rule: { field: "directorCount", operator: "gte", value: 4 } },
 ];
 
 const FILING: Preset[] = [
-  { value: "ds01", label: "DS01 filed (strike-off)", rule: { field: "hasDS01", operator: "isTrue", value: true } },
-  { value: "late", label: "Late accounts", rule: { field: "accountsOverdue", operator: "isTrue", value: true } },
-  { value: "lateCs", label: "Late confirmation statement", rule: { field: "confirmationOverdue", operator: "isTrue", value: true } },
-  { value: "dormant", label: "Dormant", rule: { field: "dormant", operator: "isTrue", value: true } },
+  { value: "ds01", get label() { return tx("app.search.ds01-filed-strike-off", "DS01 filed (strike-off)"); }, rule: { field: "hasDS01", operator: "isTrue", value: true } },
+  { value: "late", get label() { return tx("app.search.late-accounts", "Late accounts"); }, rule: { field: "accountsOverdue", operator: "isTrue", value: true } },
+  { value: "lateCs", get label() { return tx("app.search.late-confirmation-statement", "Late confirmation statement"); }, rule: { field: "confirmationOverdue", operator: "isTrue", value: true } },
+  { value: "dormant", get label() { return tx("app.search.dormant", "Dormant"); }, rule: { field: "dormant", operator: "isTrue", value: true } },
 ];
 
 const PRESET_GROUPS: Record<string, Preset[]> = { age: AGE, directors: DIRECTORS, filing: FILING };
@@ -80,32 +81,32 @@ export function QuickFilters({ filter, onChange }: { filter: FilterGroupNode; on
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
-      {select("status", "All statuses", COMPANY_STATUS_OPTIONS, enumRule("status"), (current(filter, "status")?.value as string) ?? "")}
-      {select("type", "All company types", COMPANY_TYPE_OPTIONS, enumRule("type"), (current(filter, "type")?.value as string) ?? "")}
+      {select("status", tx("app.search.all-statuses", "All statuses"), COMPANY_STATUS_OPTIONS, enumRule("status"), (current(filter, "status")?.value as string) ?? "")}
+      {select("type", tx("app.search.all-company-types", "All company types"), COMPANY_TYPE_OPTIONS, enumRule("type"), (current(filter, "type")?.value as string) ?? "")}
       <input
-        aria-label="City or town"
-        placeholder="City / town"
+        aria-label={tx("app.search.city-or-town", "City or town")}
+        placeholder={tx("app.search.city-town", "City / town")}
         value={textValue(filter, "city")}
         onChange={(e) => textRule("city", "registeredCity", "contains")(e.target.value)}
         className={controlClass}
       />
       <input
-        aria-label="Postcode"
-        placeholder="Postcode (e.g. SW1A)"
+        aria-label={tx("app.search.postcode", "Postcode")}
+        placeholder={tx("app.search.postcode-e-g-sw1a", "Postcode (e.g. SW1A)")}
         value={textValue(filter, "postcode")}
         onChange={(e) => textRule("postcode", "registeredPostcode", "startsWith")(e.target.value)}
         className={controlClass}
       />
       <input
-        aria-label="SIC code"
-        placeholder="SIC code (e.g. 62012)"
+        aria-label={tx("app.search.sic-code", "SIC code")}
+        placeholder={tx("app.search.sic-code-e-g-62012", "SIC code (e.g. 62012)")}
         value={textValue(filter, "sic")}
         onChange={(e) => textRule("sic", "sicCodes", "contains")(e.target.value)}
         className={controlClass}
       />
-      {select("age", "Any company age", AGE, presetRule("age"), presetValue(filter, "age"))}
-      {select("directors", "Any directors", DIRECTORS, presetRule("directors"), presetValue(filter, "directors"))}
-      {select("filing", "Any filing status", FILING, presetRule("filing"), presetValue(filter, "filing"))}
+      {select("age", tx("app.search.any-company-age", "Any company age"), AGE, presetRule("age"), presetValue(filter, "age"))}
+      {select("directors", tx("app.search.any-directors", "Any directors"), DIRECTORS, presetRule("directors"), presetValue(filter, "directors"))}
+      {select("filing", tx("app.search.any-filing-status", "Any filing status"), FILING, presetRule("filing"), presetValue(filter, "filing"))}
     </div>
   );
 }

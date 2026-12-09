@@ -7,17 +7,18 @@ import { buildCompanyWhere } from "@/lib/data/companies";
 import { filterErrorResponse } from "@/lib/api/filter-errors";
 import { can } from "@/lib/auth/permissions";
 import { enqueueReportOfficers } from "@/lib/companies-house/officerTriggers";
+import { tx } from "@/lib/text/t";
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.edit");
   if (denied) return denied;
 
   const { id } = await params;
   const report = await db.report.findUnique({ where: { id } });
   if (!report || report.ownerId !== session.userId) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   const filter = JSON.parse(report.filterJson);

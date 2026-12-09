@@ -5,6 +5,7 @@ import { RunEditor } from "./RunEditor";
 import { BlockLayoutForm } from "./panels";
 import { cn } from "@/lib/cn";
 import { makeRich, richAlign, richBlock, richPlain, richRuns, runsText, type Align, type BlockProps, type RichValue, type Run } from "@/lib/site-content/rich";
+import { tx } from "@/lib/text/t";
 
 // The editing controls the inspector is made of. Plain fields are inputs, rich fields have the formatting toolbar and the
 // text editor, and all of them show their length against the limit and the server's validation message when there is one.
@@ -14,7 +15,7 @@ const inputCls = (err?: string | null) => cn("mt-1 w-full rounded-lg border bg-w
 function Meta({ id, error, length, max, hint }: { id: string; error?: string | null; length: number; max: number; hint?: string }) {
   return (
     <p id={`${id}-help`} className={cn("mt-1 flex justify-between gap-3 text-xs", error ? "text-red-700" : length > max ? "text-red-700" : "text-slate-400")}>
-      <span>{error ?? hint ?? "Plain text"}</span>
+      <span>{error ?? hint ?? tx("app.admin.cms.plain-text", "Plain text")}</span>
       <span className="shrink-0 tabular-nums">
         {length}/{max}
       </span>
@@ -47,7 +48,7 @@ export function RichField({ id, label, value, max, error, hint, showAlign = true
         <FormatToolbar align={align} onAlign={showAlign ? (a) => onChange(makeRich(richRuns(value), a, false, block)) : undefined} block={block} onBlock={showAlign ? (patch) => onChange(makeRich(richRuns(value), align, false, { ...block, ...patch })) : undefined} />
         <RunEditor id={id} label={label} runs={richRuns(value)} invalid={!!error} describedBy={`${id}-help`} autoFocus={autoFocus} onChange={(runs) => onChange(makeRich(runs, align, false, block))} />
       </div>
-      <Meta id={id} error={error} length={richPlain(value).length} max={max} hint={hint ?? "Select words to format them"} />
+      <Meta id={id} error={error} length={richPlain(value).length} max={max} hint={hint ?? tx("app.admin.cms.select-words-to-format-them", "Select words to format them")} />
       {showAlign && <div className="mt-2"><BlockLayoutForm idPrefix={`${id}-layout`} block={block} onBlock={(patch) => onChange(makeRich(richRuns(value), align, false, { ...block, ...patch }))} /></div>}
     </div>
   );
@@ -64,7 +65,7 @@ export function RunsField({ id, label, runs, max, align, error, onAlign, block, 
         {!compact && <FormatToolbar align={align} onAlign={onAlign} block={block} onBlock={onBlock} kind={kind} onKind={onKind} onImage={onImage} />}
         <RunEditor id={id} label={label} runs={runs} invalid={!!error} describedBy={`${id}-help`} onChange={onChange} />
       </div>
-      <Meta id={id} error={error} length={runsText(runs).length} max={max} hint="Select words to format them" />
+      <Meta id={id} error={error} length={runsText(runs).length} max={max} hint={tx("app.admin.cms.select-words-to-format-them", "Select words to format them")} />
       {onBlock && !compact && <div className="mt-2"><BlockLayoutForm idPrefix={`${id}-layout`} block={block ?? {}} onBlock={onBlock} /></div>}
     </div>
   );

@@ -1,20 +1,21 @@
 import type { IngestionRun } from "@prisma/client";
 import { db } from "@/lib/db";
 import { RECONCILED_MESSAGE, effectiveStatus } from "./runs";
+import { tx } from "@/lib/text/t";
 
 export const RUN_KINDS = ["advanced_search", "bulk_csv", "stream", "officer_backfill", "daily_update", "new_registrations", "daily_digest", "email_digest", "email_followups", "scheduler"] as const;
 
 export const RUN_KIND_LABELS: Record<string, string> = {
-  advanced_search: "Advanced Search sample ingest",
-  bulk_csv: "Monthly bulk CSV ingest",
-  stream: "Filing stream (DS01 etc.)",
-  officer_backfill: "Officer sync worker",
-  daily_update: "Daily update",
-  new_registrations: "New registrations sync",
-  daily_digest: "Daily digest (Excel + PDF)",
-  email_digest: "Daily report emails",
-  email_followups: "Follow-up reminder emails",
-  scheduler: "Background scheduler (heartbeat)",
+  get advanced_search() { return tx("app.admin.jobs.advanced-search-sample-ingest", "Advanced Search sample ingest"); },
+  get bulk_csv() { return tx("app.admin.jobs.monthly-bulk-csv-ingest", "Monthly bulk CSV ingest"); },
+  get stream() { return tx("app.admin.jobs.filing-stream-ds01-etc", "Filing stream (DS01 etc.)"); },
+  get officer_backfill() { return tx("app.admin.jobs.officer-sync-worker", "Officer sync worker"); },
+  get daily_update() { return tx("app.admin.jobs.daily-update", "Daily update"); },
+  get new_registrations() { return tx("app.admin.jobs.new-registrations-sync", "New registrations sync"); },
+  get daily_digest() { return tx("app.admin.jobs.daily-digest-excel-pdf", "Daily digest (Excel + PDF)"); },
+  get email_digest() { return tx("app.admin.jobs.daily-report-emails", "Daily report emails"); },
+  get email_followups() { return tx("app.admin.jobs.follow-up-reminder-emails", "Follow-up reminder emails"); },
+  get scheduler() { return tx("app.admin.jobs.background-scheduler-heartbeat", "Background scheduler (heartbeat)"); },
 };
 
 // Approximate size of the Companies House register, used only to express
@@ -22,10 +23,10 @@ export const RUN_KIND_LABELS: Record<string, string> = {
 export const REGISTER_SIZE_ESTIMATE = 5_600_000;
 
 export function coverageLabel(realCompanies: number): string {
-  if (realCompanies === 0) return "No real Companies House data loaded yet";
+  if (realCompanies === 0) return tx("app.admin.jobs.no-real-companies-house-data-loaded", "No real Companies House data loaded yet");
   const pct = (realCompanies / REGISTER_SIZE_ESTIMATE) * 100;
   const pctText = pct < 0.01 ? "<0.01%" : pct < 1 ? `${pct.toFixed(2)}%` : `${pct.toFixed(1)}%`;
-  return `${realCompanies.toLocaleString()} of roughly 5.6 million registered companies (${pctText})`;
+  return tx("app.admin.jobs.1-of-roughly-5-6-million", "{1} of roughly 5.6 million registered companies ({2})").replace("{1}", String(realCompanies.toLocaleString())).replace("{2}", String(pctText));
 }
 
 export interface RunView {
@@ -46,7 +47,7 @@ export async function loadLatestRuns(): Promise<RunView[]> {
     if (run.kind === "stream" && run.statsJson) {
       try {
         const at = (JSON.parse(run.statsJson) as { lastPublishedAt?: string }).lastPublishedAt;
-        if (at) parts.push(`events up to ${at.slice(0, 16).replace("T", " ")}`);
+        if (at) parts.push(tx("app.admin.jobs.events-up-to-1", "events up to {1}").replace("{1}", String(at.slice(0, 16).replace("T", " "))));
       } catch {
         /* unreadable stats: show nothing */
       }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { keepMyColumns, resetPreference, savePreference } from "@/lib/columns/store";
 import { requireUserApi, respond } from "@/lib/columns/api";
+import { tx } from "@/lib/text/t";
 
 const putSchema = z.object({ columns: z.array(z.string()).max(100), baseLayoutId: z.string().max(100).nullish() });
 
@@ -10,7 +11,7 @@ export async function PUT(request: Request) {
   const auth = await requireUserApi();
   if ("error" in auth) return auth.error;
   const parsed = putSchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request", "Invalid request.") }, { status: 400 });
   return respond(await savePreference(auth.session.userId, parsed.data.columns, parsed.data.baseLayoutId ?? null));
 }
 

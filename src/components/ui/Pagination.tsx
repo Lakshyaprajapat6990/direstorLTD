@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { tx } from "@/lib/text/t";
 
 export function Pagination({
   page,
@@ -25,7 +26,7 @@ export function Pagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={tx("app.common.previous-page", "Previous page")}
           className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -36,7 +37,7 @@ export function Pagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pageCount}
-          aria-label="Next page"
+          aria-label={tx("app.common.next-page", "Next page")}
           className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" />

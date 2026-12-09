@@ -1,6 +1,7 @@
 import { COMPANY_STATUS_OPTIONS, COMPANY_TYPE_OPTIONS } from "./fields";
 import { emptyFilterGroup, makeId, type FilterGroupNode, type FilterNode, type FilterRule, type Operator } from "./types";
 import { isRealIsoDate } from "./validate";
+import { tx } from "@/lib/text/t";
 
 // The Advanced Company Search form, as plain data. It is turned into the SAME filter tree the Report Builder and the
 // Companies page use, so results, counts, export and saved reports all go through one query path.
@@ -42,16 +43,16 @@ export function sicTokens(sic: string): string[] {
 export function validateForm(f: AdvancedForm): string[] {
   const errors: string[] = [];
   for (const [label, from, to] of [
-    ["Incorporation date", f.incFrom, f.incTo],
-    ["Dissolved date", f.dissFrom, f.dissTo],
+    [tx("app.search.advanced.incorporation-date", "Incorporation date"), f.incFrom, f.incTo],
+    [tx("app.search.advanced.dissolved-date", "Dissolved date"), f.dissFrom, f.dissTo],
   ] as const) {
-    for (const v of [from, to]) if (v && !isRealIsoDate(v)) errors.push(`${label}: "${v}" is not a real date.`);
-    if (from && to && isRealIsoDate(from) && isRealIsoDate(to) && from > to) errors.push(`${label}: "from" must not be after "to".`);
+    for (const v of [from, to]) if (v && !isRealIsoDate(v)) errors.push(tx("app.search.advanced.1-2-is-not-a-real", "{1}: \"{2}\" is not a real date.").replace("{1}", String(label)).replace("{2}", String(v)));
+    if (from && to && isRealIsoDate(from) && isRealIsoDate(to) && from > to) errors.push(tx("app.search.advanced.1-from-must-not-be-after", "{1}: \"from\" must not be after \"to\".").replace("{1}", String(label)));
   }
   const tokens = sicTokens(f.sic);
-  if (tokens.some((t) => !/^\d{2,5}$/.test(t))) errors.push("SIC codes must be 2 to 5 digits, for example 68100 or 68.");
-  if (tokens.length > 10) errors.push("Use at most 10 SIC codes.");
-  if (f.name.length > 200 || f.address.length > 200) errors.push("Text fields are limited to 200 characters.");
+  if (tokens.some((t) => !/^\d{2,5}$/.test(t))) errors.push(tx("app.search.advanced.sic-codes-must-be-2-to", "SIC codes must be 2 to 5 digits, for example 68100 or 68."));
+  if (tokens.length > 10) errors.push(tx("app.search.advanced.use-at-most-10-sic-codes", "Use at most 10 SIC codes."));
+  if (f.name.length > 200 || f.address.length > 200) errors.push(tx("app.search.advanced.text-fields-are-limited-to-200", "Text fields are limited to 200 characters."));
   return errors;
 }
 

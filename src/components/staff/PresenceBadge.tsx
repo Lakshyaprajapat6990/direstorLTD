@@ -1,5 +1,6 @@
 import { StatusPill } from "@/components/admin/AdminUi";
 import { presenceLabel, type PresenceStatus } from "@/lib/staff/stats";
+import { tx } from "@/lib/text/t";
 
 const TONE: Record<PresenceStatus, "green" | "amber" | "red" | "blue" | "slate"> = {
   active: "green",
@@ -15,7 +16,7 @@ const TONE: Record<PresenceStatus, "green" | "amber" | "red" | "blue" | "slate">
 // recorded" means nothing was seen for a while and the person did not sign out (browser closed, device asleep, network).
 export function PresenceBadge({ status }: { status: PresenceStatus }) {
   return (
-    <span title={status === "untracked" ? "This person has signed in, but before session tracking began, so no session was recorded. It resolves the next time they sign in." : undefined}>
+    <span title={status === "untracked" ? tx("app.work.this-person-has-signed-in-but", "This person has signed in, but before session tracking began, so no session was recorded. It resolves the next time they sign in.") : undefined}>
       <StatusPill tone={TONE[status]}>{presenceLabel(status)}</StatusPill>
     </span>
   );

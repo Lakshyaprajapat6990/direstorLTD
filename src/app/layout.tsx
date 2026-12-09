@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { TextProvider } from "@/components/text/TextProvider";
+import { getTextOverrides } from "@/lib/text/store";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,13 +40,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The CMS replacements for the site's fixed wording, available to every page (built-in text when there are none).
+  const overrides = await getTextOverrides();
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-slate-900">{children}</body>
+      <body className="min-h-full flex flex-col bg-background text-slate-900"><TextProvider overrides={overrides}>{children}</TextProvider></body>
     </html>
   );
 }

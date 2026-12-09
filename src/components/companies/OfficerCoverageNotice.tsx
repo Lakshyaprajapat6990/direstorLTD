@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { tx } from "@/lib/text/t";
 
 export interface OfficerCoverageSummary {
   hasDirectorRules: boolean;
@@ -38,14 +39,14 @@ export function OfficerCoverageNotice({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMessage(data.error ?? "Could not queue the officer fetch.");
+        setMessage(data.error ?? tx("app.companies.could-not-queue-the-officer-fetch", "Could not queue the officer fetch."));
       } else if (data.truncated) {
-        setMessage(`Queued ${data.queued.toLocaleString()} companies (the limit per request is ${data.cap.toLocaleString()}). Narrow the filter to queue the rest.`);
+        setMessage(tx("app.companies.queued-capped", "Queued {n} companies (the limit per request is {cap}). Narrow the filter to queue the rest.").replace("{n}", data.queued.toLocaleString()).replace("{cap}", data.cap.toLocaleString()));
       } else {
         setMessage(
           data.queued + data.alreadyQueued === 0
-            ? "Nothing to queue: the remaining companies have no officer data available from Companies House."
-            : `Queued ${data.queued.toLocaleString()} companies${data.alreadyQueued ? ` (${data.alreadyQueued.toLocaleString()} were already queued)` : ""}. Results update as officer data arrives.`
+            ? tx("app.companies.nothing-to-queue-the-remaining-companies", "Nothing to queue: the remaining companies have no officer data available from Companies House.")
+            : tx("app.companies.queued", "Queued {n} companies{already}. Results update as officer data arrives.").replace("{n}", data.queued.toLocaleString()).replace("{already}", data.alreadyQueued ? tx("app.companies.already-queued", " ({n} were already queued)").replace("{n}", data.alreadyQueued.toLocaleString()) : "")
         );
       }
     } finally {
@@ -68,14 +69,14 @@ export function OfficerCoverageNotice({
           )}
         </p>
         <p className="mt-0.5 text-xs text-slate-500">
-          Director filters only evaluate companies with confirmed officer data. Unfetched or unavailable companies are never counted as zero directors, so this
-          result is {summary.unknown > 0 ? "not complete" : "complete for the companies we can evaluate"}.
+          {tx("app.companies.director-filter-note", "Director filters only evaluate companies with confirmed officer data. Unfetched or unavailable companies are never counted as zero directors, so this result is")}{" "}
+          {summary.unknown > 0 ? tx("app.companies.not-complete", "not complete") : tx("app.companies.complete-evaluable", "complete for the companies we can evaluate")}.
         </p>
         {message && <p className="mt-1 text-xs text-slate-600">{message}</p>}
       </div>
       {summary.unknown > 0 && (
         <Button variant="outline" size="sm" onClick={enqueue} disabled={busy}>
-          {busy ? "Queueing…" : "Fetch officer data for these companies"}
+          {busy ? tx("app.companies.queueing", "Queueing…") : tx("app.companies.fetch-officer-data-for-these-companies", "Fetch officer data for these companies")}
         </Button>
       )}
     </div>

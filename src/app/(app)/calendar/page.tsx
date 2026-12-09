@@ -6,8 +6,11 @@ import { can } from "@/lib/auth/permissions";
 import { appTimezone, dayKey } from "@/lib/staff/periods";
 import { PageHero, HeroChip } from "@/components/admin/AdminUi";
 import { CalendarClient } from "./CalendarClient";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Calendar" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.calendar", "Calendar") };
+}
 
 export default async function CalendarPage() {
   const session = await requirePermission("calendar.use");
@@ -31,12 +34,12 @@ export default async function CalendarPage() {
         icon={CalendarDays}
         accent="blue"
         compact
-        eyebrow="Follow-ups"
-        title="Calendar & follow-ups"
-        description="Everything you've scheduled to chase, plus work assigned to you, in one place."
+        eyebrow={tx("app.calendar.follow-ups", "Follow-ups")}
+        title={tx("app.calendar.calendar-follow-ups", "Calendar & follow-ups")}
+        description={tx("app.calendar.everything-you-ve-scheduled-to-chase", "Everything you've scheduled to chase, plus work assigned to you, in one place.")}
       >
-        <HeroChip label="Overdue" value={overdue.toLocaleString()} dot={overdue > 0 ? "red" : "green"} />
-        <HeroChip label="Upcoming" value={upcoming.toLocaleString()} />
+        <HeroChip label={tx("app.calendar.overdue", "Overdue")} value={overdue.toLocaleString()} dot={overdue > 0 ? "red" : "green"} />
+        <HeroChip label={tx("app.calendar.upcoming", "Upcoming")} value={upcoming.toLocaleString()} />
       </PageHero>
       <CalendarClient todayKey={todayKey} />
     </div>

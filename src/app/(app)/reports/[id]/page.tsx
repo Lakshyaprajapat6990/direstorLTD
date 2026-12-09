@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/data/format";
 import { autoRefreshState, autoRefreshText } from "@/lib/reports/autoRefresh";
 import { ReportResultsClient } from "./ReportResultsClient";
 import { loadReportColumns, parseReportSort } from "@/lib/columns/store";
+import { tx } from "@/lib/text/t";
 
 export default async function ReportDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -26,12 +27,12 @@ export default async function ReportDetailPage({ params, searchParams }: { param
   return (
     <div className="space-y-4">
       <Link href="/reports" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700 print:hidden">
-        <ChevronLeft className="h-4 w-4" /> Back to reports
+        <ChevronLeft className="h-4 w-4" /> {tx("app.reports.back-to-reports", "Back to reports")}
       </Link>
 
       {saved && (
         <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800 print:hidden">
-          {saved === "updated" ? "Report updated successfully." : "Report saved successfully."} It now appears in your report archive.
+          {saved === "updated" ? tx("app.reports.report-updated-successfully", "Report updated successfully.") : tx("app.reports.report-saved-successfully", "Report saved successfully.")} It now appears in your report archive.
         </div>
       )}
 
@@ -41,27 +42,27 @@ export default async function ReportDetailPage({ params, searchParams }: { param
         {report.description && <p className="text-sm text-slate-500">{report.description}</p>}
         <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-1 text-xs">
           <div>
-            <dt className="text-slate-400">Daily refresh</dt>
+            <dt className="text-slate-400">{tx("app.reports.daily-refresh", "Daily refresh")}</dt>
             <dd className={report.dailyRefresh ? "font-semibold text-emerald-700" : "font-semibold text-slate-500"}>{report.dailyRefresh ? "ON" : "OFF"}</dd>
           </div>
           <div>
-            <dt className="text-slate-400">Last automatic daily update</dt>
+            <dt className="text-slate-400">{tx("app.reports.last-automatic-daily-update", "Last automatic daily update")}</dt>
             <dd className="font-medium text-slate-700">
               {autoRefreshText(autoRefresh, formatDate)}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-400">Results last computed</dt>
+            <dt className="text-slate-400">{tx("app.reports.results-last-computed", "Results last computed")}</dt>
             <dd className="font-medium text-slate-700">{formatDate(report.lastRunAt)}</dd>
           </div>
         </dl>
         {report.dailyRefresh && (
-          <p className="mt-1 text-xs text-slate-400">This report automatically updates from the live company data every day.</p>
+          <p className="mt-1 text-xs text-slate-400">{tx("app.reports.this-report-automatically-updates-from-the", "This report automatically updates from the live company data every day.")}</p>
         )}
       </div>
         {report.ownerId === session.userId && can(session, "reports.edit") && (
           <LinkButton href={`/reports/${report.id}/edit`} size="sm" variant="outline" className="print:hidden">
-            <Pencil className="h-4 w-4" /> Edit report
+            <Pencil className="h-4 w-4" /> {tx("app.reports.edit-report", "Edit report")}
           </LinkButton>
         )}
       </div>

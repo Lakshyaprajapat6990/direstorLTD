@@ -18,6 +18,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { tx } from "@/lib/text/t";
 
 export interface NavItem {
   href: string;
@@ -35,21 +36,21 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/companies", label: "UK Companies", icon: Building2, anyPermission: ["companies.view"] },
-  { href: "/companies/advanced", label: "Advanced Search", icon: ListFilter, anyPermission: ["companies.advancedSearch"] },
-  { href: "/reports/new", label: "Report Builder", icon: FileSearch, anyPermission: ["reports.create"] },
-  { href: "/reports", label: "Saved Reports", icon: BookMarked, anyPermission: ["reports.viewOwn"] },
-  { href: "/watches", label: "Watches", icon: Star, anyPermission: ["crm.manage"] },
-  { href: "/saved", label: "Saved", icon: Bookmark, anyPermission: ["crm.manage"] },
-  { href: "/red-flags", label: "Red flags", icon: Flag, anyPermission: ["crm.manage"] },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays, anyPermission: ["calendar.use"] },
-  { href: "/work", label: "My work", icon: Briefcase, anyPermission: ["work.assigned", "timesheets.submit"] },
-  { href: "/trash", label: "Trash", icon: Trash2, anyPermission: ["crm.manage"] },
-  { href: "/users", label: "Users", icon: Users, minRole: "ADMIN", anyPermission: ["staff.manage"], secondary: true },
-  { href: "/admin/staff", label: "Team", icon: UsersRound, minRole: "ADMIN", hideForRole: "SUPER_ADMIN", anyPermission: ["staff.view", "staff.activity", "timesheets.approve"], secondary: true },
-  { href: "/admin", label: "Super Admin", icon: ShieldCheck, minRole: "SUPER_ADMIN", secondary: true },
-  { href: "/settings", label: "Settings", icon: Settings, secondary: true },
+  { href: "/dashboard", get label() { return tx("app.nav.dashboard", "Dashboard"); }, icon: LayoutDashboard },
+  { href: "/companies", get label() { return tx("app.nav.uk-companies", "UK Companies"); }, icon: Building2, anyPermission: ["companies.view"] },
+  { href: "/companies/advanced", get label() { return tx("app.nav.advanced-search", "Advanced Search"); }, icon: ListFilter, anyPermission: ["companies.advancedSearch"] },
+  { href: "/reports/new", get label() { return tx("app.nav.report-builder", "Report Builder"); }, icon: FileSearch, anyPermission: ["reports.create"] },
+  { href: "/reports", get label() { return tx("app.nav.saved-reports", "Saved Reports"); }, icon: BookMarked, anyPermission: ["reports.viewOwn"] },
+  { href: "/watches", get label() { return tx("app.nav.watches", "Watches"); }, icon: Star, anyPermission: ["crm.manage"] },
+  { href: "/saved", get label() { return tx("app.nav.saved", "Saved"); }, icon: Bookmark, anyPermission: ["crm.manage"] },
+  { href: "/red-flags", get label() { return tx("app.nav.red-flags", "Red flags"); }, icon: Flag, anyPermission: ["crm.manage"] },
+  { href: "/calendar", get label() { return tx("app.nav.calendar", "Calendar"); }, icon: CalendarDays, anyPermission: ["calendar.use"] },
+  { href: "/work", get label() { return tx("app.nav.my-work", "My work"); }, icon: Briefcase, anyPermission: ["work.assigned", "timesheets.submit"] },
+  { href: "/trash", get label() { return tx("app.nav.trash", "Trash"); }, icon: Trash2, anyPermission: ["crm.manage"] },
+  { href: "/users", get label() { return tx("app.nav.users", "Users"); }, icon: Users, minRole: "ADMIN", anyPermission: ["staff.manage"], secondary: true },
+  { href: "/admin/staff", get label() { return tx("app.nav.team", "Team"); }, icon: UsersRound, minRole: "ADMIN", hideForRole: "SUPER_ADMIN", anyPermission: ["staff.view", "staff.activity", "timesheets.approve"], secondary: true },
+  { href: "/admin", get label() { return tx("app.nav.super-admin", "Super Admin"); }, icon: ShieldCheck, minRole: "SUPER_ADMIN", secondary: true },
+  { href: "/settings", get label() { return tx("app.nav.settings", "Settings"); }, icon: Settings, secondary: true },
 ];
 
 // Several nav items share a route prefix (e.g. /reports and /reports/new),

@@ -2,6 +2,7 @@
 
 import { Building2, MapPin, Users, FileText, Bookmark, SlidersHorizontal, ArrowRight, type LucideIcon } from "lucide-react";
 import { COMPANY_FILTER_FIELDS, OPERATOR_LABELS } from "@/lib/filters/fields";
+import { groupLabel } from "@/lib/filters/fields";
 import type { FilterFieldDef, FilterGroupNode, Operator } from "@/lib/filters/types";
 import {
   clearFields,
@@ -16,6 +17,7 @@ import {
   setText,
 } from "@/lib/filters/criteria";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // ONE compact filter workspace: every real field in COMPANY_FILTER_FIELDS, grouped by its registry group and laid
 // out as a dense divider grid (option checkboxes in columns, from-to date/number controls on one line, flags in
@@ -63,7 +65,7 @@ function EnumField({ field, root, onChange }: Props) {
             onClick={() => onChange(setChecked(root, field.key, options.map((o) => o.value)))}
             className="rounded px-1.5 py-0.5 font-semibold text-indigo-600 hover:bg-indigo-50"
           >
-            Select all
+            {tx("app.search.select-all", "Select all")}
           </button>
           <span className="text-slate-300">|</span>
           <button
@@ -72,7 +74,7 @@ function EnumField({ field, root, onChange }: Props) {
             disabled={checked.length === 0}
             className="rounded px-1.5 py-0.5 font-semibold text-slate-500 hover:bg-slate-100 disabled:opacity-40"
           >
-            Clear all
+            {tx("app.search.clear-all", "Clear all")}
           </button>
         </span>
       </div>
@@ -123,7 +125,7 @@ function BoolField({ field, root, onChange }: Props) {
               onClick={() => onChange(setBool(root, field.key, s))}
               className={cn("px-1.5 py-px", state === s ? "bg-indigo-600 text-white" : "bg-white text-slate-500 hover:bg-slate-50")}
             >
-              {s === "yes" ? "Yes" : "No"}
+              {s === "yes" ? tx("app.search.yes", "Yes") : tx("app.search.no", "No")}
             </button>
           ))}
         </span>
@@ -140,7 +142,7 @@ function RangeField({ field, root, onChange }: Props) {
       <span className={labelClass}>{field.label}</span>
       {r.custom ? (
         <p className="rounded-md border border-dashed border-slate-300 bg-slate-50 px-2 py-1.5 text-[11px] text-slate-500">
-          Custom condition set — edit it in the logic builder below.
+          {tx("app.search.custom-condition-set-edit-it-in", "Custom condition set — edit it in the logic builder below.")}
         </p>
       ) : (
         <div className="@container">
@@ -150,7 +152,7 @@ function RangeField({ field, root, onChange }: Props) {
             min={isDate ? undefined : 0}
             inputMode={isDate ? undefined : "numeric"}
             aria-label={isDate ? `${field.label} from` : `${field.label} minimum`}
-            placeholder={isDate ? undefined : "Min"}
+            placeholder={isDate ? undefined : tx("app.search.min", "Min")}
             value={r.from}
             onChange={(e) => onChange(setRange(root, field.key, e.target.value, r.to))}
             className={cn(inputClass, isDate && "px-1.5")}
@@ -161,7 +163,7 @@ function RangeField({ field, root, onChange }: Props) {
             min={isDate ? undefined : 0}
             inputMode={isDate ? undefined : "numeric"}
             aria-label={isDate ? `${field.label} to` : `${field.label} maximum`}
-            placeholder={isDate ? undefined : "Max"}
+            placeholder={isDate ? undefined : tx("app.search.max", "Max")}
             value={r.to}
             onChange={(e) => onChange(setRange(root, field.key, r.from, e.target.value))}
             className={cn(inputClass, isDate && "px-1.5")}
@@ -181,7 +183,7 @@ function TextField({ field, root, onChange }: Props) {
       <div className="flex items-center gap-1.5">
         {field.operators.length > 1 ? (
           <select
-            aria-label={`${field.label} match type`}
+            aria-label={tx("app.search.1-match-type", "{1} match type").replace("{1}", String(field.label))}
             value={t.operator}
             onChange={(e) => onChange(setText(root, field.key, e.target.value as Operator, t.value))}
             className={cn(inputClass, "w-[6.75rem]! flex-none px-1")}
@@ -198,7 +200,7 @@ function TextField({ field, root, onChange }: Props) {
         <input
           type="text"
           aria-label={field.label}
-          placeholder={field.placeholder ?? "Enter value"}
+          placeholder={field.placeholder ?? tx("app.search.enter-value", "Enter value")}
           value={t.value}
           onChange={(e) => onChange(setText(root, field.key, t.operator, e.target.value))}
           className={inputClass}
@@ -222,7 +224,7 @@ function GroupCell({ group, fields, filter, onChange }: { group: string; fields:
 
   return (
     <section
-      aria-label={`${group} criteria`}
+      aria-label={tx("app.search.group-criteria-aria", "{group} criteria").replace("{group}", groupLabel(group))}
       className={cn("min-w-0 border-r border-b border-slate-200 bg-white p-4", enums.length > 0 && "col-span-full")}
     >
       <header className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -230,7 +232,7 @@ function GroupCell({ group, fields, filter, onChange }: { group: string; fields:
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-600 text-white">
             <Icon className="h-3.5 w-3.5" />
           </span>
-          {group}
+          {groupLabel(group)}
           {activeCount > 0 && <span className="rounded-full bg-indigo-100 px-1.5 py-px text-[10px] font-semibold text-indigo-700">{activeCount} active</span>}
         </h4>
         <button
@@ -239,7 +241,7 @@ function GroupCell({ group, fields, filter, onChange }: { group: string; fields:
           disabled={activeCount === 0}
           className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 disabled:opacity-40"
         >
-          Clear
+          {tx("app.search.clear", "Clear")}
         </button>
       </header>
       <div className="flex flex-wrap gap-x-6 gap-y-4">

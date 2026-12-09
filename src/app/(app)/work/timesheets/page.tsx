@@ -8,8 +8,11 @@ import { TIMESHEET_STATUS_LABEL } from "@/lib/staff/timesheet";
 import { PageHero, SectionCard, StatusPill } from "@/components/admin/AdminUi";
 import { WorkTabs } from "@/components/staff/WorkTabs";
 import { TimesheetForm } from "@/components/staff/WorkClients";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "My timesheets" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.my-timesheets", "My timesheets") };
+}
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -21,24 +24,24 @@ export default async function MyTimesheetsPage() {
   return (
     <div className="space-y-6">
       <WorkTabs active="timesheets" viewer={session} />
-      <PageHero icon={Clock} eyebrow="My work" title="My timesheets" description="Tell your supervisor how long you worked each day. They approve the hours; nothing is approved or paid automatically." compact accent="emerald" />
+      <PageHero icon={Clock} eyebrow={tx("app.work.my-work", "My work")} title={tx("app.work.my-timesheets", "My timesheets")} description="Tell your supervisor how long you worked each day. They approve the hours; nothing is approved or paid automatically." compact accent="emerald" />
 
-      <SectionCard icon={Clock} tone="indigo" title="Submit hours" description="One entry per day. A rejected or returned day can be corrected and sent again; an approved day can only be amended by your supervisor.">
+      <SectionCard icon={Clock} tone="indigo" title={tx("app.work.submit-hours", "Submit hours")} description="One entry per day. A rejected or returned day can be corrected and sent again; an approved day can only be amended by your supervisor.">
         <div className="p-5">
           <TimesheetForm today={today} minDate={addDays(today, -62)} />
         </div>
       </SectionCard>
 
-      <SectionCard icon={Clock} tone="slate" title="Your submissions" description="Last 31 entries.">
+      <SectionCard icon={Clock} tone="slate" title={tx("app.work.your-submissions", "Your submissions")} description={tx("app.work.last-31-entries", "Last 31 entries.")}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="border-b border-slate-100 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-2 font-semibold">Day</th>
-                <th className="px-3 py-2 text-right font-semibold">You claimed</th>
-                <th className="px-3 py-2 text-right font-semibold">Approved</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
-                <th className="px-3 py-2 font-semibold">Supervisor note</th>
+                <th className="px-5 py-2 font-semibold">{tx("app.work.day", "Day")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.work.you-claimed", "You claimed")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.work.approved", "Approved")}</th>
+                <th className="px-3 py-2 font-semibold">{tx("app.work.status", "Status")}</th>
+                <th className="px-3 py-2 font-semibold">{tx("app.work.supervisor-note", "Supervisor note")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -56,7 +59,7 @@ export default async function MyTimesheetsPage() {
               {sheets.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-5 py-4 text-sm text-slate-400">
-                    No timesheets yet.
+                    {tx("app.work.no-timesheets-yet", "No timesheets yet.")}
                   </td>
                 </tr>
               )}

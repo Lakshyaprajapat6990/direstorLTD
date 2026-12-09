@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import type { InputHTMLAttributes, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -14,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     />
   )
 );
-Input.displayName = "Input";
+Input.displayName = tx("app.common.input", "Input");
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
@@ -30,7 +31,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     </select>
   )
 );
-Select.displayName = "Select";
+Select.displayName = tx("app.common.select", "Select");
 
 export function Label({ children, className }: { children: React.ReactNode; className?: string }) {
   return <label className={cn("mb-1.5 block text-xs font-medium text-slate-700", className)}>{children}</label>;

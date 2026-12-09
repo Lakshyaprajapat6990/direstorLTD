@@ -12,6 +12,7 @@ import { can } from "@/lib/auth/permissions";
 import { filterAccessResponse, redactDirectorFields } from "@/lib/auth/access";
 import { logActivity } from "@/lib/activity";
 import { prefetchSearchResults } from "@/lib/companies-house/officerTriggers";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({
   filter: z.unknown().optional(),
@@ -26,12 +27,12 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "companies.view");
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const { filter, q, namePrefix, page, pageSize, sortField, sortDir, scope } = parsed.data;
 

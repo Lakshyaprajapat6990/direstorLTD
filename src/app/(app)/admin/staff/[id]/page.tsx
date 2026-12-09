@@ -23,12 +23,15 @@ import { StaffAdminControls } from "@/components/staff/StaffAdminControls";
 import { AssignWorkForm } from "@/components/staff/AssignWorkForm";
 import { Badge } from "@/components/ui/Badge";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Staff profile" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.staff-profile", "Staff profile") };
+}
 
 type SP = { period?: string; anchor?: string; from?: string; to?: string; cat?: string; session?: string; page?: string };
 const PAGE_SIZE = 25;
-const ROLE_LABEL = { USER: "User", ADMIN: "Admin", SUPER_ADMIN: "Super Admin", CUSTOMER: "Customer" } as const;
+const ROLE_LABEL = { get USER() { return tx("app.admin.user", "User"); }, get ADMIN() { return tx("app.admin.admin", "Admin"); }, get SUPER_ADMIN() { return tx("app.admin.super-admin", "Super Admin"); }, get CUSTOMER() { return tx("app.admin.customer", "Customer"); } } as const;
 
 const fmt = (d: Date | null | undefined, tz: string) =>
   d ? d.toLocaleString("en-GB", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
@@ -126,18 +129,18 @@ export default async function StaffProfilePage({ params, searchParams }: { param
     <div className="space-y-6">
       <AdminTabs active="staff" viewer={session} />
       <Link href="/admin/staff" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-        <ChevronLeft className="h-4 w-4" /> All staff
+        <ChevronLeft className="h-4 w-4" /> {tx("app.admin.all-staff", "All staff")}
       </Link>
 
       <PageHero icon={UserCog} eyebrow={ROLE_LABEL[targetRole]} title={user.name} description={user.email} compact>
         <PresenceBadge status={presence.status} />
-        <span className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-100 ring-1 ring-white/10">{user.active ? "Account active" : "Account inactive"}</span>
+        <span className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-100 ring-1 ring-white/10">{user.active ? tx("app.admin.account-active", "Account active") : tx("app.admin.account-inactive", "Account inactive")}</span>
         <span className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-100 ring-1 ring-white/10">Last login: {fmt(user.lastLoginAt, tz)}</span>
         {user.manager && <span className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-100 ring-1 ring-white/10">Supervisor: {user.manager.name}</span>}
       </PageHero>
 
       {can(session, "staff.manage") && (
-        <SectionCard icon={UserCog} tone="violet" title="Account and permissions" description={session.role === "SUPER_ADMIN" ? "Changes are checked on the server and recorded in the audit trail." : "You can activate or deactivate this account and end its sessions."}>
+        <SectionCard icon={UserCog} tone="violet" title={tx("app.admin.account-and-permissions", "Account and permissions")} description={session.role === "SUPER_ADMIN" ? tx("app.admin.changes-are-checked-on-the-server", "Changes are checked on the server and recorded in the audit trail.") : tx("app.admin.you-can-activate-or-deactivate-this", "You can activate or deactivate this account and end its sessions.")}>
           <div className="p-5">
             <StaffAdminControls
               user={{ id: user.id, name: user.name, role: targetRole, active: user.active, managerId: user.managerId, hourlyRateMinor: user.hourlyRateMinor, rateCurrency: user.rateCurrency }}
@@ -157,44 +160,44 @@ export default async function StaffProfilePage({ params, searchParams }: { param
           {periodError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{periodError} Showing the current week instead.</p>}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricTile label="Recorded actions" value={(s?.meaningfulActions ?? 0).toLocaleString()} icon={Activity} tone="blue" hint="searches, CRM, reports, exports" />
-            <MetricTile label="Companies worked" value={(s?.companiesWorked ?? 0).toLocaleString()} icon={Briefcase} tone="violet" hint="with a recorded action" />
-            <MetricTile label="Contacts logged" value={(s?.contactsLogged ?? 0).toLocaleString()} icon={PhoneCall} tone="emerald" hint={`${s?.contactsReached ?? 0} reached a person`} />
-            <MetricTile label="Session time" value={formatDuration(s?.sessionMs ?? 0)} icon={Clock} tone="amber" hint={`${s?.sessions ?? 0} session${s?.sessions === 1 ? "" : "s"} · not verified working time`} />
+            <MetricTile label={tx("app.admin.recorded-actions", "Recorded actions")} value={(s?.meaningfulActions ?? 0).toLocaleString()} icon={Activity} tone="blue" hint={tx("app.admin.searches-crm-reports-exports", "searches, CRM, reports, exports")} />
+            <MetricTile label={tx("app.admin.companies-worked", "Companies worked")} value={(s?.companiesWorked ?? 0).toLocaleString()} icon={Briefcase} tone="violet" hint={tx("app.admin.with-a-recorded-action", "with a recorded action")} />
+            <MetricTile label={tx("app.admin.contacts-logged", "Contacts logged")} value={(s?.contactsLogged ?? 0).toLocaleString()} icon={PhoneCall} tone="emerald" hint={`${s?.contactsReached ?? 0} reached a person`} />
+            <MetricTile label={tx("app.admin.session-time", "Session time")} value={formatDuration(s?.sessionMs ?? 0)} icon={Clock} tone="amber" hint={tx("app.admin.1-session-2-not-verified-working", "{1} session{2} · not verified working time").replace("{1}", String(s?.sessions ?? 0)).replace("{2}", String(s?.sessions === 1 ? "" : "s"))} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricTile label="Reports created" value={(s?.reportsCreated ?? 0).toLocaleString()} icon={FileText} tone="amber" />
-            <MetricTile label="Exports" value={(s?.exports ?? 0).toLocaleString()} icon={FileText} tone="slate" hint="CSV, PDF and Word" />
-            <MetricTile label="Follow-ups" value={`${s?.followUpsDone ?? 0} / ${s?.followUpsCreated ?? 0}`} icon={ClipboardList} tone="indigo" hint="completed / created" />
-            <MetricTile label="Assigned work done" value={(s?.assignmentsCompleted ?? 0).toLocaleString()} icon={ShieldCheck} tone="emerald" hint={`${s?.failedLogins ?? 0} failed sign-ins`} />
+            <MetricTile label={tx("app.admin.reports-created", "Reports created")} value={(s?.reportsCreated ?? 0).toLocaleString()} icon={FileText} tone="amber" />
+            <MetricTile label={tx("app.admin.exports", "Exports")} value={(s?.exports ?? 0).toLocaleString()} icon={FileText} tone="slate" hint={tx("app.admin.csv-pdf-and-word", "CSV, PDF and Word")} />
+            <MetricTile label={tx("app.admin.follow-ups", "Follow-ups")} value={`${s?.followUpsDone ?? 0} / ${s?.followUpsCreated ?? 0}`} icon={ClipboardList} tone="indigo" hint={tx("app.admin.completed-created", "completed / created")} />
+            <MetricTile label={tx("app.admin.assigned-work-done", "Assigned work done")} value={(s?.assignmentsCompleted ?? 0).toLocaleString()} icon={ShieldCheck} tone="emerald" hint={tx("app.admin.1-failed-sign-ins", "{1} failed sign-ins").replace("{1}", String(s?.failedLogins ?? 0))} />
           </div>
 
           {hoursSummary && (
-            <SectionCard icon={Clock} tone="emerald" title="Hours and pay (timesheets)" description={`${period.label} · by work date. Claimed, approved and calculated pay are separate from session time above, which is not working time.`}>
+            <SectionCard icon={Clock} tone="emerald" title={tx("app.admin.hours-and-pay-timesheets", "Hours and pay (timesheets)")} description={tx("app.admin.1-by-work-date-claimed-approved", "{1} · by work date. Claimed, approved and calculated pay are separate from session time above, which is not working time.").replace("{1}", String(period.label))}>
               <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-                <MetricTile label="Claimed" value={formatHours(hoursSummary.claimed)} icon={Clock} tone="slate" hint={`${formatHours(hoursSummary.pending)} waiting · ${formatHours(hoursSummary.notPayable)} rejected/returned`} />
-                <MetricTile label="Approved hours" value={formatHours(hoursSummary.approved)} icon={ShieldCheck} tone="emerald" hint="the only hours that reach pay" />
-                <MetricTile label="Hourly rate now" value={hasRate ? formatMoney(user.hourlyRateMinor!, user.rateCurrency) : "Not set"} icon={Briefcase} tone="indigo" hint="past approvals keep the rate they were approved at" />
-                <MetricTile label="Calculated pay" value={hoursSummary.pay.byCurrency.length ? hoursSummary.pay.byCurrency.map((t) => formatMoney(t.amountMinor, t.currency)).join(" + ") : "—"} icon={FileText} tone="amber" hint={hoursSummary.pay.unratedMinutes ? `${formatHours(hoursSummary.pay.unratedMinutes)} approved without a rate` : "estimate from approved hours, not a payment"} />
+                <MetricTile label={tx("app.admin.claimed", "Claimed")} value={formatHours(hoursSummary.claimed)} icon={Clock} tone="slate" hint={`${formatHours(hoursSummary.pending)} waiting · ${formatHours(hoursSummary.notPayable)} rejected/returned`} />
+                <MetricTile label={tx("app.admin.approved-hours", "Approved hours")} value={formatHours(hoursSummary.approved)} icon={ShieldCheck} tone="emerald" hint={tx("app.admin.the-only-hours-that-reach-pay", "the only hours that reach pay")} />
+                <MetricTile label={tx("app.admin.hourly-rate-now", "Hourly rate now")} value={hasRate ? formatMoney(user.hourlyRateMinor!, user.rateCurrency) : tx("app.admin.not-set", "Not set")} icon={Briefcase} tone="indigo" hint={tx("app.admin.past-approvals-keep-the-rate-they", "past approvals keep the rate they were approved at")} />
+                <MetricTile label={tx("app.admin.calculated-pay", "Calculated pay")} value={hoursSummary.pay.byCurrency.length ? hoursSummary.pay.byCurrency.map((t) => formatMoney(t.amountMinor, t.currency)).join(" + ") : "—"} icon={FileText} tone="amber" hint={hoursSummary.pay.unratedMinutes ? tx("app.admin.1-approved-without-a-rate", "{1} approved without a rate").replace("{1}", String(formatHours(hoursSummary.pay.unratedMinutes))) : "estimate from approved hours, not a payment"} />
               </div>
             </SectionCard>
           )}
 
-          <SectionCard icon={Activity} tone="blue" title="Recorded actions per day" description={`${period.label} · ${period.tz}`}>
+          <SectionCard icon={Activity} tone="blue" title={tx("app.admin.recorded-actions-per-day", "Recorded actions per day")} description={`${period.label} · ${period.tz}`}>
             <div className="p-5">{series && <DailyChart points={series} label={`Recorded actions per day for ${user.name}, ${period.label}`} />}</div>
           </SectionCard>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <SectionCard icon={LogIn} tone="slate" title="Sessions" description="Latest 15. Duration is elapsed session time, not working time. A missing sign-out time is never guessed; last seen and sign-out are shown separately.">
+            <SectionCard icon={LogIn} tone="slate" title={tx("app.admin.sessions", "Sessions")} description="Latest 15. Duration is elapsed session time, not working time. A missing sign-out time is never guessed; last seen and sign-out are shown separately.">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead className="border-b border-slate-100 text-[11px] uppercase tracking-wide text-slate-500">
                     <tr>
-                      <th className="px-4 py-2 font-semibold">Started</th>
-                      <th className="px-4 py-2 font-semibold">Ended / last seen</th>
-                      <th className="px-4 py-2 font-semibold">Duration</th>
-                      <th className="px-4 py-2 font-semibold">State</th>
-                      <th className="px-4 py-2 text-right font-semibold">Actions</th>
+                      <th className="px-4 py-2 font-semibold">{tx("app.admin.started", "Started")}</th>
+                      <th className="px-4 py-2 font-semibold">{tx("app.admin.ended-last-seen", "Ended / last seen")}</th>
+                      <th className="px-4 py-2 font-semibold">{tx("app.admin.duration", "Duration")}</th>
+                      <th className="px-4 py-2 font-semibold">{tx("app.admin.state", "State")}</th>
+                      <th className="px-4 py-2 text-right font-semibold">{tx("app.admin.actions", "Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -217,7 +220,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                             {(() => {
                               const quiet = quietBeforeSignOutMs(x);
                               return quiet !== null && quiet > sessionThresholds().idleMs ? (
-                                <div className="text-[11px] font-medium text-amber-700" title="The session stayed open after the last recorded contact. The time in between is elapsed session time, not evidence of work.">
+                                <div className="text-[11px] font-medium text-amber-700" title={tx("app.admin.the-session-stayed-open-after-the", "The session stayed open after the last recorded contact. The time in between is elapsed session time, not evidence of work.")}>
                                   open {formatDuration(quiet)} with nothing recorded before sign-out
                                 </div>
                               ) : null;
@@ -225,7 +228,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                           </td>
                           <td className="px-4 py-2 tabular-nums text-slate-700">
                             {formatDuration(sessionDurationMs(x))}
-                            {(!x.endedAt || (x.endReason && x.endReason !== "logout")) && <span className="ml-1 text-[11px] text-slate-400">to last seen</span>}
+                            {(!x.endedAt || (x.endReason && x.endReason !== "logout")) && <span className="ml-1 text-[11px] text-slate-400">{tx("app.admin.to-last-seen", "to last seen")}</span>}
                           </td>
                           <td className="px-4 py-2">
                             <StatusPill tone={st === "active" ? "green" : st === "idle" ? "amber" : "slate"}>{SESSION_STATUS_LABEL[st]}</StatusPill>
@@ -250,7 +253,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
               </div>
             </SectionCard>
 
-            <SectionCard icon={Briefcase} tone="violet" title="Companies worked on" description={`Most recorded activity in ${period.label}`}>
+            <SectionCard icon={Briefcase} tone="violet" title={tx("app.admin.companies-worked-on", "Companies worked on")} description={tx("app.admin.most-recorded-activity-in-1", "Most recorded activity in {1}").replace("{1}", String(period.label))}>
               <ul className="divide-y divide-slate-100">
                 {worked.map((w) => {
                   const c = nameOf.get(w.companyId);
@@ -258,7 +261,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                     <li key={w.companyId} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
                       <span className="min-w-0">
                         <Link href={`/companies/${w.companyId}`} className="font-medium text-slate-900 hover:text-indigo-600">
-                          {c?.name ?? "Company"}
+                          {c?.name ?? tx("app.admin.company", "Company")}
                         </Link>
                         {c && <span className="ml-2 font-mono text-xs text-slate-400">{c.companyNumber}</span>}
                       </span>
@@ -266,12 +269,12 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                     </li>
                   );
                 })}
-                {worked.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">No company activity recorded in this period.</li>}
+                {worked.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.no-company-activity-recorded-in-this", "No company activity recorded in this period.")}</li>}
               </ul>
             </SectionCard>
           </div>
 
-          <SectionCard icon={PhoneCall} tone="emerald" title="Recorded contacts" description="Only logged contacts count as contacted. Opening or searching a company does not.">
+          <SectionCard icon={PhoneCall} tone="emerald" title={tx("app.admin.recorded-contacts", "Recorded contacts")} description={tx("app.admin.only-logged-contacts-count-as-contacted", "Only logged contacts count as contacted. Opening or searching a company does not.")}>
             <ul className="divide-y divide-slate-100">
               {contacts.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-sm">
@@ -286,16 +289,16 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                   <span className="text-xs text-slate-400">{fmt(c.createdAt, tz)}</span>
                 </li>
               ))}
-              {contacts.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">No contacts recorded in this period.</li>}
+              {contacts.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.no-contacts-recorded-in-this-period", "No contacts recorded in this period.")}</li>}
             </ul>
           </SectionCard>
 
           <section id="timeline" className="scroll-mt-24">
-            <SectionCard icon={History} tone="slate" title="Activity timeline" description={`${timelineTotal.toLocaleString()} recorded event${timelineTotal === 1 ? "" : "s"} in ${period.label}${sessionFilter ? " · one session" : ""}`}>
+            <SectionCard icon={History} tone="slate" title={tx("app.admin.activity-timeline", "Activity timeline")} description={tx("app.admin.1-recorded-event-2-in-3", "{1} recorded event{2} in {3}{4}").replace("{1}", String(timelineTotal.toLocaleString())).replace("{2}", String(timelineTotal === 1 ? "" : "s")).replace("{3}", String(period.label)).replace("{4}", String(sessionFilter ? " · one session" : ""))}>
               <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3 text-xs">
-                <span className="font-medium text-slate-500">Show:</span>
+                <span className="font-medium text-slate-500">{tx("app.admin.show", "Show:")}</span>
                 <Link href={q({ cat: undefined, page: undefined })} className={`rounded-full px-2.5 py-1 ${!cat ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                  Everything
+                  {tx("app.admin.everything", "Everything")}
                 </Link>
                 {ACTION_CATEGORY_KEYS.map((k) => (
                   <Link key={k} href={q({ cat: k, page: undefined })} className={`rounded-full px-2.5 py-1 ${cat === k ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
@@ -304,7 +307,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                 ))}
                 {sessionFilter && (
                   <Link href={q({ session: undefined, page: undefined })} className="ml-auto text-indigo-600 hover:underline">
-                    Clear session filter
+                    {tx("app.admin.clear-session-filter", "Clear session filter")}
                   </Link>
                 )}
               </div>
@@ -328,26 +331,26 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                     <span className="text-xs tabular-nums text-slate-400">{fmt(e.createdAt, tz)}</span>
                   </li>
                 ))}
-                {timeline.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">Nothing recorded for these filters.</li>}
+                {timeline.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.nothing-recorded-for-these-filters", "Nothing recorded for these filters.")}</li>}
               </ul>
               <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
                 <span>
                   Page {page} of {pageCount}
                 </span>
                 <span className="flex gap-2">
-                  {page > 1 ? <Link href={q({ page: String(page - 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">Previous</Link> : <span className="px-2 py-1 opacity-40">Previous</span>}
-                  {page < pageCount ? <Link href={q({ page: String(page + 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">Next</Link> : <span className="px-2 py-1 opacity-40">Next</span>}
+                  {page > 1 ? <Link href={q({ page: String(page - 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">{tx("app.admin.previous", "Previous")}</Link> : <span className="px-2 py-1 opacity-40">{tx("app.admin.previous", "Previous")}</span>}
+                  {page < pageCount ? <Link href={q({ page: String(page + 1) })} className="rounded-md px-2 py-1 hover:bg-slate-100">{tx("app.admin.next", "Next")}</Link> : <span className="px-2 py-1 opacity-40">{tx("app.admin.next", "Next")}</span>}
                 </span>
               </div>
             </SectionCard>
           </section>
         </>
       ) : (
-        <EmptyPanel icon={Activity} title="Activity is not available to you" description="Viewing sessions and recorded activity needs the “View staff activity” permission." />
+        <EmptyPanel icon={Activity} title={tx("app.admin.activity-is-not-available-to-you", "Activity is not available to you")} description={tx("app.admin.viewing-sessions-and-recorded-activity-needs", "Viewing sessions and recorded activity needs the “View staff activity” permission.")} />
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard icon={ClipboardList} tone="amber" title="Work queue" description="Companies assigned to this person.">
+        <SectionCard icon={ClipboardList} tone="amber" title={tx("app.admin.work-queue", "Work queue")} description={tx("app.admin.companies-assigned-to-this-person", "Companies assigned to this person.")}>
           {canAssign && (
             <div className="border-b border-slate-100 p-5">
               <AssignWorkForm assigneeId={id} />
@@ -363,17 +366,17 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                   <span className="ml-2 text-xs text-slate-500">by {a.assignedBy.name}{a.dueDate ? ` · due ${a.dueDate.toISOString().slice(0, 10)}` : ""}</span>
                 </span>
                 <StatusPill tone={a.status === "open" ? (a.dueDate && a.dueDate < todayDate ? "red" : "blue") : a.status === "done" ? "green" : "slate"}>
-                  {a.status === "open" && a.dueDate && a.dueDate < todayDate ? "Overdue" : a.status === "open" ? "Open" : a.status === "done" ? "Done" : "Cancelled"}
+                  {a.status === "open" && a.dueDate && a.dueDate < todayDate ? tx("app.admin.overdue", "Overdue") : a.status === "open" ? tx("app.admin.open", "Open") : a.status === "done" ? tx("app.admin.done", "Done") : tx("app.admin.cancelled", "Cancelled")}
                 </StatusPill>
               </li>
             ))}
-            {assignments.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">Nothing assigned yet.</li>}
+            {assignments.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.nothing-assigned-yet", "Nothing assigned yet.")}</li>}
           </ul>
         </SectionCard>
 
         <div className="space-y-6">
           {canActivity && (
-            <SectionCard icon={FileText} tone="amber" title="Reports" description="Most recent saved reports owned by this person.">
+            <SectionCard icon={FileText} tone="amber" title={tx("app.admin.reports", "Reports")} description={tx("app.admin.most-recent-saved-reports-owned-by", "Most recent saved reports owned by this person.")}>
               <ul className="divide-y divide-slate-100">
                 {reports.map((r) => (
                   <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
@@ -387,12 +390,12 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                     <Badge tone="slate">{r.resultCount.toLocaleString()} results</Badge>
                   </li>
                 ))}
-                {reports.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">No reports.</li>}
+                {reports.length === 0 && <li className="px-5 py-4 text-sm text-slate-400">{tx("app.admin.no-reports", "No reports.")}</li>}
               </ul>
             </SectionCard>
           )}
           {can(session, "timesheets.approve") && (
-            <Panel icon={Clock} tone="slate" title="Recent timesheets" right={<Link href="/admin/timesheets" className="text-xs text-indigo-600 hover:underline">Review queue</Link>}>
+            <Panel icon={Clock} tone="slate" title={tx("app.admin.recent-timesheets", "Recent timesheets")} right={<Link href="/admin/timesheets" className="text-xs text-indigo-600 hover:underline">{tx("app.admin.review-queue", "Review queue")}</Link>}>
               {sheets.map((t) => (
                 <StatRow key={t.id} label={`${t.workDate.toISOString().slice(0, 10)} · ${TIMESHEET_STATUS_LABEL[t.status] ?? t.status}`}>
                   {t.status === "approved" && t.approvedMinutes !== null ? (
@@ -405,7 +408,7 @@ export default async function StaffProfilePage({ params, searchParams }: { param
                   )}
                 </StatRow>
               ))}
-              {sheets.length === 0 && <p className="py-2 text-sm text-slate-400">No timesheets.</p>}
+              {sheets.length === 0 && <p className="py-2 text-sm text-slate-400">{tx("app.admin.no-timesheets", "No timesheets.")}</p>}
             </Panel>
           )}
         </div>

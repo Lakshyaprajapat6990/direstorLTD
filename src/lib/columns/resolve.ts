@@ -1,4 +1,5 @@
 import { FIELD_CATALOGUE, defaultEnabled, isSelectable } from "./catalogue";
+import { tx } from "@/lib/text/t";
 
 // Pure rules for column lists. No database, no I/O: everything here is unit-tested.
 
@@ -70,15 +71,15 @@ export type ColumnListResult = { ok: true; columns: string[] } | { ok: false; er
 
 // Strict validation for anything that is going to be SAVED (layouts and personal preferences).
 export function validateColumnList(input: unknown, enabled: ReadonlySet<string>): ColumnListResult {
-  if (!Array.isArray(input) || input.some((k) => typeof k !== "string")) return { ok: false, error: "Columns must be a list of column keys." };
+  if (!Array.isArray(input) || input.some((k) => typeof k !== "string")) return { ok: false, error: tx("app.columns.resolve.columns-must-be-a-list-of", "Columns must be a list of column keys.") };
   const cols = input as string[];
-  if (cols.length === 0) return { ok: false, error: "Choose at least one column." };
-  if (cols.length > MAX_COLUMNS) return { ok: false, error: `Choose at most ${MAX_COLUMNS} columns.` };
-  if (new Set(cols).size !== cols.length) return { ok: false, error: "Each column can only appear once." };
-  if (cols[0] !== LOCKED_FIRST) return { ok: false, error: "The Company column must stay first." };
+  if (cols.length === 0) return { ok: false, error: tx("app.columns.resolve.choose-at-least-one-column", "Choose at least one column.") };
+  if (cols.length > MAX_COLUMNS) return { ok: false, error: tx("app.columns.resolve.choose-at-most-1-columns", "Choose at most {1} columns.").replace("{1}", String(MAX_COLUMNS)) };
+  if (new Set(cols).size !== cols.length) return { ok: false, error: tx("app.columns.resolve.each-column-can-only-appear-once", "Each column can only appear once.") };
+  if (cols[0] !== LOCKED_FIRST) return { ok: false, error: tx("app.columns.resolve.the-company-column-must-stay-first", "The Company column must stay first.") };
   for (const k of cols) {
-    if (!isSelectable(k)) return { ok: false, error: `"${k}" is not an available column.` };
-    if (!enabled.has(k)) return { ok: false, error: `"${k}" is not enabled for users.` };
+    if (!isSelectable(k)) return { ok: false, error: tx("app.columns.resolve.1-is-not-an-available-column", "\"{1}\" is not an available column.").replace("{1}", String(k)) };
+    if (!enabled.has(k)) return { ok: false, error: tx("app.columns.resolve.1-is-not-enabled-for-users", "\"{1}\" is not enabled for users.").replace("{1}", String(k)) };
   }
   return { ok: true, columns: cols };
 }

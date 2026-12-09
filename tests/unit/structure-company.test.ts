@@ -101,5 +101,5 @@ test("the homepage passes the loaded company to the section, and the editor canv
   assert.match(read("src/app/website-preview/page.tsx"), /structure=\{structure\}/);
   assert.match(read("src/app/website-preview/editor/page.tsx"), /structure=\{structure\}/);
   assert.match(read("src/app/website-preview/editor/EditorCanvas.tsx"), /structure=\{structure\}/);
-  assert.match(read("src/components/marketing/HomeView.tsx"), /are not part of the data DIRECTOR\.LTD holds today, so none is shown or implied/);
+  assert.match(read("src/lib/site-content/pages-basic.ts"), /are not part of the data DIRECTOR\.LTD holds today, so none is shown or implied/);
 });

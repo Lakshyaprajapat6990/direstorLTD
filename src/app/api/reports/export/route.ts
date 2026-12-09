@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { exportReportDocument } from "@/lib/reports/exportDocument";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({
   format: z.enum(["pdf", "docx", "xlsx"]),
@@ -19,10 +20,10 @@ const bodySchema = z.object({
 // PDF and Word need the same permission as on a saved report; Excel is a spreadsheet export like CSV.
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
   const { format } = parsed.data;
 
   const denied = denyUnless(session, format === "xlsx" ? "reports.exportCsv" : "reports.exportDocs");
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     requestedSortDir: parsed.data.sortDir ?? null,
     title,
     description: null,
-    subject: "These results",
+    subject: tx("app.api.these-results", "These results"),
     activity: { meta: { name: title, unsaved: true } },
   });
 }

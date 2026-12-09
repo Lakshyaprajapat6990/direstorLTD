@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronDown, Loader2, Pencil } from "lucide-react";
 import { Input, Select } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { DEFAULT_COUNTRY, PROFILE_FIELDS, TITLES, type ProfileErrors, type ProfileField, type ProfileValues } from "@/lib/customer/profile";
+import { tx } from "@/lib/text/t";
 
 const labelClass = "mb-1.5 block text-[12.5px] font-semibold leading-none text-slate-700";
 const controlClass = "h-[38px] rounded-lg py-0 shadow-[0_1px_1px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-400 focus:border-blue-600 disabled:bg-slate-50 disabled:text-slate-500";
@@ -18,26 +19,26 @@ const FIELD_ORDER: ProfileField[] = ["title", "firstName", "middleName", "surnam
 // What each field is called on screen, in the order a customer reads them (the same order as the form).
 const VIEW_ROWS: { group: string; fields: { f: ProfileField; label: string }[] }[] = [
   {
-    group: "About you",
+    get group() { return tx("app.settings.about-you", "About you"); },
     fields: [
-      { f: "title", label: "Title" },
-      { f: "firstName", label: "First name" },
-      { f: "middleName", label: "Middle name" },
-      { f: "surname", label: "Last name" },
-      { f: "businessName", label: "Business name" },
-      { f: "phone", label: "Phone number" },
+      { f: "title", get label() { return tx("app.settings.title", "Title"); } },
+      { f: "firstName", get label() { return tx("app.settings.first-name", "First name"); } },
+      { f: "middleName", get label() { return tx("app.settings.middle-name", "Middle name"); } },
+      { f: "surname", get label() { return tx("app.settings.last-name", "Last name"); } },
+      { f: "businessName", get label() { return tx("app.settings.business-name", "Business name"); } },
+      { f: "phone", get label() { return tx("app.settings.phone-number", "Phone number"); } },
     ],
   },
   {
-    group: "Address",
+    get group() { return tx("app.settings.address", "Address"); },
     fields: [
-      { f: "address1", label: "Address 1" },
-      { f: "address2", label: "Address 2" },
-      { f: "address3", label: "Address 3" },
-      { f: "town", label: "Town" },
-      { f: "state", label: "State / county" },
-      { f: "country", label: "Country" },
-      { f: "postcode", label: "Postcode" },
+      { f: "address1", get label() { return tx("app.settings.address-1", "Address 1"); } },
+      { f: "address2", get label() { return tx("app.settings.address-2", "Address 2"); } },
+      { f: "address3", get label() { return tx("app.settings.address-3", "Address 3"); } },
+      { f: "town", get label() { return tx("app.settings.town", "Town"); } },
+      { f: "state", get label() { return tx("app.settings.state-county", "State / county"); } },
+      { f: "country", get label() { return tx("app.settings.country", "Country"); } },
+      { f: "postcode", get label() { return tx("app.settings.postcode", "Postcode"); } },
     ],
   },
 ];
@@ -105,7 +106,7 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
         setValues(data.values);
         setSavedValues(data.values);
         setErrors({});
-        setSaved(data.smsConsentWithdrawn ? "Your details have been saved. Because the phone number was removed, text-message marketing has been switched off." : "Your details have been saved.");
+        setSaved(data.smsConsentWithdrawn ? tx("app.settings.your-details-have-been-saved-because", "Your details have been saved. Because the phone number was removed, text-message marketing has been switched off.") : tx("app.settings.your-details-have-been-saved", "Your details have been saved."));
         setEditing(false);
         setFocusTarget("edit");
         window.dispatchEvent(new CustomEvent("dl-details-saved", { detail: { hasPhone: !!data.values.phone } }));
@@ -114,10 +115,10 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
         const first = FIELD_ORDER.find((f) => data.fieldErrors[f]);
         if (first) document.getElementById(`details-${first}`)?.focus();
       } else {
-        setFormError(data.error ?? "Your details could not be saved. What you typed is still here, so you can try again.");
+        setFormError(data.error ?? tx("app.settings.your-details-could-not-be-saved", "Your details could not be saved. What you typed is still here, so you can try again."));
       }
     } catch {
-      setFormError("Could not reach the server, so your details were not saved. What you typed is still here, so you can try again.");
+      setFormError(tx("app.settings.could-not-reach-the-server-so", "Could not reach the server, so your details were not saved. What you typed is still here, so you can try again."));
     }
     setSaving(false);
   }
@@ -166,10 +167,10 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className={hasAny ? "flex items-center gap-2 text-sm font-medium text-emerald-700" : "flex items-center gap-2 text-sm font-medium text-slate-500"}>
               {hasAny && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              {hasAny ? "Saved" : "Nothing saved yet"}
+              {hasAny ? tx("app.settings.saved", "Saved") : tx("app.settings.nothing-saved-yet", "Nothing saved yet")}
             </p>
             <Button ref={editRef} type="button" variant="outline" onClick={startEditing} className="h-[38px] w-full sm:w-auto" data-testid="details-edit">
-              <Pencil className="h-4 w-4" aria-hidden="true" /> {hasAny ? "Edit" : "Add details"}
+              <Pencil className="h-4 w-4" aria-hidden="true" /> {hasAny ? tx("app.settings.edit", "Edit") : tx("app.settings.add-details", "Add details")}
             </Button>
           </div>
           {saved && (
@@ -177,7 +178,7 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {saved}
             </p>
           )}
-          {!hasAny && <p className="text-[13px] leading-relaxed text-slate-600">You have not added any details. None is required to use your account.</p>}
+          {!hasAny && <p className="text-[13px] leading-relaxed text-slate-600">{tx("app.settings.you-have-not-added-any-details", "You have not added any details. None is required to use your account.")}</p>}
           {VIEW_ROWS.map((g) => (
             <section key={g.group} aria-label={g.group} className="space-y-3">
               <div className="flex items-center gap-3 pt-1" role="presentation">
@@ -188,7 +189,7 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
                 {g.fields.map(({ f, label }) => (
                   <div key={f} data-field={f} className="min-w-0">
                     <dt className="text-xs font-semibold text-slate-500">{label}</dt>
-                    <dd className={shown(f) ? "mt-0.5 break-words text-sm text-slate-900" : "mt-0.5 text-sm text-slate-400"}>{shown(f) || "Not provided"}</dd>
+                    <dd className={shown(f) ? "mt-0.5 break-words text-sm text-slate-900" : "mt-0.5 text-sm text-slate-400"}>{shown(f) || tx("app.settings.not-provided", "Not provided")}</dd>
                   </div>
                 ))}
               </dl>
@@ -203,7 +204,7 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
     <form onSubmit={submit} noValidate className="p-4 sm:px-6 sm:py-5">
       <div className="mx-auto w-full space-y-4" style={{ maxWidth: FIELD_MAX * 2 + 24 }}>
         <p className="text-[13px] leading-relaxed text-slate-600">
-          None of these details is required to use your account. Add only what you want us to hold. See the <a href="/privacy-policy" className="font-semibold text-indigo-700 underline underline-offset-2 focus-ring">Privacy policy</a>.
+          None of these details is required to use your account. Add only what you want us to hold. See the <a href="/privacy-policy" className="font-semibold text-indigo-700 underline underline-offset-2 focus-ring">{tx("app.settings.privacy-policy", "Privacy policy")}</a>.
         </p>
         {formError && (
           <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -211,48 +212,48 @@ export function CustomerDetailsClient({ initial, countries }: { initial: Profile
           </div>
         )}
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {group("About you")}
-          {wrap("title", "Title", selectBox(
+          {group(tx("app.settings.about-you", "About you"))}
+          {wrap("title", tx("app.settings.title", "Title"), selectBox(
             <Select {...common("title")} className={`${controlClass} appearance-none pr-9`}>
-              <option value="">Not stated</option>
+              <option value="">{tx("app.settings.not-stated", "Not stated")}</option>
               {TITLES.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </Select>
           ))}
-          {wrap("firstName", "First name", <Input type="text" autoComplete="given-name" maxLength={60} {...common("firstName")} />)}
-          {wrap("middleName", "Middle name", <Input type="text" autoComplete="additional-name" maxLength={60} {...common("middleName")} />)}
-          {wrap("surname", "Last name", <Input type="text" autoComplete="family-name" maxLength={80} {...common("surname")} />)}
-          {wrap("businessName", "Business name", <Input type="text" autoComplete="organization" maxLength={120} {...common("businessName")} />)}
-          {wrap("phone", "Phone number", <Input type="tel" autoComplete="tel" inputMode="tel" maxLength={24} placeholder="07700 900123" {...common("phone")} />)}
-          {group("Address")}
-          {wrap("address1", "Address 1", <Input type="text" autoComplete="address-line1" maxLength={100} {...common("address1")} />)}
-          {wrap("address2", "Address 2", <Input type="text" autoComplete="address-line2" maxLength={100} {...common("address2")} />)}
-          {wrap("address3", "Address 3", <Input type="text" autoComplete="address-line3" maxLength={100} {...common("address3")} />)}
-          {wrap("town", "Town", <Input type="text" autoComplete="address-level2" maxLength={80} {...common("town")} />)}
-          {wrap("state", "State / county", <Input type="text" autoComplete="address-level1" maxLength={80} {...common("state")} />)}
-          {wrap("country", "Country", selectBox(
+          {wrap("firstName", tx("app.settings.first-name", "First name"), <Input type="text" autoComplete="given-name" maxLength={60} {...common("firstName")} />)}
+          {wrap("middleName", tx("app.settings.middle-name", "Middle name"), <Input type="text" autoComplete="additional-name" maxLength={60} {...common("middleName")} />)}
+          {wrap("surname", tx("app.settings.last-name", "Last name"), <Input type="text" autoComplete="family-name" maxLength={80} {...common("surname")} />)}
+          {wrap("businessName", tx("app.settings.business-name", "Business name"), <Input type="text" autoComplete="organization" maxLength={120} {...common("businessName")} />)}
+          {wrap("phone", tx("app.settings.phone-number", "Phone number"), <Input type="tel" autoComplete="tel" inputMode="tel" maxLength={24} placeholder="07700 900123" {...common("phone")} />)}
+          {group(tx("app.settings.address", "Address"))}
+          {wrap("address1", tx("app.settings.address-1", "Address 1"), <Input type="text" autoComplete="address-line1" maxLength={100} {...common("address1")} />)}
+          {wrap("address2", tx("app.settings.address-2", "Address 2"), <Input type="text" autoComplete="address-line2" maxLength={100} {...common("address2")} />)}
+          {wrap("address3", tx("app.settings.address-3", "Address 3"), <Input type="text" autoComplete="address-line3" maxLength={100} {...common("address3")} />)}
+          {wrap("town", tx("app.settings.town", "Town"), <Input type="text" autoComplete="address-level2" maxLength={80} {...common("town")} />)}
+          {wrap("state", tx("app.settings.state-county", "State / county"), <Input type="text" autoComplete="address-level1" maxLength={80} {...common("state")} />)}
+          {wrap("country", tx("app.settings.country", "Country"), selectBox(
             <Select autoComplete="country" {...common("country")} className={`${controlClass} appearance-none pr-9`}>
-              <option value="">Not stated</option>
+              <option value="">{tx("app.settings.not-stated", "Not stated")}</option>
               {countries.map((c) => (
                 <option key={c.code} value={c.code}>{c.name}</option>
               ))}
             </Select>
           ))}
-          {wrap("postcode", "Postcode", <Input type="text" autoComplete="postal-code" maxLength={12} {...common("postcode")} />)}
+          {wrap("postcode", tx("app.settings.postcode", "Postcode"), <Input type="text" autoComplete="postal-code" maxLength={12} {...common("postcode")} />)}
           <div className="flex items-end gap-2">
             <Button type="submit" disabled={saving} className="h-[38px] flex-1">
               {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? tx("app.settings.saving", "Saving…") : tx("app.settings.save-changes", "Save changes")}
             </Button>
             <Button type="button" variant="outline" disabled={saving} onClick={cancelEditing} className="h-[38px]">
-              Cancel
+              {tx("app.settings.cancel", "Cancel")}
             </Button>
           </div>
         </div>
         <div className="space-y-1.5">
           <p className="text-xs leading-relaxed text-slate-500">
-            {values.country === DEFAULT_COUNTRY || !values.country ? "UK postcodes are checked for the correct shape (for example SW1A 1AA). UK phone numbers can start with 0." : "Postcode and phone are checked for a sensible format; start international numbers with + and the country code."}
+            {values.country === DEFAULT_COUNTRY || !values.country ? tx("app.settings.uk-postcodes-are-checked-for-the", "UK postcodes are checked for the correct shape (for example SW1A 1AA). UK phone numbers can start with 0.") : "Postcode and phone are checked for a sensible format; start international numbers with + and the country code."}
           </p>
         </div>
       </div>

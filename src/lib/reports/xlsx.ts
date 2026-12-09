@@ -1,5 +1,6 @@
 import { crc32, deflateRawSync } from "node:zlib";
 import { xmlSafe, type ReportDocMeta } from "./documents";
+import { tx } from "@/lib/text/t";
 
 // Minimal, dependency-free Excel (.xlsx) writer for report exports: one "Companies" sheet (header row, frozen, filterable,
 // text cells so company numbers keep their leading zeros) and a "Report details" sheet with the conditions and counts.
@@ -145,17 +146,17 @@ export function buildWorkbook(sheets: WorkbookSheet[]): Buffer {
 
 export function buildXlsx(meta: ReportDocMeta, headers: string[], rows: Cell[][]): Buffer {
   const details: Cell[][] = [
-    ["Report", meta.title],
-    ...(meta.description ? [["Description", meta.description] as Cell[]] : []),
-    ["Matching companies", meta.total],
-    ...(meta.conditions ? [["Conditions", meta.conditions] as Cell[]] : []),
-    ...(meta.sortLabel ? [["Sorted by", meta.sortLabel] as Cell[]] : []),
-    ["Generated (UTC)", meta.generatedAt.toISOString().replace("T", " ").slice(0, 16)],
-    ["Source", "DIRECTOR.LTD (Companies House data)"],
+    [tx("app.exports.report", "Report"), meta.title],
+    ...(meta.description ? [[tx("app.exports.description", "Description"), meta.description] as Cell[]] : []),
+    [tx("app.exports.matching-companies", "Matching companies"), meta.total],
+    ...(meta.conditions ? [[tx("app.exports.conditions", "Conditions"), meta.conditions] as Cell[]] : []),
+    ...(meta.sortLabel ? [[tx("app.exports.sorted-by", "Sorted by"), meta.sortLabel] as Cell[]] : []),
+    [tx("app.exports.generated-utc", "Generated (UTC)"), meta.generatedAt.toISOString().replace("T", " ").slice(0, 16)],
+    [tx("app.exports.source", "Source"), tx("app.exports.director-ltd-companies-house-data", "DIRECTOR.LTD (Companies House data)")],
   ];
   // The details sheet uses its first row as a header too: "Field" / "Value".
   return buildWorkbook([
-    { name: "Companies", headers, rows, table: true },
-    { name: "Report details", headers: ["Field", "Value"], rows: details, table: false, widths: [22, 90] },
+    { name: tx("app.exports.companies", "Companies"), headers, rows, table: true },
+    { name: tx("app.exports.report-details", "Report details"), headers: [tx("app.exports.field", "Field"), tx("app.exports.value", "Value")], rows: details, table: false, widths: [22, 90] },
   ]);
 }

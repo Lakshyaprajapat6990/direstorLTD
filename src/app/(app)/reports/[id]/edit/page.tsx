@@ -10,8 +10,11 @@ import { emptyFilterGroup, type FilterGroupNode } from "@/lib/filters/types";
 import { ReportModeTabs } from "../../ReportModeTabs";
 import { ReportBuilderClient } from "../../new/ReportBuilderClient";
 import { loadReportColumns, parseReportSort } from "@/lib/columns/store";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Edit Report" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.edit-report", "Edit Report") };
+}
 
 export default async function EditReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,10 +37,10 @@ export default async function EditReportPage({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-5">
       <Link href="/reports/new?mode=edit" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-        <ChevronLeft className="h-4 w-4" /> Back to saved reports
+        <ChevronLeft className="h-4 w-4" /> {tx("app.reports.back-to-saved-reports", "Back to saved reports")}
       </Link>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Edit report</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">{tx("app.reports.edit-report", "Edit report")}</h2>
         <p className="text-sm text-slate-500">Editing &ldquo;{report.name}&rdquo;. Changes are saved to this same report.</p>
       </div>
       <ReportModeTabs active="edit" />

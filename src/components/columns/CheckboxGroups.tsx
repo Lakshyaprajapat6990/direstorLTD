@@ -3,6 +3,7 @@
 import { Lock } from "lucide-react";
 import { FIELD_CATEGORIES } from "@/lib/columns/catalogue";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 export interface GroupField {
   key: string;
@@ -37,7 +38,7 @@ export function CheckboxGroups({
   idPrefix: string;
 }) {
   const groups = FIELD_CATEGORIES.map((c) => ({ category: c, fields: fields.filter((f) => f.category === c) })).filter((g) => g.fields.length > 0);
-  if (groups.length === 0) return <p className="text-sm text-slate-500">Nothing to show.</p>;
+  if (groups.length === 0) return <p className="text-sm text-slate-500">{tx("app.columns.nothing-to-show", "Nothing to show.")}</p>;
 
   return (
     <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/70">
@@ -65,7 +66,7 @@ export function CheckboxGroups({
                       onChange={() => onToggle(f.key)}
                     />
                     {f.label}
-                    {locked && <Lock className="h-3 w-3 text-slate-400" aria-label="Always on" />}
+                    {locked && <Lock className="h-3 w-3 text-slate-400" aria-label={tx("app.columns.always-on", "Always on")} />}
                   </label>
                 );
               })}

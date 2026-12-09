@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Check, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { BRAND_SWATCHES, contrastLevel, contrastRatio, hexToHsv, hsvToHex, isHex, parseHex, type Hsv } from "@/lib/site-content/colour";
+import { tx } from "@/lib/text/t";
 
 // A custom colour picker: a saturation/brightness area, a hue slider, a hex box, the site's own colours, recently used colours and
 // saved text/background combinations. Everything it produces is a lower-case "#rrggbb" string: the same thing the server accepts
@@ -72,7 +73,7 @@ export function ContrastNote({ fg, bg, what = "text" }: { fg: string | undefined
   const r = `${ratio.toFixed(1)}:1`;
   return (
     <p role="status" data-testid="contrast-note" data-level={level} className={cn("rounded-md px-2 py-1 text-xs", level === "ok" ? "bg-green-50 text-green-800" : level === "large" ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800")}>
-      {level === "ok" ? `Contrast ${r}: easy to read.` : level === "large" ? `Contrast ${r}: fine for large ${what} only. Small ${what} may be hard to read.` : `Low contrast ${r}: this ${what} will be hard to read. Choose colours that are further apart.`}
+      {level === "ok" ? tx("app.admin.cms.contrast-1-easy-to-read", "Contrast {1}: easy to read.").replace("{1}", String(r)) : level === "large" ? tx("app.admin.cms.contrast-1-fine-for-large-2", "Contrast {1}: fine for large {2} only. Small {3} may be hard to read.").replace("{1}", String(r)).replace("{2}", String(what)).replace("{3}", String(what)) : tx("app.admin.cms.low-contrast-1-this-2-will", "Low contrast {1}: this {2} will be hard to read. Choose colours that are further apart.").replace("{1}", String(r)).replace("{2}", String(what))}
     </p>
   );
 }
@@ -113,7 +114,7 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
   };
 
   // Shown as soon as what is typed cannot become a colour; nothing is applied until it can.
-  const error = parseHex(draft) ? null : "Use a six-digit colour such as #2457E8.";
+  const error = parseHex(draft) ? null : tx("app.admin.cms.use-a-six-digit-colour-such", "Use a six-digit colour such as #2457E8.");
 
   const applyDraft = () => {
     const hex = parseHex(draft);
@@ -131,12 +132,12 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
 
   const hueHex = hsvToHex({ h: hsv.h, s: 1, v: 1 });
   return (
-    <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm" role="group" aria-label="Colour picker" data-testid="colour-panel" onMouseDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }}>
+    <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm" role="group" aria-label={tx("app.admin.cms.colour-picker", "Colour picker")} data-testid="colour-panel" onMouseDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }}>
       <div
         ref={area}
         role="slider"
         tabIndex={0}
-        aria-label="Colour: saturation and brightness"
+        aria-label={tx("app.admin.cms.colour-saturation-and-brightness", "Colour: saturation and brightness")}
         aria-valuetext={`${current}`}
         aria-valuenow={Math.round(hsv.s * 100)}
         aria-valuemin={0}
@@ -163,7 +164,7 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
 
       <div>
         <label htmlFor={`${idPrefix}-hue`} className="sr-only">
-          Hue
+          {tx("app.admin.cms.hue", "Hue")}
         </label>
         <input
           id={`${idPrefix}-hue`}
@@ -180,7 +181,7 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
 
       <div>
         <label htmlFor={`${idPrefix}-hex`} className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Hex colour
+          {tx("app.admin.cms.hex-colour", "Hex colour")}
         </label>
         <div className="mt-1 flex items-center gap-2">
           <span className="h-8 w-8 shrink-0 rounded-md border border-slate-300" style={{ backgroundColor: current }} aria-hidden />
@@ -218,27 +219,27 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
         )}
       </div>
 
-      <Swatches label="Site colours" colours={BRAND_SWATCHES} current={current} onPick={pick} />
-      {memory.recent.length > 0 && <Swatches label="Recently used" colours={memory.recent.map((hex) => ({ hex, label: hex }))} current={current} onPick={pick} />}
+      <Swatches label={tx("app.admin.cms.site-colours", "Site colours")} colours={BRAND_SWATCHES} current={current} onPick={pick} />
+      {memory.recent.length > 0 && <Swatches label={tx("app.admin.cms.recently-used", "Recently used")} colours={memory.recent.map((hex) => ({ hex, label: hex }))} current={current} onPick={pick} />}
 
       {comboWith && (
         <div>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Saved combinations</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{tx("app.admin.cms.saved-combinations", "Saved combinations")}</p>
             {comboWith.other && (
               <button type="button" data-testid="save-combo" onClick={() => memory.saveCombo(comboWith.role === "text" ? { text: current, bg: comboWith.other! } : { text: comboWith.other!, bg: current })} className="text-xs font-semibold text-indigo-700 hover:underline focus-ring">
-                Save this pair
+                {tx("app.admin.cms.save-this-pair", "Save this pair")}
               </button>
             )}
           </div>
           {memory.combos.length === 0 ? (
-            <p className="mt-1 text-xs text-slate-400">None yet. A pair is a text colour with its background.</p>
+            <p className="mt-1 text-xs text-slate-400">{tx("app.admin.cms.none-yet-a-pair-is-a", "None yet. A pair is a text colour with its background.")}</p>
           ) : (
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {memory.combos.map((c) => (
                 <li key={`${c.text}${c.bg}`} className="flex items-center">
                   <button type="button" title={`Use text ${c.text} on ${c.bg}`} aria-label={`Use saved pair: text ${c.text} on ${c.bg}`} onClick={() => pick(comboWith.role === "text" ? c.text : c.bg)} className="rounded-md border border-slate-300 px-2 py-1 text-xs font-bold focus-ring" style={{ color: c.text, backgroundColor: c.bg }}>
-                    Aa
+                    {tx("app.admin.cms.aa", "Aa")}
                   </button>
                 </li>
               ))}
@@ -251,7 +252,7 @@ export function ColourPanel({ value, fallback, onChange, onCommit, onReset, idPr
 
       {onReset && (
         <button type="button" onClick={onReset} data-testid="colour-reset" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline focus-ring">
-          <RotateCcw className="h-3 w-3" aria-hidden /> Reset to default
+          <RotateCcw className="h-3 w-3" aria-hidden /> {tx("app.admin.cms.reset-to-default", "Reset to default")}
         </button>
       )}
     </div>
@@ -277,7 +278,7 @@ function Swatches({ label, colours, current, onPick }: { label: string; colours:
 
 // ---- a labelled colour control for forms -------------------------------------------------------------------------------------------
 
-export function ColourField({ id, label, value, fallback, fallbackLabel = "Default", onChange, against, againstWhat, comboWith, hint }: { id: string; label: string; value: string | undefined; fallback: string; fallbackLabel?: string; onChange: (hex: string | undefined) => void; against?: string; againstWhat?: string; comboWith?: { role: "text" | "bg"; other: string | undefined }; hint?: string }) {
+export function ColourField({ id, label, value, fallback, fallbackLabel = tx("app.admin.cms.default", "Default"), onChange, against, againstWhat, comboWith, hint }: { id: string; label: string; value: string | undefined; fallback: string; fallbackLabel?: string; onChange: (hex: string | undefined) => void; against?: string; againstWhat?: string; comboWith?: { role: "text" | "bg"; other: string | undefined }; hint?: string }) {
   const [open, setOpen] = useState(false);
   const memory = useColourMemory();
   return (
@@ -290,7 +291,7 @@ export function ColourField({ id, label, value, fallback, fallbackLabel = "Defau
         <span className="font-mono text-xs uppercase text-slate-700" data-testid={`${id}-value`}>
           {value ?? fallbackLabel}
         </span>
-        <span className="ml-auto text-xs text-slate-400">{open ? "Close" : "Change"}</span>
+        <span className="ml-auto text-xs text-slate-400">{open ? tx("app.admin.cms.close", "Close") : tx("app.admin.cms.change", "Change")}</span>
       </button>
       {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
       {open && (

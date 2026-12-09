@@ -25,6 +25,7 @@ import { can } from "@/lib/auth/permissions";
 import { logActivity } from "@/lib/activity";
 import { avatarUrl, findAvatar } from "@/lib/avatar";
 import { ContactLogPanel } from "@/components/companies/ContactLogPanel";
+import { tx } from "@/lib/text/t";
 
 export default async function CompanyDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
@@ -94,14 +95,14 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
   ]);
 
   const sic = (company.sicCodes ?? "").split(/[;,|]/).map((x) => x.trim()).filter(Boolean);
-  const NOT_PROVIDED = <span className="font-normal text-slate-400">Not provided</span>;
+  const NOT_PROVIDED = <span className="font-normal text-slate-400">{tx("app.company.not-provided", "Not provided")}</span>;
   const directorSummary = !canDirectors
-    ? "restricted - you do not have access to director information"
+    ? tx("app.company.directors-restricted", "restricted - you do not have access to director information")
     : freshness === "unavailable"
-      ? `unavailable from Companies House (${company.officersUnavailableReason === "company_gone" ? "company not found" : "no officer data published"})`
+      ? tx("app.company.directors-unavailable", "unavailable from Companies House ({reason})").replace("{reason}", company.officersUnavailableReason === "company_gone" ? tx("app.company.company-not-found", "company not found") : tx("app.company.no-officer-data", "no officer data published"))
       : freshness === "none"
-        ? "not yet fetched"
-        : `${company.directorCount} director${company.directorCount === 1 ? "" : "s"} counted${company.singleDirector ? " (single director)" : ""} · fetched ${formatDate(company.officersFetchedAt)}`;
+        ? tx("app.company.directors-not-fetched", "not yet fetched")
+        : (company.directorCount === 1 ? tx("app.company.directors-counted-one", "{n} director counted") : tx("app.company.directors-counted", "{n} directors counted")).replace("{n}", String(company.directorCount)) + (company.singleDirector ? tx("app.company.single-director-suffix", " (single director)") : "") + tx("app.company.fetched-suffix", " · fetched {date}").replace("{date}", formatDate(company.officersFetchedAt));
 
   const age = companyAgeYears(company.incorporationDate);
   // Relative hint computed only from the real due date; shown for dates not already flagged overdue.
@@ -122,9 +123,9 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
         <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl">{company.name}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <Badge tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</Badge>
-          {company.dormant && <Badge tone="slate">Dormant</Badge>}
-          {company.hasDS01 && <Badge tone="amber">DS01 filed</Badge>}
-          {company.accountsOverdue && <Badge tone="red">Late accounts</Badge>}
+          {company.dormant && <Badge tone="slate">{tx("app.company.dormant", "Dormant")}</Badge>}
+          {company.hasDS01 && <Badge tone="amber">{tx("app.company.ds01-filed", "DS01 filed")}</Badge>}
+          {company.accountsOverdue && <Badge tone="red">{tx("app.company.late-accounts", "Late accounts")}</Badge>}
         </div>
         <p className="mt-2 text-[13px] text-indigo-100">
           Company no. <span className="font-mono font-semibold text-white">{company.companyNumber}</span> · {typeLabel(company.type)} · Incorporated{" "}
@@ -135,34 +136,34 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
   );
 
   const indicators: [string, React.ReactNode][] = [
-    ["Status", <Badge key="s" tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</Badge>],
-    ["Company type", typeLabel(company.type)],
-    ["Incorporated", <>{formatDateOnly(company.incorporationDate)} <span className="font-normal text-slate-400">({age} yrs)</span></>],
-    ["Postcode", company.registeredPostcode || NOT_PROVIDED],
+    [tx("app.company.status", "Status"), <Badge key="s" tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</Badge>],
+    [tx("app.company.company-type", "Company type"), typeLabel(company.type)],
+    [tx("app.company.incorporated", "Incorporated"), <>{formatDateOnly(company.incorporationDate)} <span className="font-normal text-slate-400">({age} yrs)</span></>],
+    [tx("app.company.postcode", "Postcode"), company.registeredPostcode || NOT_PROVIDED],
     [
-      "Directors",
+      tx("app.company.directors", "Directors"),
       !canDirectors ? (
-        <span key="d" className="font-normal text-slate-400">Restricted</span>
+        <span key="d" className="font-normal text-slate-400">{tx("app.company.restricted", "Restricted")}</span>
       ) : freshness === "none" ? (
-        <span key="d" className="font-normal text-slate-400">Not fetched</span>
+        <span key="d" className="font-normal text-slate-400">{tx("app.company.not-fetched", "Not fetched")}</span>
       ) : freshness === "unavailable" ? (
-        <span key="d" className="font-normal text-slate-400">Unavailable</span>
+        <span key="d" className="font-normal text-slate-400">{tx("app.company.unavailable", "Unavailable")}</span>
       ) : (
         <span key="d">
           {company.directorCount}
-          {company.singleDirector && <Badge tone="amber" className="ml-1.5">Single</Badge>}
+          {company.singleDirector && <Badge tone="amber" className="ml-1.5">{tx("app.company.single", "Single")}</Badge>}
         </span>
       ),
     ],
     [
-      "Filing",
+      tx("app.company.filing", "Filing"),
       company.accountsOverdue || company.hasDS01 ? (
         <span key="f" className="flex flex-wrap gap-1">
-          {company.accountsOverdue && <Badge tone="red">Late accounts</Badge>}
+          {company.accountsOverdue && <Badge tone="red">{tx("app.company.late-accounts", "Late accounts")}</Badge>}
           {company.hasDS01 && <Badge tone="amber">DS01</Badge>}
         </span>
       ) : (
-        <span key="f" className="font-normal text-slate-400">Up to date</span>
+        <span key="f" className="font-normal text-slate-400">{tx("app.company.up-to-date", "Up to date")}</span>
       ),
     ],
   ];
@@ -186,43 +187,43 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
   // ---- Overview: official Companies House data, grouped into compact panels ----
   const overview = {
     identity: (
-      <DataSection title="Company identity" icon={Building2}>
-        <Field label="Company name">{company.name}</Field>
-        <Field label="Registration ID (CRN)">
+      <DataSection title={tx("app.company.company-identity", "Company identity")} icon={Building2}>
+        <Field label={tx("app.company.company-name", "Company name")}>{company.name}</Field>
+        <Field label={tx("app.company.registration-id-crn", "Registration ID (CRN)")}>
           <span className="font-mono">{company.companyNumber}</span>
         </Field>
-        <Field label="Legal entity type">{typeLabel(company.type)}</Field>
-        <Field label="Incorporated">
+        <Field label={tx("app.company.legal-entity-type", "Legal entity type")}>{typeLabel(company.type)}</Field>
+        <Field label={tx("app.company.incorporated", "Incorporated")}>
           {formatDateOnly(company.incorporationDate)} <span className="font-normal text-slate-400">({age} years)</span>
         </Field>
       </DataSection>
     ),
     status: (
-      <DataSection title="Status & compliance" icon={ShieldCheck}>
-        <Field label="Register status">
+      <DataSection title={tx("app.company.status-compliance", "Status & compliance")} icon={ShieldCheck}>
+        <Field label={tx("app.company.register-status", "Register status")}>
           <Badge tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</Badge>
         </Field>
-        <Field label="Status detail">{company.statusDetail ? company.statusDetail.replace(/-/g, " ") : NOT_PROVIDED}</Field>
-        <Field label="Dormant">{company.dormant ? "Yes" : "No"}</Field>
-        <Field label="Strike-off (DS01)">
-          {company.hasDS01 ? <>Filed{company.ds01FiledAt ? ` ${formatDateOnly(company.ds01FiledAt)}` : ""}</> : "None on record"}
+        <Field label={tx("app.company.status-detail", "Status detail")}>{company.statusDetail ? company.statusDetail.replace(/-/g, " ") : NOT_PROVIDED}</Field>
+        <Field label={tx("app.company.dormant", "Dormant")}>{company.dormant ? tx("app.company.yes", "Yes") : tx("app.company.no", "No")}</Field>
+        <Field label={tx("app.company.strike-off-ds01", "Strike-off (DS01)")}>
+          {company.hasDS01 ? <>Filed{company.ds01FiledAt ? ` ${formatDateOnly(company.ds01FiledAt)}` : ""}</> : tx("app.company.none-on-record", "None on record")}
         </Field>
-        {company.dissolutionDate && <Field label="Dissolved">{formatDateOnly(company.dissolutionDate)}</Field>}
+        {company.dissolutionDate && <Field label={tx("app.company.dissolved", "Dissolved")}>{formatDateOnly(company.dissolutionDate)}</Field>}
       </DataSection>
     ),
     address: (
-      <DataSection title="Registered address" icon={MapPin}>
+      <DataSection title={tx("app.company.registered-address", "Registered address")} icon={MapPin}>
         <div className="col-span-2">
-          <Field label="Address">{formatAddress(company)}</Field>
+          <Field label={tx("app.company.address", "Address")}>{formatAddress(company)}</Field>
         </div>
-        <Field label="Postcode">{company.registeredPostcode || NOT_PROVIDED}</Field>
-        <Field label="Country">United Kingdom</Field>
+        <Field label={tx("app.company.postcode", "Postcode")}>{company.registeredPostcode || NOT_PROVIDED}</Field>
+        <Field label={tx("app.company.country", "Country")}>{tx("app.company.united-kingdom", "United Kingdom")}</Field>
       </DataSection>
     ),
     industry: (
-      <DataSection title="Industry classification" icon={Factory}>
+      <DataSection title={tx("app.company.industry-classification", "Industry classification")} icon={Factory}>
         <div className="col-span-2">
-          <Field label="SIC code(s)">
+          <Field label={tx("app.company.sic-code-s", "SIC code(s)")}>
             {sic.length > 0 ? (
               <span className="flex flex-wrap gap-1.5">
                 {sic.map((c) => (
@@ -239,27 +240,27 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
       </DataSection>
     ),
     accounts: (
-      <DataSection title="Accounts & filing" icon={FileText}>
-        <Field label="Accounts next due">
+      <DataSection title={tx("app.company.accounts-filing", "Accounts & filing")} icon={FileText}>
+        <Field label={tx("app.company.accounts-next-due", "Accounts next due")}>
           {formatDateOnly(company.accountsNextDue)}
           {dueHint(company.accountsNextDue, company.accountsOverdue)}
           {company.accountsOverdue && (
             <Badge tone="red" className="ml-1.5">
-              Overdue
+              {tx("app.company.overdue", "Overdue")}
             </Badge>
           )}
         </Field>
-        <Field label="Last accounts made up to">{company.accountsLastMadeUp ? formatDateOnly(company.accountsLastMadeUp) : NOT_PROVIDED}</Field>
-        <Field label="Confirmation statement due">
+        <Field label={tx("app.company.last-accounts-made-up-to", "Last accounts made up to")}>{company.accountsLastMadeUp ? formatDateOnly(company.accountsLastMadeUp) : NOT_PROVIDED}</Field>
+        <Field label={tx("app.company.confirmation-statement-due", "Confirmation statement due")}>
           {formatDateOnly(company.confirmationNextDue)}
           {dueHint(company.confirmationNextDue, company.confirmationOverdue)}
           {company.confirmationOverdue && (
             <Badge tone="red" className="ml-1.5">
-              Overdue
+              {tx("app.company.overdue", "Overdue")}
             </Badge>
           )}
         </Field>
-        <Field label="Last confirmation statement">{company.confirmationLastMadeUp ? formatDateOnly(company.confirmationLastMadeUp) : NOT_PROVIDED}</Field>
+        <Field label={tx("app.company.last-confirmation-statement", "Last confirmation statement")}>{company.confirmationLastMadeUp ? formatDateOnly(company.confirmationLastMadeUp) : NOT_PROVIDED}</Field>
       </DataSection>
     ),
     officerSummary: (
@@ -267,34 +268,34 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
         {directorSummary}
         {freshness === "dirty" && (
           <Badge tone="amber" className="ml-2">
-            Officer change filed - update pending
+            {tx("app.company.officer-change-filed-update-pending", "Officer change filed - update pending")}
           </Badge>
         )}
         {freshness === "stale" && (
           <Badge tone="slate" className="ml-2">
-            Not recently verified
+            {tx("app.company.not-recently-verified", "Not recently verified")}
           </Badge>
         )}
         {freshness === "unavailable" && (
           <Badge tone="slate" className="ml-2">
-            Not counted as zero
+            {tx("app.company.not-counted-as-zero", "Not counted as zero")}
           </Badge>
         )}
       </p>
     ),
     structure: (
-      <DataSection title="Corporate structure" icon={Network}>
+      <DataSection title={tx("app.company.corporate-structure", "Corporate structure")} icon={Network}>
         <div className="col-span-2">
-          <dd className="text-[13px] text-slate-500">Parent and subsidiary data is not available. DIRECTOR.LTD does not currently hold corporate hierarchy or ownership data.</dd>
+          <dd className="text-[13px] text-slate-500">{tx("app.company.parent-and-subsidiary-data-is-not", "Parent and subsidiary data is not available. DIRECTOR.LTD does not currently hold corporate hierarchy or ownership data.")}</dd>
         </div>
       </DataSection>
     ),
     provenance: (
-      <DataSection title="Data provenance" icon={Database}>
-        <Field label="Source">
-          {company.source === "seed" ? <Badge tone="amber">Development data</Badge> : <Badge tone="green">Companies House ({company.source})</Badge>}
+      <DataSection title={tx("app.company.data-provenance", "Data provenance")} icon={Database}>
+        <Field label={tx("app.company.source", "Source")}>
+          {company.source === "seed" ? <Badge tone="amber">{tx("app.company.development-data", "Development data")}</Badge> : <Badge tone="green">Companies House ({company.source})</Badge>}
         </Field>
-        <Field label="Profile last fetched">{profileFetchedAt(company.source, company.chLastFetchedAt) ? formatDate(profileFetchedAt(company.source, company.chLastFetchedAt)!) : "Not fetched"}</Field>
+        <Field label={tx("app.company.profile-last-fetched", "Profile last fetched")}>{profileFetchedAt(company.source, company.chLastFetchedAt) ? formatDate(profileFetchedAt(company.source, company.chLastFetchedAt)!) : tx("app.company.not-fetched", "Not fetched")}</Field>
       </DataSection>
     ),
   };
@@ -302,7 +303,7 @@ export default async function CompanyDetailPage({ params, searchParams }: { para
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-3">
       <Link href="/companies" className="inline-flex items-center gap-1 text-[13px] text-slate-500 hover:text-slate-800">
-        <ChevronLeft className="h-4 w-4" /> Back to companies
+        <ChevronLeft className="h-4 w-4" /> {tx("app.company.back-to-companies", "Back to companies")}
       </Link>
 
       <CompanyDetailClient

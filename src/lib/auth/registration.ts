@@ -1,4 +1,5 @@
 import { validatePassword } from "@/lib/auth/password-policy";
+import { tx } from "@/lib/text/t";
 
 // Public customer self-registration: the one validation shared by the form (instant feedback) and the API (authoritative).
 // Pure and free of server imports so the client bundle can use it. Only these four fields are ever read from a request;
@@ -45,23 +46,23 @@ export function validateRegistration(
   const str = (v: unknown) => (typeof v === "string" ? v : "");
 
   const name = normaliseName(str(input.name));
-  if (!name) errors.name = "Enter your full name.";
-  else if (name.length > MAX_NAME_LENGTH) errors.name = `Use ${MAX_NAME_LENGTH} characters or fewer.`;
-  else if (hasForbiddenChar(name)) errors.name = "Your name contains characters that are not allowed.";
+  if (!name) errors.name = tx("public.auth.register.enter-your-full-name", "Enter your full name.");
+  else if (name.length > MAX_NAME_LENGTH) errors.name = tx("public.auth.register.use-1-characters-or-fewer", "Use {1} characters or fewer.").replace("{1}", String(MAX_NAME_LENGTH));
+  else if (hasForbiddenChar(name)) errors.name = tx("public.auth.register.your-name-contains-characters-that-are", "Your name contains characters that are not allowed.");
 
   const email = normaliseEmail(str(input.email));
-  if (!email) errors.email = "Enter your email address.";
-  else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email)) errors.email = "Enter a valid email address.";
+  if (!email) errors.email = tx("public.auth.register.enter-your-email-address", "Enter your email address.");
+  else if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email)) errors.email = tx("public.auth.register.enter-a-valid-email-address", "Enter a valid email address.");
 
   const password = str(input.password);
   const confirm = str(input.confirmPassword);
-  if (!password) errors.password = "Choose a password.";
+  if (!password) errors.password = tx("public.auth.register.choose-a-password", "Choose a password.");
   else {
     const weakness = validatePassword(password, { email, name });
     if (weakness) errors.password = weakness;
   }
-  if (!errors.password && password !== confirm) errors.confirmPassword = "The passwords do not match.";
-  else if (!confirm) errors.confirmPassword = "Confirm your password.";
+  if (!errors.password && password !== confirm) errors.confirmPassword = tx("public.auth.register.the-passwords-do-not-match", "The passwords do not match.");
+  else if (!confirm) errors.confirmPassword = tx("public.auth.register.confirm-your-password", "Confirm your password.");
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value: { name, email, password } };
 }

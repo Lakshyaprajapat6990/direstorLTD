@@ -19,12 +19,15 @@ import { CompleteProfilePrompt } from "@/components/customer/CompleteProfileProm
 import { DirectorSummaryPanel } from "@/components/dashboard/DirectorSummaryPanel";
 import { getDirectorDataSummary } from "@/lib/data/director-summary";
 import type { ReactNode } from "react";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.dashboard", "Dashboard") };
+}
 
 function greeting(name: string) {
   const hour = new Date().getHours();
-  const time = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const time = hour < 12 ? tx("app.dashboard.good-morning", "Good morning") : hour < 18 ? tx("app.dashboard.good-afternoon", "Good afternoon") : tx("app.dashboard.good-evening", "Good evening");
   return `${time}, ${name.split(" ")[0]}`;
 }
 
@@ -99,20 +102,20 @@ export default async function DashboardPage() {
   // Active / Dissolved bars are each status as a share of ALL UK companies (status mix, not import progress). The director bar is a
   // different measure - coverage: companies with confirmed director data / all UK companies. The wording beside each bar says which.
   const registerTiles: { label: string; value: number; icon: typeof Building2; href?: string; kpi: Kpi; share?: boolean; shareText?: string; shareAria?: string; shareOf?: number; shareTitle?: string; note?: string; detail?: ReactNode }[] = [
-    { label: "UK companies on the register", value: register.total, icon: Building2, href: "/companies", kpi: "blue", note: "Companies House register" },
-    { label: "Active", value: register.active, icon: CheckCircle2, kpi: "green", share: true, shareText: "of total UK companies", shareAria: "of total UK companies" },
-    { label: "Dissolved", value: register.dissolved, icon: XCircle, kpi: "red", share: true, shareText: "of total UK companies", shareAria: "of total UK companies" },
+    { label: tx("app.dashboard.uk-companies-on-the-register", "UK companies on the register"), value: register.total, icon: Building2, href: "/companies", kpi: "blue", note: tx("app.dashboard.companies-house-register", "Companies House register") },
+    { label: tx("app.dashboard.active", "Active"), value: register.active, icon: CheckCircle2, kpi: "green", share: true, shareText: tx("app.dashboard.of-total-uk-companies", "of total UK companies"), shareAria: tx("app.dashboard.of-total-uk-companies", "of total UK companies") },
+    { label: tx("app.dashboard.dissolved", "Dissolved"), value: register.dissolved, icon: XCircle, kpi: "red", share: true, shareText: tx("app.dashboard.of-total-uk-companies", "of total UK companies"), shareAria: tx("app.dashboard.of-total-uk-companies", "of total UK companies") },
     // Companies with confirmed director data (the same query as the public site) and coverage = confirmed / all UK companies. Staff also get the
     // "Processing progress" link that opens the Director data modal.
-    { label: "With confirmed director data", value: register.directorsConfirmed, icon: Users, kpi: "violet", share: true, shareText: "director data coverage", shareAria: "of UK companies have confirmed director data (coverage; fetch in progress)", detail: directorSummary ? <DirectorSummaryPanel view={directorSummary} /> : undefined },
+    { label: tx("app.dashboard.with-confirmed-director-data", "With confirmed director data"), value: register.directorsConfirmed, icon: Users, kpi: "violet", share: true, shareText: tx("app.dashboard.director-data-coverage", "director data coverage"), shareAria: tx("app.dashboard.director-coverage-aria", "of UK companies have confirmed director data (coverage; fetch in progress)"), detail: directorSummary ? <DirectorSummaryPanel view={directorSummary} /> : undefined },
   ];
   // Each tile links to an area with its own permission; people without it do not see a tile that leads nowhere.
   const allTiles: { label: string; value: number; icon: typeof Star; href: string; alert?: string; tone: keyof typeof CRM; show: boolean }[] = [
-    { label: "Followed", value: followed, icon: Star, href: "/watches", tone: "sky", show: can(session, "crm.manage") },
-    { label: "Saved companies", value: saved, icon: Bookmark, href: "/saved", tone: "blue", show: can(session, "crm.manage") },
-    { label: "Red-flagged", value: redFlagged, icon: Flag, href: "/red-flags", tone: "red", show: can(session, "crm.manage") },
-    { label: "Follow-ups due in 7 days", value: dueSoon, icon: BellRing, href: "/calendar", alert: overdue > 0 ? `${overdue} overdue` : undefined, tone: "amber", show: can(session, "calendar.use") },
-    { label: "Saved reports", value: reportCount, icon: BookMarked, href: "/reports", tone: "violet", show: can(session, "reports.viewOwn") },
+    { label: tx("app.dashboard.followed", "Followed"), value: followed, icon: Star, href: "/watches", tone: "sky", show: can(session, "crm.manage") },
+    { label: tx("app.dashboard.saved-companies", "Saved companies"), value: saved, icon: Bookmark, href: "/saved", tone: "blue", show: can(session, "crm.manage") },
+    { label: tx("app.dashboard.red-flagged", "Red-flagged"), value: redFlagged, icon: Flag, href: "/red-flags", tone: "red", show: can(session, "crm.manage") },
+    { label: tx("app.dashboard.follow-ups-due-in-7-days", "Follow-ups due in 7 days"), value: dueSoon, icon: BellRing, href: "/calendar", alert: overdue > 0 ? `${overdue} overdue` : undefined, tone: "amber", show: can(session, "calendar.use") },
+    { label: tx("app.dashboard.saved-reports", "Saved reports"), value: reportCount, icon: BookMarked, href: "/reports", tone: "violet", show: can(session, "reports.viewOwn") },
   ];
   const tiles = allTiles.filter((t) => t.show);
   const canCreateReport = can(session, "reports.create");
@@ -171,19 +174,19 @@ export default async function DashboardPage() {
         <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-white/15">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden /> Dashboard
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden /> {tx("app.dashboard.dashboard", "Dashboard")}
             </span>
             <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{greeting(session.name)}</h2>
-            <p className="mt-2 max-w-xl text-[15px] text-indigo-100">Your UK company data, saved reports and follow-ups at a glance.</p>
+            <p className="mt-2 max-w-xl text-[15px] text-indigo-100">{tx("app.dashboard.your-uk-company-data-saved-reports", "Your UK company data, saved reports and follow-ups at a glance.")}</p>
             <div className="mt-5 flex flex-wrap gap-2 text-xs">
               {[
-                ["Source", "Companies House"],
-                ["Registration ID", "Company number"],
-                ["Last updated", lastUpdated ? formatDate(lastUpdated) : "—"],
+                [tx("app.dashboard.source", "Source"), tx("app.dashboard.companies-house", "Companies House")],
+                [tx("app.dashboard.registration-id", "Registration ID"), tx("app.dashboard.company-number", "Company number")],
+                [tx("app.dashboard.last-updated", "Last updated"), lastUpdated ? formatDate(lastUpdated) : "—"],
                 ...(ingestion
                   ? [
-                      ["Director data activity", ingestion.officers.lastActivityAt ? formatDate(ingestion.officers.lastActivityAt) : "not yet"],
-                      ["Scheduler", ingestion.scheduler.alive ? "running" : ingestion.scheduler.neverSeen ? "not started" : "stopped"],
+                      [tx("app.dashboard.director-data-activity", "Director data activity"), ingestion.officers.lastActivityAt ? formatDate(ingestion.officers.lastActivityAt) : tx("app.dashboard.not-yet", "not yet")],
+                      [tx("app.dashboard.scheduler", "Scheduler"), ingestion.scheduler.alive ? tx("app.dashboard.scheduler-running", "running") : ingestion.scheduler.neverSeen ? tx("app.dashboard.scheduler-not-started", "not started") : tx("app.dashboard.scheduler-stopped", "stopped")],
                     ]
                   : []),
               ].map(([k, v]) => (
@@ -201,19 +204,19 @@ export default async function DashboardPage() {
             <Search className="h-5 w-5 shrink-0 text-slate-400" />
             <input
               name="q"
-              aria-label="Search UK companies"
-              placeholder="Name, number or postcode…"
+              aria-label={tx("app.dashboard.search-uk-companies", "Search UK companies")}
+              placeholder={tx("app.dashboard.name-number-or-postcode", "Name, number or postcode…")}
               className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
             />
-            <button type="submit" aria-label="Search" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:px-5">
-              <span className="hidden sm:inline">Search</span> <ArrowRight className="h-4 w-4" />
+            <button type="submit" aria-label={tx("app.dashboard.search", "Search")} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:px-5">
+              <span className="hidden sm:inline">{tx("app.dashboard.search", "Search")}</span> <ArrowRight className="h-4 w-4" />
             </button>
           </form>
         </div>
       </header>
 
       {/* ---------------- REGISTER METRICS ---------------- */}
-      <section aria-label="UK company register" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label={tx("app.dashboard.uk-company-register", "UK company register")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {registerTiles.map(({ label, value, icon: Icon, href, kpi, share: showShare, shareText, shareAria, shareOf, shareTitle, note, detail }) => {
           const c = KPI[kpi];
           const body = (
@@ -237,7 +240,7 @@ export default async function DashboardPage() {
                       </span>
                     </>
                   ) : (
-                    <span className={`text-[11px] font-semibold ${c.text} group-hover:underline`}>{note ?? "Companies House register"}</span>
+                    <span className={`text-[11px] font-semibold ${c.text} group-hover:underline`}>{note ?? tx("app.dashboard.companies-house-register", "Companies House register")}</span>
                   )}
                 </div>
                 {detail}
@@ -255,7 +258,7 @@ export default async function DashboardPage() {
       </section>
 
       {/* ---------------- CRM COMMAND STRIP ---------------- */}
-      <section aria-label="Your CRM" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 shadow-sm md:grid-cols-3 xl:grid-cols-5">
+      <section aria-label={tx("app.dashboard.your-crm", "Your CRM")} className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 shadow-sm md:grid-cols-3 xl:grid-cols-5">
         {tiles.map(({ label, value, icon: Icon, href, alert, tone }, i) => (
           <Link
             key={label}
@@ -279,9 +282,9 @@ export default async function DashboardPage() {
       {/* ---------------- OPERATIONAL PANELS ---------------- */}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
         <section className={`${sectionCard} min-w-0 overflow-hidden`}>
-          <SectionHeader title="Recently viewed" icon={Eye} source="none" />
+          <SectionHeader title={tx("app.dashboard.recently-viewed", "Recently viewed")} icon={Eye} source="none" />
           {recentlyViewed.length === 0 ? (
-            empty(Eye, "Companies you open appear here, newest first.", { href: "/companies", label: "Browse UK companies" })
+            empty(Eye, tx("app.dashboard.companies-you-open-appear-here-newest", "Companies you open appear here, newest first."), { href: "/companies", label: tx("app.dashboard.browse-uk-companies", "Browse UK companies") })
           ) : (
             <ul className="divide-y divide-slate-100">
               {recentlyViewed.map((c) => (
@@ -298,9 +301,9 @@ export default async function DashboardPage() {
         </section>
 
         <section className={`${sectionCard} min-w-0 overflow-hidden`}>
-          <SectionHeader title="Follow-ups" icon={CalendarClock} source="none" right={can(session, "calendar.use") ? <Link href="/calendar" className={linkCls}>Open calendar</Link> : undefined} />
+          <SectionHeader title={tx("app.dashboard.follow-ups", "Follow-ups")} icon={CalendarClock} source="none" right={can(session, "calendar.use") ? <Link href="/calendar" className={linkCls}>{tx("app.dashboard.open-calendar", "Open calendar")}</Link> : undefined} />
           {nextFollowUps.length === 0 ? (
-            empty(CalendarClock, "No open follow-ups. Schedule one from any company record.", { href: "/companies", label: "Find a company" })
+            empty(CalendarClock, tx("app.dashboard.no-open-follow-ups-schedule-one", "No open follow-ups. Schedule one from any company record."), { href: "/companies", label: tx("app.dashboard.find-a-company", "Find a company") })
           ) : (
             <ul className="divide-y divide-slate-100">
               {nextFollowUps.map((f) => {
@@ -337,20 +340,20 @@ export default async function DashboardPage() {
               <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-white/10 text-indigo-200" aria-hidden>
                 <Activity className="h-3.5 w-3.5" />
               </span>
-              Data status
+              {tx("app.dashboard.data-status", "Data status")}
             </h3>
             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${healthy ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/15 text-amber-300"}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${healthy ? "bg-emerald-400" : "bg-amber-400"}`} aria-hidden />
-              {healthy ? "Healthy" : "Check pipeline"}
+              {healthy ? tx("app.dashboard.healthy", "Healthy") : tx("app.dashboard.check-pipeline", "Check pipeline")}
             </span>
           </header>
           <dl className="divide-y divide-white/10 text-sm">
             {(
               [
-                ["Companies House register", `${realCompanies.toLocaleString()} companies loaded`, "green"],
-                ["Last automatic daily update", lastDaily?.finishedAt ? `${formatDate(lastDaily.finishedAt)}${daily.overdue ? " · overdue" : ""}` : "Has not run yet", dailyTone],
-                ["Live filing stream", streamStatus === "running" ? "Connected" : streamStatus === "never" ? "Not started" : streamStatus, streamTone],
-                ["Last filing event received", checkpoint?.lastEventAt ? formatDate(checkpoint.lastEventAt) : "—", checkpoint?.lastEventAt ? "green" : "slate"],
+                [tx("app.dashboard.companies-house-register", "Companies House register"), tx("app.dashboard.companies-loaded", "{n} companies loaded").replace("{n}", realCompanies.toLocaleString()), "green"],
+                [tx("app.dashboard.last-automatic-daily-update", "Last automatic daily update"), lastDaily?.finishedAt ? `${formatDate(lastDaily.finishedAt)}${daily.overdue ? " · overdue" : ""}` : tx("app.dashboard.has-not-run-yet", "Has not run yet"), dailyTone],
+                [tx("app.dashboard.live-filing-stream", "Live filing stream"), streamStatus === "running" ? tx("app.dashboard.connected", "Connected") : streamStatus === "never" ? tx("app.dashboard.not-started", "Not started") : streamStatus, streamTone],
+                [tx("app.dashboard.last-filing-event-received", "Last filing event received"), checkpoint?.lastEventAt ? formatDate(checkpoint.lastEventAt) : "—", checkpoint?.lastEventAt ? "green" : "slate"],
               ] as const
             ).map(([k, v, tone]) => (
               <div key={k} className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5">
@@ -363,7 +366,7 @@ export default async function DashboardPage() {
             ))}
           </dl>
           <p className="border-t border-white/10 px-4 py-2 text-[11px] text-indigo-300">
-            Filing events (strike-off DS01 / DS02) update companies as they are filed. <Link href="/settings" className="font-medium text-white underline-offset-2 hover:underline">Pipeline details</Link>
+            Filing events (strike-off DS01 / DS02) update companies as they are filed. <Link href="/settings" className="font-medium text-white underline-offset-2 hover:underline">{tx("app.dashboard.pipeline-details", "Pipeline details")}</Link>
           </p>
         </section>
       </div>
@@ -371,28 +374,28 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
         <section className={`${sectionCard} min-w-0 overflow-hidden xl:col-span-2`}>
           <SectionHeader
-            title="Saved reports"
+            title={tx("app.dashboard.saved-reports", "Saved reports")}
             icon={BookMarked}
             source="none"
             right={
               <div className="flex gap-4">
-                {canCreateReport && <Link href="/reports/new" className={linkCls}>Create report</Link>}
-                {can(session, "reports.viewOwn") && <Link href="/reports" className={linkCls}>View all</Link>}
+                {canCreateReport && <Link href="/reports/new" className={linkCls}>{tx("app.dashboard.create-report", "Create report")}</Link>}
+                {can(session, "reports.viewOwn") && <Link href="/reports" className={linkCls}>{tx("app.dashboard.view-all", "View all")}</Link>}
               </div>
             }
           />
           {reports.length === 0 ? (
-            empty(BookMarked, "No saved reports yet. Search, add filters, then save the result as a report that refreshes daily.", canCreateReport ? { href: "/reports/new", label: "Create a report" } : undefined)
+            empty(BookMarked, tx("app.dashboard.no-saved-reports-yet-search-add", "No saved reports yet. Search, add filters, then save the result as a report that refreshes daily."), canCreateReport ? { href: "/reports/new", label: tx("app.dashboard.create-a-report", "Create a report") } : undefined)
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-[13px]">
                 <thead className="border-b border-slate-100 bg-slate-50/60 text-[11px] uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-2 font-semibold">Report</th>
-                    <th className="px-4 py-2 font-semibold">Criteria</th>
-                    <th className="px-4 py-2 text-right font-semibold">Companies</th>
-                    <th className="px-4 py-2 font-semibold">Daily refresh</th>
-                    <th className="px-4 py-2 font-semibold">Last automatic update</th>
+                    <th className="px-4 py-2 font-semibold">{tx("app.dashboard.report", "Report")}</th>
+                    <th className="px-4 py-2 font-semibold">{tx("app.dashboard.criteria", "Criteria")}</th>
+                    <th className="px-4 py-2 text-right font-semibold">{tx("app.dashboard.companies", "Companies")}</th>
+                    <th className="px-4 py-2 font-semibold">{tx("app.dashboard.daily-refresh", "Daily refresh")}</th>
+                    <th className="px-4 py-2 font-semibold">{tx("app.dashboard.last-automatic-update", "Last automatic update")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -410,7 +413,7 @@ export default async function DashboardPage() {
                             {r.name}
                           </Link>
                         </td>
-                        <td className="max-w-md truncate px-4 py-2.5 text-slate-500" title={criteria}>{criteria || "All companies"}</td>
+                        <td className="max-w-md truncate px-4 py-2.5 text-slate-500" title={criteria}>{criteria || tx("app.dashboard.all-companies", "All companies")}</td>
                         <td className="px-4 py-2.5 text-right font-medium tabular-nums">{r.resultCount.toLocaleString()}</td>
                         <td className="px-4 py-2.5">
                           <Badge tone={r.dailyRefresh ? "green" : "slate"}>{r.dailyRefresh ? "ON" : "OFF"}</Badge>
@@ -428,9 +431,9 @@ export default async function DashboardPage() {
         </section>
 
         <section className={`${sectionCard} min-w-0 overflow-hidden`}>
-          <SectionHeader title="Recent activity" icon={History} source="none" />
+          <SectionHeader title={tx("app.dashboard.recent-activity", "Recent activity")} icon={History} source="none" />
           {recentActivity.length === 0 ? (
-            empty(History, "Activity appears here as you search, save reports and manage companies.")
+            empty(History, tx("app.dashboard.activity-appears-here-as-you-search", "Activity appears here as you search, save reports and manage companies."))
           ) : (
             <ul className="divide-y divide-slate-100">
               {recentActivity.map((entry) => (
@@ -451,43 +454,43 @@ function describeAction(action: string, meta: string | null): string {
   const data = meta ? JSON.parse(meta) : {};
   switch (action) {
     case "login":
-      return "Signed in";
+      return tx("app.dashboard.signed-in", "Signed in");
     case "report_created":
-      return `Created report "${data.name}"`;
+      return tx("app.dashboard.activity-created-report", "Created report “{name}”").replace("{name}", String(data.name));
     case "report_updated":
-      return `Updated report "${data.name}"`;
+      return tx("app.dashboard.activity-updated-report", "Updated report “{name}”").replace("{name}", String(data.name));
     case "company_follow_toggle":
-      return `${data.followed ? "Followed" : "Unfollowed"} ${data.companyName}`;
+      return `${data.followed ? tx("app.dashboard.followed", "Followed") : tx("app.dashboard.unfollowed", "Unfollowed")} ${data.companyName}`;
     case "company_trash_toggle":
-      return `${data.trashed ? "Sent to trash" : "Restored"} ${data.companyName}`;
+      return `${data.trashed ? tx("app.dashboard.sent-to-trash", "Sent to trash") : tx("app.dashboard.restored", "Restored")} ${data.companyName}`;
     case "company_state_change": {
       const changes = (["saved", "followed", "trashed", "redFlagged"] as const)
         .filter((k) => data[k] !== undefined)
-        .map((k) => `${data[k] ? "set" : "cleared"} ${k === "redFlagged" ? "red flag" : k}`);
+        .map((k) => `${data[k] ? tx("app.dashboard.activity-set", "set") : tx("app.dashboard.activity-cleared", "cleared")} ${k === "redFlagged" ? tx("app.dashboard.activity-red-flag", "red flag") : k}`);
       return `${data.companyName ?? `${data.count} companies`}: ${changes.join(", ")}`;
     }
     case "search":
       return `Searched${data.q ? ` "${data.q}"` : ""}${data.activeRules ? ` with ${data.activeRules} filter${data.activeRules > 1 ? "s" : ""}` : ""} (${data.total} results)`;
     case "export_csv":
-      return `Exported ${data.rows ?? "?"} companies to CSV`;
+      return tx("app.dashboard.activity-exported", "Exported {n} companies to CSV").replace("{n}", String(data.rows ?? "?"));
     case "director_contact_added":
-      return `Added contact "${data.name}"`;
+      return tx("app.dashboard.activity-added-contact", "Added contact “{name}”").replace("{name}", String(data.name));
     case "contact_edited":
-      return `Updated contact "${data.name}"`;
+      return tx("app.dashboard.activity-updated-contact", "Updated contact “{name}”").replace("{name}", String(data.name));
     case "contact_deleted":
-      return `Removed contact "${data.name}"`;
+      return tx("app.dashboard.activity-removed-contact", "Removed contact “{name}”").replace("{name}", String(data.name));
     case "note_added":
-      return "Added a note";
+      return tx("app.dashboard.added-a-note", "Added a note");
     case "note_edited":
-      return "Edited a note";
+      return tx("app.dashboard.edited-a-note", "Edited a note");
     case "note_deleted":
-      return "Deleted a note";
+      return tx("app.dashboard.deleted-a-note", "Deleted a note");
     case "followup_created":
       return `Scheduled a follow-up${data.dueDate ? ` for ${formatDateOnly(data.dueDate)}` : ""}`;
     case "followup_done":
-      return "Completed a follow-up";
+      return tx("app.dashboard.completed-a-follow-up", "Completed a follow-up");
     case "followup_reopened":
-      return "Reopened a follow-up";
+      return tx("app.dashboard.reopened-a-follow-up", "Reopened a follow-up");
     default:
       return action;
   }

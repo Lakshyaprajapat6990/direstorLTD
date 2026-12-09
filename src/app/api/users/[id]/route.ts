@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import { findScopedUser } from "@/lib/staff/scope";
 import { MAX_RATE_MINOR, isCurrency } from "@/lib/staff/money";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z
   .object({
@@ -33,36 +34,36 @@ const bodySchema = z
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   const denied = denyUnless(session, "staff.manage");
-  if (denied || !session) return denied ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (denied || !session) return denied ?? NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
   const input = parsed.data;
 
   const target = await findScopedUser(session, id, "staff.manage", { id: true, role: true, active: true, permissions: true, hourlyRateMinor: true, rateCurrency: true });
-  if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
+  if (!target) return NextResponse.json({ error: tx("app.api.user-not-found", "User not found") }, { status: 404 });
 
   const actorIsSuper = session.role === "SUPER_ADMIN";
   const touchesSuperOnly = input.role !== undefined || input.permissions !== undefined || input.managerId !== undefined || input.hourlyRateMinor !== undefined || input.rateCurrency !== undefined;
 
   if (!actorIsSuper) {
-    if (target.role !== "USER") return NextResponse.json({ error: "Only a Super Admin can modify Admin or Super Admin accounts." }, { status: 403 });
-    if (touchesSuperOnly) return NextResponse.json({ error: "Only a Super Admin can change roles, permissions, supervisors or pay rates." }, { status: 403 });
+    if (target.role !== "USER") return NextResponse.json({ error: tx("app.api.only-a-super-admin-can-modify", "Only a Super Admin can modify Admin or Super Admin accounts.") }, { status: 403 });
+    if (touchesSuperOnly) return NextResponse.json({ error: tx("app.api.only-a-super-admin-can-change", "Only a Super Admin can change roles, permissions, supervisors or pay rates.") }, { status: 403 });
   }
 
   const isSelf = id === session.userId;
   if (isSelf && (input.active === false || (input.role && input.role !== session.role))) {
-    return NextResponse.json({ error: "You cannot deactivate or change the role of your own account." }, { status: 400 });
+    return NextResponse.json({ error: tx("app.api.you-cannot-deactivate-or-change-the", "You cannot deactivate or change the role of your own account.") }, { status: 400 });
   }
-  if (isSelf && input.permissions !== undefined) return NextResponse.json({ error: "You cannot change your own permissions." }, { status: 400 });
+  if (isSelf && input.permissions !== undefined) return NextResponse.json({ error: tx("app.api.you-cannot-change-your-own-permissions", "You cannot change your own permissions.") }, { status: 400 });
 
   // Never allow the platform to end up with no active Super Admin.
   const losesSuper =
     target.role === "SUPER_ADMIN" && target.active && (input.active === false || (input.role !== undefined && input.role !== "SUPER_ADMIN"));
   if (losesSuper) {
     const otherSupers = await db.user.count({ where: { role: "SUPER_ADMIN", active: true, id: { not: id } } });
-    if (otherSupers === 0) return NextResponse.json({ error: "There must always be at least one active Super Admin." }, { status: 400 });
+    if (otherSupers === 0) return NextResponse.json({ error: tx("app.api.there-must-always-be-at-least", "There must always be at least one active Super Admin.") }, { status: 400 });
   }
 
   const newRole = (input.role ?? target.role) as UserRole;
@@ -79,7 +80,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   let permissionChange: { granted: string[]; revoked: string[] } | null = null;
-  if (newRole === "SUPER_ADMIN" && input.permissions) return NextResponse.json({ error: "A Super Admin always has every permission." }, { status: 400 });
+  if (newRole === "SUPER_ADMIN" && input.permissions) return NextResponse.json({ error: tx("app.api.a-super-admin-always-has-every", "A Super Admin always has every permission.") }, { status: 400 });
   if (input.permissions !== undefined) {
     let next: string | null = null;
     if (input.permissions !== null) {
@@ -100,9 +101,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   if (input.managerId !== undefined) {
     if (input.managerId !== null) {
-      if (input.managerId === id) return NextResponse.json({ error: "Someone cannot supervise themselves." }, { status: 400 });
+      if (input.managerId === id) return NextResponse.json({ error: tx("app.api.someone-cannot-supervise-themselves", "Someone cannot supervise themselves.") }, { status: 400 });
       const mgr = await db.user.findFirst({ where: { id: input.managerId, active: true, role: { in: ["ADMIN", "SUPER_ADMIN"] } }, select: { id: true } });
-      if (!mgr) return NextResponse.json({ error: "Choose an active Admin or Super Admin as supervisor." }, { status: 400 });
+      if (!mgr) return NextResponse.json({ error: tx("app.api.choose-an-active-admin-or-super", "Choose an active Admin or Super Admin as supervisor.") }, { status: 400 });
     }
     data.managerId = input.managerId;
     changed.push("supervisor");
@@ -116,7 +117,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     rateChange.rateToMinor = input.hourlyRateMinor;
   }
   if (input.rateCurrency !== undefined) {
-    if (!isCurrency(input.rateCurrency)) return NextResponse.json({ error: "Unsupported currency." }, { status: 400 });
+    if (!isCurrency(input.rateCurrency)) return NextResponse.json({ error: tx("app.api.unsupported-currency", "Unsupported currency.") }, { status: 400 });
     if (input.rateCurrency !== target.rateCurrency) {
       data.rateCurrency = input.rateCurrency;
       changed.push("currency");

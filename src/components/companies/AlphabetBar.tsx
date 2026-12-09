@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -9,8 +10,8 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 export function AlphabetBar({ value, onChange }: { value: string | null; onChange: (letter: string | null) => void }) {
   const base = "h-6 min-w-6 rounded px-1.5 text-xs font-semibold transition-colors focus-ring";
   return (
-    <nav aria-label="Browse companies by first letter" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Company name</span>
+    <nav aria-label={tx("app.companies.browse-companies-by-first-letter", "Browse companies by first letter")} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tx("app.companies.company-name", "Company name")}</span>
       <div className="flex flex-wrap items-center gap-0.5">
         <button
           type="button"
@@ -27,7 +28,7 @@ export function AlphabetBar({ value, onChange }: { value: string | null; onChang
             type="button"
             onClick={() => onChange(value === l ? null : l)}
             aria-pressed={value === l}
-            title={`Company names starting with ${l}`}
+            title={tx("app.companies.letter-title", "Company names starting with {letter}").replace("{letter}", l)}
             className={cn(base, value === l ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-indigo-100 hover:text-indigo-800")}
           >
             {l}

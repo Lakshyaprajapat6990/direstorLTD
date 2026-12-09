@@ -1,4 +1,5 @@
 import { formatDateOnly } from "./format";
+import { tx } from "@/lib/text/t";
 
 // Progress of the director / officer data processing, shown in the "View processing progress" panel of the Director Data card.
 //
@@ -655,27 +656,27 @@ export function formatEta(eta: DirectorProgress["eta"]): string {
     case "estimate":
       return `${formatDuration(eta.days ?? 0)} · ${formatDateOnly(eta.date)}`;
     case "complete":
-      return "Complete";
+      return tx("app.dashboard.progress.complete", "Complete");
     case "no_recent_processing":
-      return "No recent processing";
+      return tx("app.dashboard.progress.no-recent-processing", "No recent processing");
     case "manual_retry":
-      return "Waiting for a manual retry";
+      return tx("app.dashboard.progress.waiting-for-a-manual-retry", "Waiting for a manual retry");
     case "none":
       return "—";
     default:
-      return "Calculating estimate";
+      return tx("app.dashboard.progress.calculating-estimate", "Calculating estimate");
   }
 }
 
 export const formatPercent = (p: number) => (p === 0 ? "0%" : p < 0.01 ? "<0.01%" : p < 10 ? `${p.toFixed(2)}%` : `${p.toFixed(1)}%`);
 const n = (v: number) => v.toLocaleString("en-GB");
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const months = () => [tx("app.dashboard.progress.jan", "Jan"), tx("app.dashboard.progress.feb", "Feb"), tx("app.dashboard.progress.mar", "Mar"), tx("app.dashboard.progress.apr", "Apr"), tx("app.dashboard.progress.may", "May"), tx("app.dashboard.progress.jun", "Jun"), tx("app.dashboard.progress.jul", "Jul"), tx("app.dashboard.progress.aug", "Aug"), tx("app.dashboard.progress.sep", "Sep"), tx("app.dashboard.progress.oct", "Oct"), tx("app.dashboard.progress.nov", "Nov"), tx("app.dashboard.progress.dec", "Dec")];
 // "15 Nov 2026, 14:05 UTC", written by hand so the server and any browser can never disagree about it.
 export function formatDateTimeUtc(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
   const p2 = (v: number) => String(v).padStart(2, "0");
-  return `${p2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`;
+  return `${p2(d.getUTCDate())} ${months()[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`;
 }
 
 export type StatusTone = "green" | "amber" | "violet" | "slate";
@@ -690,8 +691,8 @@ export interface DirectorProgressView {
   today: string;
   rate: string;
   rateNote: string | null;
-  etaMain: string; // the date, or "Calculating estimate" ...
-  etaSub: string | null; // "About 7 months"
+  etaMain: string; // the date, or tx("app.dashboard.progress.calculating-estimate", "Calculating estimate") ...
+  etaSub: string | null; // tx("app.dashboard.progress.about-7-months", "About 7 months")
   eta: string; // both in one line
   lastUpdate: string;
   status: { label: string; detail: string; tone: StatusTone };
@@ -721,13 +722,13 @@ export interface DirectorProgressView {
 }
 
 const STATUS: Record<ProcessingState, { label: string; detail: string; tone: StatusTone }> = {
-  complete: { label: "Complete", detail: "Every eligible company has been checked.", tone: "green" },
-  no_companies: { label: "Nothing to process", detail: "There are no eligible companies yet.", tone: "slate" },
-  processing: { label: "Processing now", detail: "The worker is running and checking companies.", tone: "green" },
-  paused_daily_cap: { label: "Paused: daily limit reached", detail: "Processing resumes after 00:00 UTC.", tone: "amber" },
-  between_runs: { label: "Between runs", detail: "The scheduler restarts the worker automatically.", tone: "violet" },
-  idle: { label: "Not running", detail: "No processing activity for over 30 minutes.", tone: "amber" },
-  not_started: { label: "Not started", detail: "No processing has been recorded yet.", tone: "slate" },
+  complete: { get label() { return tx("app.dashboard.progress.complete", "Complete"); }, get detail() { return tx("app.dashboard.progress.every-eligible-company-has-been-checked", "Every eligible company has been checked."); }, tone: "green" },
+  no_companies: { get label() { return tx("app.dashboard.progress.nothing-to-process", "Nothing to process"); }, get detail() { return tx("app.dashboard.progress.there-are-no-eligible-companies-yet", "There are no eligible companies yet."); }, tone: "slate" },
+  processing: { get label() { return tx("app.dashboard.progress.processing-now", "Processing now"); }, get detail() { return tx("app.dashboard.progress.the-worker-is-running-and-checking", "The worker is running and checking companies."); }, tone: "green" },
+  paused_daily_cap: { get label() { return tx("app.dashboard.progress.paused-daily-limit-reached", "Paused: daily limit reached"); }, get detail() { return tx("app.dashboard.progress.processing-resumes-after-00-00-utc", "Processing resumes after 00:00 UTC."); }, tone: "amber" },
+  between_runs: { get label() { return tx("app.dashboard.progress.between-runs", "Between runs"); }, get detail() { return tx("app.dashboard.progress.the-scheduler-restarts-the-worker-automatically", "The scheduler restarts the worker automatically."); }, tone: "violet" },
+  idle: { get label() { return tx("app.dashboard.progress.not-running", "Not running"); }, get detail() { return tx("app.dashboard.progress.no-processing-activity-for-over-30", "No processing activity for over 30 minutes."); }, tone: "amber" },
+  not_started: { get label() { return tx("app.dashboard.progress.not-started", "Not started"); }, get detail() { return tx("app.dashboard.progress.no-processing-has-been-recorded-yet", "No processing has been recorded yet."); }, tone: "slate" },
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -776,8 +777,8 @@ export function estimateNote(e: AppointmentEstimate | null): string | null {
 export function toDirectorProgressView(p: DirectorProgress): DirectorProgressView {
   const estimateHasRate = p.pace.perDay !== null;
   const attention: string[] = [];
-  if (p.retrying > 0) attention.push(`${n(p.retrying)} awaiting an automatic retry`);
-  if (p.parked > 0) attention.push(`${n(p.parked)} parked after repeated failures (need a manual retry)`);
+  if (p.retrying > 0) attention.push(tx("app.dashboard.progress.1-awaiting-an-automatic-retry", "{1} awaiting an automatic retry").replace("{1}", String(n(p.retrying))));
+  if (p.parked > 0) attention.push(tx("app.dashboard.progress.1-parked-after-repeated-failures-need", "{1} parked after repeated failures (need a manual retry)").replace("{1}", String(n(p.parked))));
   const isEstimate = p.eta.state === "estimate";
   const a = p.api;
   return {
@@ -789,11 +790,11 @@ export function toDirectorProgressView(p: DirectorProgress): DirectorProgressVie
     remaining: n(p.remaining),
     today: n(p.processedToday),
     rate: estimateHasRate ? `${n(Math.round(p.pace.perDay as number))} a day` : p.eta.state === "no_recent_processing" ? "No recent processing" : p.eta.state === "complete" || p.eta.state === "none" ? "—" : "Calculating estimate",
-    rateNote: estimateHasRate ? (p.pace.capLimited ? "Limited by the daily cap" : `Last ${p.pace.windowDays} days`) : null,
+    rateNote: estimateHasRate ? (p.pace.capLimited ? tx("app.dashboard.progress.limited-by-the-daily-cap", "Limited by the daily cap") : `Last ${p.pace.windowDays} days`) : null,
     etaMain: isEstimate ? formatDateOnly(p.eta.date) : formatEta(p.eta),
     etaSub: isEstimate ? `About ${formatDuration(p.eta.days ?? 0)}${p.parked > 0 ? `, excluding ${n(p.parked)} parked` : ""}` : null,
     eta: formatEta(p.eta),
-    lastUpdate: p.lastProcessedAt ? formatDateTimeUtc(p.lastProcessedAt) : "No processing recorded yet",
+    lastUpdate: p.lastProcessedAt ? formatDateTimeUtc(p.lastProcessedAt) : tx("app.dashboard.progress.no-processing-recorded-yet", "No processing recorded yet"),
     status: STATUS[p.status.state],
     api: {
       state: a.state,
@@ -818,7 +819,7 @@ export function toDirectorProgressView(p: DirectorProgress): DirectorProgressVie
       note: estimateNote(p.appointments.estimate),
       partial: !!p.appointments.estimate && p.appointments.estimate.uncoveredCompanies > 0,
       estimateTitle: p.appointments.estimate
-        ? "Estimate, not an exact count: about " + formatCompact(p.appointments.estimate.total) + " director and LLP-member appointment records still to import (range " + formatCompact(p.appointments.estimate.low) + "–" + formatCompact(p.appointments.estimate.high) + "), of which about " + formatCompact(p.appointments.estimate.current.total) + " current and " + formatCompact(p.appointments.estimate.historical.total) + " historical (resigned, or in dissolved companies). Based on " + n(p.appointments.estimate.checkedCompanies) + " checked companies averaging " + p.appointments.estimate.meanPerCompany.toFixed(2) +
+        ? (tx("app.dashboard.progress.estimate-not-an-exact-count-about", "Estimate, not an exact count: about") + " ") + formatCompact(p.appointments.estimate.total) + " director and LLP-member appointment records still to import (range " + formatCompact(p.appointments.estimate.low) + "–" + formatCompact(p.appointments.estimate.high) + "), of which about " + formatCompact(p.appointments.estimate.current.total) + " current and " + formatCompact(p.appointments.estimate.historical.total) + " historical (resigned, or in dissolved companies). Based on " + n(p.appointments.estimate.checkedCompanies) + " checked companies averaging " + p.appointments.estimate.meanPerCompany.toFixed(2) +
           " appointment records, applied by company status, type and age to " + n(p.appointments.estimate.coveredCompanies) + " of the " + n(p.appointments.estimate.uncheckedCompanies) + " unchecked companies. The range reflects sampling error only. Appointments, not unique people. Calculated " +
           formatDateTimeUtc(p.appointments.estimate.asOf) + "."
         : null,
@@ -826,7 +827,7 @@ export function toDirectorProgressView(p: DirectorProgress): DirectorProgressVie
     groups: p.groups
       ? (["active", "dissolved", "other"] as const).map((k) => ({
           key: k,
-          label: k === "active" ? "Active" : k === "dissolved" ? "Dissolved" : "Other non-active",
+          label: k === "active" ? tx("app.dashboard.progress.active", "Active") : k === "dissolved" ? tx("app.dashboard.progress.dissolved", "Dissolved") : tx("app.dashboard.progress.other-non-active", "Other non-active"),
           total: n(p.groups![k].total),
           checked: n(p.groups![k].checked),
           remaining: n(p.groups![k].remaining),

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { deleteLayout, updateLayout } from "@/lib/columns/store";
 import { requireSuperAdminApi, respond } from "@/lib/columns/api";
+import { tx } from "@/lib/text/t";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
@@ -14,7 +15,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const auth = await requireSuperAdminApi();
   if ("error" in auth) return auth.error;
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request", "Invalid request.") }, { status: 400 });
   const { id } = await params;
   return respond(await updateLayout(auth.session.userId, id, parsed.data));
 }

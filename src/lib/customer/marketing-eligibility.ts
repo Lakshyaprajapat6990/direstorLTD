@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { CONSENT_WORDING, type ConsentChannel } from "@/lib/customer/consent-text";
+import { tx } from "@/lib/text/t";
 
 // The ONE server-side question to ask before any marketing message is sent: "does this customer currently allow marketing on this
 // channel, and is there an address to send it to?" Nothing in the application sends marketing yet (see the Super Admin Customers
@@ -44,12 +45,12 @@ export async function marketingEligibility(userId: string, channel: ConsentChann
 }
 
 export const MARKETING_REASON_TEXT: Record<Extract<MarketingDecision, { eligible: false }>["reason"], string> = {
-  no_account: "No such account.",
-  not_customer: "Not a customer account.",
-  inactive: "The account is deactivated.",
-  never_consented: "The customer has never allowed this channel.",
-  withdrawn: "The customer has withdrawn permission.",
-  no_destination: "There is no address or number to send to.",
+  get no_account() { return tx("app.admin.marketing.no-such-account", "No such account."); },
+  get not_customer() { return tx("app.admin.marketing.not-a-customer-account", "Not a customer account."); },
+  get inactive() { return tx("app.admin.marketing.the-account-is-deactivated", "The account is deactivated."); },
+  get never_consented() { return tx("app.admin.marketing.the-customer-has-never-allowed-this", "The customer has never allowed this channel."); },
+  get withdrawn() { return tx("app.admin.marketing.the-customer-has-withdrawn-permission", "The customer has withdrawn permission."); },
+  get no_destination() { return tx("app.admin.marketing.there-is-no-address-or-number", "There is no address or number to send to."); },
 };
 
 export const channelLabel = (c: ConsentChannel) => CONSENT_WORDING[c].label;

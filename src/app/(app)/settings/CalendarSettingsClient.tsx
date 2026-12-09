@@ -6,6 +6,7 @@ import { CalendarDays, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { StatusPill } from "@/components/admin/AdminUi";
 import { formatDate } from "@/lib/data/format";
+import { tx } from "@/lib/text/t";
 
 interface ConnectionVM {
   provider: string;
@@ -17,11 +18,11 @@ interface ConnectionVM {
 
 // Fixed sentences for the codes the callback can return (provider error text is never shown or put in a URL).
 const CALENDAR_ERRORS: Record<string, string> = {
-  access_denied: "Google access was not granted, so nothing was connected.",
-  invalid_callback: "The connection could not be verified (the link expired or was not started from this browser). Please try Connect again.",
-  no_refresh_token: "Google did not give permission to keep syncing. Please try Connect again and accept all requested access.",
-  not_permitted: "Your account is not allowed to use the calendar.",
-  connection_failed: "Google Calendar could not be connected. Please try again.",
+  get access_denied() { return tx("app.settings.google-access-was-not-granted-so", "Google access was not granted, so nothing was connected."); },
+  get invalid_callback() { return tx("app.settings.the-connection-could-not-be-verified", "The connection could not be verified (the link expired or was not started from this browser). Please try Connect again."); },
+  get no_refresh_token() { return tx("app.settings.google-did-not-give-permission-to", "Google did not give permission to keep syncing. Please try Connect again and accept all requested access."); },
+  get not_permitted() { return tx("app.settings.your-account-is-not-allowed-to", "Your account is not allowed to use the calendar."); },
+  get connection_failed() { return tx("app.settings.google-calendar-could-not-be-connected", "Google Calendar could not be connected. Please try again."); },
 };
 
 export function CalendarSettingsClient({
@@ -74,14 +75,14 @@ export function CalendarSettingsClient({
             <CalendarDays className="h-[18px] w-[18px]" />
           </span>
           <div>
-            <p className="text-sm font-medium text-slate-800">Google Calendar</p>
+            <p className="text-sm font-medium text-slate-800">{tx("app.settings.google-calendar", "Google Calendar")}</p>
             {google ? (
               <p className="text-xs text-slate-500">
                 Connected as {google.accountEmail} · last synced {formatDate(google.lastSyncAt)}
               </p>
             ) : (
               <p className="text-xs text-slate-500">
-                {googleConfigured ? "Not connected" : "Not configured on the server yet. Ask a Super Admin to add the Google credentials."}
+                {googleConfigured ? tx("app.settings.not-connected", "Not connected") : tx("app.settings.not-configured-on-the-server-yet", "Not configured on the server yet. Ask a Super Admin to add the Google credentials.")}
               </p>
             )}
             {!google && googleConfigured && (
@@ -92,7 +93,7 @@ export function CalendarSettingsClient({
         </div>
         {google ? (
           <Button variant="outline" size="sm" onClick={disconnectGoogle} disabled={disconnecting}>
-            Disconnect
+            {tx("app.settings.disconnect", "Disconnect")}
           </Button>
         ) : googleConfigured ? (
           // Plain <a>, not next/link — this hits an API route that issues a
@@ -102,21 +103,21 @@ export function CalendarSettingsClient({
             href="/api/calendar/connect/google"
             className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700"
           >
-            Connect
+            {tx("app.settings.connect", "Connect")}
           </a>
         ) : (
           <Button size="sm" disabled>
-            Connect
+            {tx("app.settings.connect", "Connect")}
           </Button>
         )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/60 to-white px-4 py-3">
         <div>
-          <p className="text-sm font-medium text-slate-800">Internal DIRECTOR.LTD calendar</p>
-          <p className="text-xs text-slate-500">Always available — follow-ups are never lost if an external provider fails.</p>
+          <p className="text-sm font-medium text-slate-800">{tx("app.settings.internal-director-ltd-calendar", "Internal DIRECTOR.LTD calendar")}</p>
+          <p className="text-xs text-slate-500">{tx("app.settings.always-available-follow-ups-are-never", "Always available — follow-ups are never lost if an external provider fails.")}</p>
         </div>
-        <StatusPill tone="green">Always on</StatusPill>
+        <StatusPill tone="green">{tx("app.settings.always-on", "Always on")}</StatusPill>
       </div>
 
       <p className="text-xs text-slate-500">

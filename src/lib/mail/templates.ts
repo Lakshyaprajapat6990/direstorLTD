@@ -1,4 +1,7 @@
 import type { MailMessage } from "./index";
+import { tx } from "@/lib/text/t";
+// Loads the CMS text replacements in any process that sends email (the website and the scheduler).
+import "@/lib/text/store";
 
 // Every email the site sends. Pure functions: no database, no environment. All values are escaped in the HTML part, and no
 // template carries a password. (The reset email carries its one-time link, as it must.)
@@ -13,14 +16,14 @@ export const oneLine = (s: string, max = 150) => s.replace(/[\u0000-\u001f\u007f
 // One colour theme per kind of email, so it can be recognised at a glance.
 interface Theme { color: string; soft: string; icon: string; label: string }
 const THEMES = {
-  welcome: { color: "#4f46e5", soft: "#eef2ff", icon: "&#127881;", label: "Welcome" },
-  alert: { color: "#0891b2", soft: "#ecfeff", icon: "&#128100;", label: "New sign-up" },
-  security: { color: "#dc2626", soft: "#fef2f2", icon: "&#128274;", label: "Security" },
-  invite: { color: "#7c3aed", soft: "#f5f3ff", icon: "&#9993;&#65039;", label: "Invitation" },
-  report: { color: "#059669", soft: "#ecfdf5", icon: "&#128202;", label: "Daily report" },
-  reminder: { color: "#d97706", soft: "#fffbeb", icon: "&#9200;", label: "Reminder" },
-  contact: { color: "#db2777", soft: "#fdf2f8", icon: "&#128172;", label: "Contact form" },
-  test: { color: "#2563eb", soft: "#eff6ff", icon: "&#9989;", label: "Test" },
+  welcome: { color: "#4f46e5", soft: "#eef2ff", icon: "&#127881;", get label() { return tx("app.emails.welcome", "Welcome"); } },
+  alert: { color: "#0891b2", soft: "#ecfeff", icon: "&#128100;", get label() { return tx("app.emails.new-sign-up", "New sign-up"); } },
+  security: { color: "#dc2626", soft: "#fef2f2", icon: "&#128274;", get label() { return tx("app.emails.security", "Security"); } },
+  invite: { color: "#7c3aed", soft: "#f5f3ff", icon: "&#9993;&#65039;", get label() { return tx("app.emails.invitation", "Invitation"); } },
+  report: { color: "#059669", soft: "#ecfdf5", icon: "&#128202;", get label() { return tx("app.emails.daily-report", "Daily report"); } },
+  reminder: { color: "#d97706", soft: "#fffbeb", icon: "&#9200;", get label() { return tx("app.emails.reminder", "Reminder"); } },
+  contact: { color: "#db2777", soft: "#fdf2f8", icon: "&#128172;", get label() { return tx("app.emails.contact-form", "Contact form"); } },
+  test: { color: "#2563eb", soft: "#eff6ff", icon: "&#9989;", get label() { return tx("app.emails.test", "Test"); } },
 } satisfies Record<string, Theme>;
 
 interface Parts {
@@ -100,7 +103,7 @@ ${parts.join("\n")}
     ...(p.quote ? [p.quote] : []),
     ...(p.link ? [`${p.link.label}:\n${p.link.url}`] : []),
     ...(p.footnote ? [p.footnote] : []),
-    "Info & Support - UK.company / DIRECTOR.LTD",
+    tx("app.emails.info-support-uk-company-director-ltd", "Info & Support - UK.company / DIRECTOR.LTD"),
   ].join("\n\n");
   return { subject: oneLine(p.subject), text, html };
 }
@@ -109,83 +112,83 @@ ${parts.join("\n")}
 export const welcomeEmail = (base: string) =>
   render({
     theme: THEMES.welcome,
-    subject: "Welcome to DIRECTOR.LTD",
-    title: "Your free account is ready",
-    paragraphs: ["Thanks for joining DIRECTOR.LTD. You can now search UK companies and their directors, save companies and build reports.", "Sign in with this email address and the password you chose."],
-    link: { label: "Sign in", url: `${base}/login` },
-    footnote: "Did not create this account? You can ignore this email, or reset the password from the sign-in page.",
+    subject: tx("app.emails.welcome-to-director-ltd", "Welcome to DIRECTOR.LTD"),
+    title: tx("app.emails.your-free-account-is-ready", "Your free account is ready"),
+    paragraphs: [tx("app.emails.thanks-for-joining-director-ltd-you", "Thanks for joining DIRECTOR.LTD. You can now search UK companies and their directors, save companies and build reports."), tx("app.emails.sign-in-with-this-email-address", "Sign in with this email address and the password you chose.")],
+    link: { label: tx("app.emails.sign-in", "Sign in"), url: `${base}/login` },
+    footnote: tx("app.emails.did-not-create-this-account-you", "Did not create this account? You can ignore this email, or reset the password from the sign-in page."),
   });
 
 export const newUserAlertEmail = (base: string, u: { name: string; email: string }) =>
   render({
     theme: THEMES.alert,
-    subject: "New user registered",
-    title: "A new customer has registered",
-    facts: [["Name", oneLine(u.name)], ["Email", oneLine(u.email, 254)]],
-    link: { label: "Open users", url: `${base}/users` },
+    subject: tx("app.emails.new-user-registered", "New user registered"),
+    title: tx("app.emails.a-new-customer-has-registered", "A new customer has registered"),
+    facts: [[tx("app.emails.name", "Name"), oneLine(u.name)], [tx("app.emails.email", "Email"), oneLine(u.email, 254)]],
+    link: { label: tx("app.emails.open-users", "Open users"), url: `${base}/users` },
   });
 
 export const passwordChangedEmail = (base: string) =>
   render({
     theme: THEMES.security,
-    subject: "Your password was changed",
-    title: "Your password was changed",
-    paragraphs: ["The password of your DIRECTOR.LTD account was just changed. For your safety, every other signed-in session was signed out."],
-    link: { label: "Not you? Reset password", url: `${base}/forgot-password` },
-    footnote: "If you made this change, there is nothing else to do.",
+    subject: tx("app.emails.your-password-was-changed", "Your password was changed"),
+    title: tx("app.emails.your-password-was-changed", "Your password was changed"),
+    paragraphs: [tx("app.emails.the-password-of-your-director-ltd", "The password of your DIRECTOR.LTD account was just changed. For your safety, every other signed-in session was signed out.")],
+    link: { label: tx("app.emails.not-you-reset-password", "Not you? Reset password"), url: `${base}/forgot-password` },
+    footnote: tx("app.emails.if-you-made-this-change-there", "If you made this change, there is nothing else to do."),
   });
 
 export const resetPasswordEmail = (link: string, minutes: number) =>
   render({
     theme: THEMES.security,
-    subject: "Reset your DIRECTOR.LTD password",
-    title: "Reset your password",
-    paragraphs: ["Someone asked to reset the password for this DIRECTOR.LTD account. To choose a new password, use the button below."],
-    link: { label: "Choose a new password", url: link },
-    footnote: `This link works once and expires in ${minutes} minutes. If you did not ask for this, ignore this email: your password has not changed.`,
+    subject: tx("app.emails.reset-your-director-ltd-password", "Reset your DIRECTOR.LTD password"),
+    title: tx("app.emails.reset-your-password", "Reset your password"),
+    paragraphs: [tx("app.emails.someone-asked-to-reset-the-password", "Someone asked to reset the password for this DIRECTOR.LTD account. To choose a new password, use the button below.")],
+    link: { label: tx("app.emails.choose-a-new-password", "Choose a new password"), url: link },
+    footnote: tx("app.emails.this-link-works-once-and-expires", "This link works once and expires in {1} minutes. If you did not ask for this, ignore this email: your password has not changed.").replace("{1}", String(minutes)),
   });
 
 export const inviteEmail = (base: string, u: { name: string; email: string }) =>
   render({
     theme: THEMES.invite,
-    subject: "Your DIRECTOR.LTD account",
-    title: `Hello ${oneLine(u.name, 60)}, you have an account`,
-    paragraphs: ["An administrator created a DIRECTOR.LTD account for you. Choose your own password with the button below, and we will email you a link."],
-    facts: [["Sign-in email", oneLine(u.email, 254)]],
-    link: { label: "Set my password", url: `${base}/forgot-password` },
+    subject: tx("app.emails.your-director-ltd-account", "Your DIRECTOR.LTD account"),
+    title: tx("app.emails.hello-1-you-have-an-account", "Hello {1}, you have an account").replace("{1}", String(oneLine(u.name, 60))),
+    paragraphs: [tx("app.emails.an-administrator-created-a-director-ltd", "An administrator created a DIRECTOR.LTD account for you. Choose your own password with the button below, and we will email you a link.")],
+    facts: [[tx("app.emails.sign-in-email", "Sign-in email"), oneLine(u.email, 254)]],
+    link: { label: tx("app.emails.set-my-password", "Set my password"), url: `${base}/forgot-password` },
   });
 
 export interface DigestMailInput { day: string; newCompanies: number; dissolved: number; officerCompanies: number; directorRows: number; attached: boolean }
 export const digestEmail = (base: string, d: DigestMailInput) =>
   render({
     theme: THEMES.report,
-    subject: `Daily report ${d.day}`,
-    title: `Daily report for ${d.day}`,
-    paragraphs: ["Here is what changed in the Companies House data yesterday (UTC)."],
-    stats: [["New companies", d.newCompanies], ["Dissolved", d.dissolved], ["Directors updated", d.officerCompanies]],
-    facts: [["Director rows", n(d.directorRows)], ["Files", d.attached ? "Excel and PDF attached" : "Too large to attach: download them below"]],
-    link: { label: "Open daily reports", url: `${base}/admin/daily-digests` },
+    subject: tx("app.emails.daily-report-1", "Daily report {1}").replace("{1}", String(d.day)),
+    title: tx("app.emails.daily-report-for-1", "Daily report for {1}").replace("{1}", String(d.day)),
+    paragraphs: [tx("app.emails.here-is-what-changed-in-the", "Here is what changed in the Companies House data yesterday (UTC).")],
+    stats: [[tx("app.emails.new-companies", "New companies"), d.newCompanies], [tx("app.emails.dissolved", "Dissolved"), d.dissolved], [tx("app.emails.directors-updated", "Directors updated"), d.officerCompanies]],
+    facts: [[tx("app.emails.director-rows", "Director rows"), n(d.directorRows)], [tx("app.emails.files", "Files"), d.attached ? tx("app.emails.excel-and-pdf-attached", "Excel and PDF attached") : tx("app.emails.too-large-to-attach-download-them", "Too large to attach: download them below")]],
+    link: { label: tx("app.emails.open-daily-reports", "Open daily reports"), url: `${base}/admin/daily-digests` },
   });
 
 export const MAX_REMINDER_LINES = 50;
 export const followUpEmail = (base: string, items: { company: string; due: string; note: string | null }[]) =>
   render({
     theme: THEMES.reminder,
-    subject: items.length === 1 ? "Reminder: 1 follow-up is due" : `Reminder: ${items.length} follow-ups are due`,
-    title: items.length === 1 ? "You have 1 follow-up due" : `You have ${items.length} follow-ups due`,
+    subject: items.length === 1 ? tx("app.emails.reminder-1-follow-up-is-due", "Reminder: 1 follow-up is due") : tx("app.emails.reminder-1-follow-ups-are-due", "Reminder: {1} follow-ups are due").replace("{1}", String(items.length)),
+    title: items.length === 1 ? tx("app.emails.you-have-1-follow-up-due", "You have 1 follow-up due") : tx("app.emails.you-have-1-follow-ups-due", "You have {1} follow-ups due").replace("{1}", String(items.length)),
     rows: items.slice(0, MAX_REMINDER_LINES).map((i) => ({ left: oneLine(i.company), right: i.due, note: i.note ? oneLine(i.note, 200) : null })),
-    footnote: items.length > MAX_REMINDER_LINES ? `...and ${items.length - MAX_REMINDER_LINES} more in your calendar.` : undefined,
-    link: { label: "Open calendar", url: `${base}/calendar` },
+    footnote: items.length > MAX_REMINDER_LINES ? tx("app.emails.and-1-more-in-your-calendar", "...and {1} more in your calendar.").replace("{1}", String(items.length - MAX_REMINDER_LINES)) : undefined,
+    link: { label: tx("app.emails.open-calendar", "Open calendar"), url: `${base}/calendar` },
   });
 
 export const contactEmail = (m: { name: string; email: string; message: string }) =>
   render({
     theme: THEMES.contact,
-    subject: "Website contact form message",
-    title: "New message from the website",
-    facts: [["Name", oneLine(m.name)], ["Email", oneLine(m.email, 254)]],
+    subject: tx("app.emails.website-contact-form-message", "Website contact form message"),
+    title: tx("app.emails.new-message-from-the-website", "New message from the website"),
+    facts: [[tx("app.emails.name", "Name"), oneLine(m.name)], [tx("app.emails.email", "Email"), oneLine(m.email, 254)]],
     quote: m.message.slice(0, 5000),
-    footnote: "Reply to this email to answer the visitor directly.",
+    footnote: tx("app.emails.reply-to-this-email-to-answer", "Reply to this email to answer the visitor directly."),
   });
 
 // To the visitor. Deliberately WITHOUT their message or name: anyone can type another person's address into the form, so this email
@@ -193,17 +196,17 @@ export const contactEmail = (m: { name: string; email: string; message: string }
 export const contactThanksEmail = (base: string) =>
   render({
     theme: THEMES.contact,
-    subject: "We received your message",
-    title: "Thank you for contacting us",
-    paragraphs: ["We have received your message and will reply to this email address as soon as we can."],
-    link: { label: "Visit DIRECTOR.LTD", url: base },
-    footnote: "Did not send us a message? You can ignore this email.",
+    subject: tx("app.emails.we-received-your-message", "We received your message"),
+    title: tx("app.emails.thank-you-for-contacting-us", "Thank you for contacting us"),
+    paragraphs: [tx("app.emails.we-have-received-your-message-and", "We have received your message and will reply to this email address as soon as we can.")],
+    link: { label: tx("app.emails.visit-director-ltd", "Visit DIRECTOR.LTD"), url: base },
+    footnote: tx("app.emails.did-not-send-us-a-message", "Did not send us a message? You can ignore this email."),
   });
 
 export const testEmail = () =>
   render({
     theme: THEMES.test,
-    subject: "DIRECTOR.LTD email test",
-    title: "Email is working",
-    paragraphs: ["This is a test message from DIRECTOR.LTD. If you can read it, the website can send email."],
+    subject: tx("app.emails.director-ltd-email-test", "DIRECTOR.LTD email test"),
+    title: tx("app.emails.email-is-working", "Email is working"),
+    paragraphs: [tx("app.emails.this-is-a-test-message-from", "This is a test message from DIRECTOR.LTD. If you can read it, the website can send email.")],
   });

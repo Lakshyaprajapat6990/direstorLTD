@@ -5,8 +5,11 @@ import { getDataFreshness } from "@/lib/data/freshness";
 import { requirePermission } from "@/lib/auth/guard";
 import { buildHomeFilter, parseHomeSearch } from "@/lib/home-search";
 import { loadUserColumns } from "@/lib/columns/store";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "UK Companies" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.uk-companies", "UK Companies") };
+}
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;

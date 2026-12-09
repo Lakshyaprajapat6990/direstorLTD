@@ -12,6 +12,7 @@ import { EMPTY_FORM, formToFilter, formToParams, hasCriteria, validateForm, type
 import type { SortableField } from "@/lib/data/companies";
 import { cn } from "@/lib/cn";
 import { ResultsTable, type CompanyRow } from "./ResultsTable";
+import { tx } from "@/lib/text/t";
 
 const PAGE_SIZE = 25;
 const INPUT = "w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus-ring";
@@ -79,14 +80,14 @@ export function AdvancedSearchClient({
       if (!res.ok) {
         setRows([]);
         setTotal(0);
-        setFetchError(Array.isArray(data.details) && data.details.length ? data.details[0] : (data.error ?? "The search failed. Please try again."));
+        setFetchError(Array.isArray(data.details) && data.details.length ? data.details[0] : (data.error ?? tx("app.search.the-search-failed-please-try-again", "The search failed. Please try again.")));
         return;
       }
       setRows(data.rows ?? []);
       setTotal(data.total ?? 0);
       setPageCount(data.pageCount ?? 1);
     } catch {
-      if (id === reqId.current) setFetchError("The search failed. Check your connection and try again.");
+      if (id === reqId.current) setFetchError(tx("app.search.the-search-failed-check-your-connection", "The search failed. Check your connection and try again."));
     } finally {
       if (id === reqId.current) setLoading(false);
     }
@@ -160,7 +161,7 @@ export function AdvancedSearchClient({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        window.alert(data.error ?? "Export failed.");
+        window.alert(data.error ?? tx("app.search.export-failed", "Export failed."));
         return;
       }
       const url = URL.createObjectURL(await res.blob());
@@ -202,7 +203,7 @@ export function AdvancedSearchClient({
           {summary && <span className="ml-2 text-xs font-normal text-indigo-700">{summary}</span>}
         </span>
         <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-          {open.has(key) ? "Hide" : "Show"}
+          {open.has(key) ? tx("app.search.hide", "Hide") : tx("app.search.show", "Show")}
           <ChevronDown className={cn("h-4 w-4 transition-transform", open.has(key) && "rotate-180")} />
         </span>
       </button>
@@ -238,8 +239,8 @@ export function AdvancedSearchClient({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">Advanced company search</h2>
-        <p className="text-sm text-slate-500">Fill in one or more fields to search the companies in your database, then choose Update results.</p>
+        <h2 className="text-xl font-semibold text-slate-900">{tx("app.search.advanced-company-search", "Advanced company search")}</h2>
+        <p className="text-sm text-slate-500">{tx("app.search.fill-in-one-or-more-fields", "Fill in one or more fields to search the companies in your database, then choose Update results.")}</p>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -252,10 +253,10 @@ export function AdvancedSearchClient({
         >
           <div className="flex gap-2 px-4 py-3">
             <Button type="submit" size="sm">
-              <Search className="h-4 w-4" /> Update results
+              <Search className="h-4 w-4" /> {tx("app.search.update-results", "Update results")}
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={clear}>
-              Clear search
+              {tx("app.search.clear-search", "Clear search")}
             </Button>
           </div>
           <button
@@ -263,7 +264,7 @@ export function AdvancedSearchClient({
             onClick={() => setOpen(allOpen ? new Set() : new Set(ALL_SECTIONS))}
             className="flex w-full items-center justify-end gap-1 px-4 pb-2 text-xs font-medium text-slate-600 hover:text-indigo-700"
           >
-            {allOpen ? "Hide all filters" : "Show all filters"} <ChevronDown className={cn("h-4 w-4", allOpen && "rotate-180")} />
+            {allOpen ? tx("app.search.hide-all-filters", "Hide all filters") : tx("app.search.show-all-filters", "Show all filters")} <ChevronDown className={cn("h-4 w-4", allOpen && "rotate-180")} />
           </button>
           {errors.length > 0 && (
             <ul role="alert" className="mx-4 mb-2 space-y-0.5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -272,42 +273,42 @@ export function AdvancedSearchClient({
               ))}
             </ul>
           )}
-          {section("name", "Company name", draft.name.trim(), <input value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder="Name contains…" aria-label="Company name contains" className={INPUT} maxLength={200} />)}
+          {section("name", tx("app.search.company-name", "Company name"), draft.name.trim(), <input value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder={tx("app.search.name-contains", "Name contains…")} aria-label={tx("app.search.company-name-contains", "Company name contains")} className={INPUT} maxLength={200} />)}
           {section(
             "address",
-            "Registered office address",
+            tx("app.search.registered-office-address", "Registered office address"),
             [draft.address.trim(), draft.postcode.trim()].filter(Boolean).join(" · "),
             <>
               <label className="block text-xs text-slate-500">
-                Enter a full or partial address
-                <input value={draft.address} onChange={(e) => set("address", e.target.value)} placeholder="e.g. london" className={INPUT} maxLength={200} />
+                {tx("app.search.enter-a-full-or-partial-address", "Enter a full or partial address")}
+                <input value={draft.address} onChange={(e) => set("address", e.target.value)} placeholder={tx("app.search.e-g-london", "e.g. london")} className={INPUT} maxLength={200} />
               </label>
               <label className="block text-xs text-slate-500">
-                Postcode starts with
-                <input value={draft.postcode} onChange={(e) => set("postcode", e.target.value)} placeholder="e.g. SW1A" className={INPUT} maxLength={20} />
+                {tx("app.search.postcode-starts-with", "Postcode starts with")}
+                <input value={draft.postcode} onChange={(e) => set("postcode", e.target.value)} placeholder={tx("app.search.e-g-sw1a", "e.g. SW1A")} className={INPUT} maxLength={20} />
               </label>
             </>
           )}
-          {section("inc", "Incorporation date", [draft.incFrom, draft.incTo].filter(Boolean).join(" to "), range("incFrom", "incTo", "Incorporated"))}
-          {section("status", "Company status", draft.statuses.length ? `${draft.statuses.length} selected` : "", checkList("statuses", COMPANY_STATUS_OPTIONS))}
+          {section("inc", tx("app.search.incorporation-date", "Incorporation date"), [draft.incFrom, draft.incTo].filter(Boolean).join(" to "), range("incFrom", "incTo", tx("app.search.incorporated", "Incorporated")))}
+          {section("status", tx("app.search.company-status", "Company status"), draft.statuses.length ? `${draft.statuses.length} selected` : "", checkList("statuses", COMPANY_STATUS_OPTIONS))}
           {section(
             "sic",
-            "Nature of business",
+            tx("app.search.nature-of-business", "Nature of business"),
             draft.sic.trim(),
             <label className="block text-xs text-slate-500">
-              Standard Industrial Classification (SIC) codes, separated by commas
+              {tx("app.search.standard-industrial-classification-sic-codes-sep", "Standard Industrial Classification (SIC) codes, separated by commas")}
               <input value={draft.sic} onChange={(e) => set("sic", e.target.value)} placeholder="e.g. 68100, 68209" className={INPUT} maxLength={80} />
             </label>
           )}
-          {section("type", "Company type", draft.types.length ? `${draft.types.length} selected` : "", checkList("types", COMPANY_TYPE_OPTIONS))}
-          {section("diss", "Dissolved date", [draft.dissFrom, draft.dissTo].filter(Boolean).join(" to "), range("dissFrom", "dissTo", "Dissolved"))}
-          <div className="border-t border-slate-200 px-4 py-2 text-xs text-slate-400">Company subtype is not stored in this database, so it is not offered.</div>
+          {section("type", tx("app.search.company-type", "Company type"), draft.types.length ? `${draft.types.length} selected` : "", checkList("types", COMPANY_TYPE_OPTIONS))}
+          {section("diss", tx("app.search.dissolved-date", "Dissolved date"), [draft.dissFrom, draft.dissTo].filter(Boolean).join(" to "), range("dissFrom", "dissTo", tx("app.search.dissolved", "Dissolved")))}
+          <div className="border-t border-slate-200 px-4 py-2 text-xs text-slate-400">{tx("app.search.company-subtype-is-not-stored-in", "Company subtype is not stored in this database, so it is not offered.")}</div>
         </form>
 
         <div className="min-w-0 space-y-3">
           {!applied ? (
             <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
-              Choose your filters and press <span className="font-medium text-slate-700">Update results</span>. With no filters, every company is returned.
+              Choose your filters and press <span className="font-medium text-slate-700">{tx("app.search.update-results", "Update results")}</span>. With no filters, every company is returned.
             </div>
           ) : (
             <>
@@ -316,7 +317,7 @@ export function AdvancedSearchClient({
                   {fetchError ? (
                     <span className="text-red-600">{fetchError}</span>
                   ) : loading && rows.length === 0 ? (
-                    "Searching…"
+                    tx("app.search.searching", "Searching…")
                   ) : (
                     <>
                       <span className="text-lg font-semibold text-slate-900">{total.toLocaleString()}</span> {total === 1 ? "result" : "results"}
@@ -330,14 +331,14 @@ export function AdvancedSearchClient({
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen}>
-                    <Columns3 className="h-4 w-4" /> Columns
-                    {columnsNotice && <span className="ml-1 h-2 w-2 rounded-full bg-amber-500" aria-label="The recommended layout was updated" />}
+                    <Columns3 className="h-4 w-4" /> {tx("app.search.columns", "Columns")}
+                    {columnsNotice && <span className="ml-1 h-2 w-2 rounded-full bg-amber-500" aria-label={tx("app.search.the-recommended-layout-was-updated", "The recommended layout was updated")} />}
                   </Button>
-                  <Button variant="outline" size="sm" onClick={saveAsReport} title="Save this search as a report that refreshes daily">
-                    <BookmarkPlus className="h-4 w-4" /> Save search
+                  <Button variant="outline" size="sm" onClick={saveAsReport} title={tx("app.search.save-this-search-as-a-report", "Save this search as a report that refreshes daily")}>
+                    <BookmarkPlus className="h-4 w-4" /> {tx("app.search.save-search", "Save search")}
                   </Button>
                   <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting || total === 0}>
-                    <Download className="h-4 w-4" /> {exporting ? "Exporting…" : "Export CSV"}
+                    <Download className="h-4 w-4" /> {exporting ? tx("app.search.exporting", "Exporting…") : tx("app.search.export-csv", "Export CSV")}
                   </Button>
                 </div>
               </div>

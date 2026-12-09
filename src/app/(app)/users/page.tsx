@@ -7,8 +7,11 @@ import { Users } from "lucide-react";
 import { PageHero, HeroChip } from "@/components/admin/AdminUi";
 import { avatarUrl, findAvatar } from "@/lib/avatar";
 import { UsersClient } from "./UsersClient";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Users" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.users", "Users") };
+}
 
 export default async function UsersPage() {
   const session = await requirePermission("staff.manage");
@@ -35,10 +38,10 @@ export default async function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHero icon={Users} eyebrow="Team management" title="Users" description={isSuper ? "Create accounts, set what each person may do, and manage access." : "Create and manage accounts for your team."}>
-        <HeroChip label="Users" value={users.length.toLocaleString()} />
-        <HeroChip label="Active" value={users.filter((u) => u.active).length.toLocaleString()} dot="green" />
-        <HeroChip label="Admins" value={users.filter((u) => u.role !== "USER").length.toLocaleString()} />
+      <PageHero icon={Users} eyebrow={tx("app.admin.users.team-management", "Team management")} title={tx("app.admin.users.users", "Users")} description={isSuper ? tx("app.admin.users.create-accounts-set-what-each-person", "Create accounts, set what each person may do, and manage access.") : tx("app.admin.users.create-and-manage-accounts-for-your", "Create and manage accounts for your team.")}>
+        <HeroChip label={tx("app.admin.users.users", "Users")} value={users.length.toLocaleString()} />
+        <HeroChip label={tx("app.admin.users.active", "Active")} value={users.filter((u) => u.active).length.toLocaleString()} dot="green" />
+        <HeroChip label={tx("app.admin.users.admins", "Admins")} value={users.filter((u) => u.role !== "USER").length.toLocaleString()} />
       </PageHero>
       <UsersClient
         initialUsers={users.map((u, i) => ({

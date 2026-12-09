@@ -11,6 +11,7 @@ import type { OfficerFreshness } from "@/lib/data/director-display";
 import { BUILTIN_DEFAULT } from "@/lib/columns/resolve";
 import { rendererFor } from "./columnDefs";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 export interface CompanyRow {
   id: string;
@@ -55,7 +56,10 @@ export interface CompanyRow {
 }
 
 // Plain-words direction shown on the active header (arrow alone is easy to miss).
-const AGE_SORT_TEXT = { asc: "Youngest first", desc: "Oldest first" };
+const AGE_SORT_TEXT = {
+  get asc() { return tx("app.companies.youngest-first", "Youngest first"); },
+  get desc() { return tx("app.companies.oldest-first", "Oldest first"); },
+};
 const SORT_TEXT: Partial<Record<SortableField, { asc: string; desc: string }>> = {
   name: { asc: "A–Z", desc: "Z–A" },
   companyNumber: { asc: "ASC", desc: "DESC" },
@@ -72,11 +76,11 @@ function SortIndicator({ active, dir }: { active: boolean; dir: "asc" | "desc" }
 
 const EMPTY_ICON = { all: Building2, followed: Star, saved: Bookmark, redFlagged: Flag, trashed: Trash2 } as const;
 const EMPTY_COPY: Record<"all" | "followed" | "saved" | "redFlagged" | "trashed", [string, string]> = {
-  all: ["No companies match your filters", "Try widening your filters, or clear them to see all companies."],
-  followed: ["No followed companies to show", "Follow a company from UK Companies to watch it here, or clear your filters."],
-  saved: ["No saved companies to show", "Save companies from UK Companies to build your working list, or clear your filters."],
-  redFlagged: ["No red-flagged companies to show", "Red flags are your own private markers. Flag a company to see it here, or clear your filters."],
-  trashed: ["Trash is empty", "Companies you move to Trash appear here and can be restored at any time, or clear your filters."],
+  get all(): [string, string] { return [tx("app.companies.no-companies-match-your-filters", "No companies match your filters"), tx("app.companies.try-widening-your-filters-or-clear", "Try widening your filters, or clear them to see all companies.")]; },
+  get followed(): [string, string] { return [tx("app.companies.no-followed-companies-to-show", "No followed companies to show"), tx("app.companies.follow-a-company-from-uk-companies", "Follow a company from UK Companies to watch it here, or clear your filters.")]; },
+  get saved(): [string, string] { return [tx("app.companies.no-saved-companies-to-show", "No saved companies to show"), tx("app.companies.save-companies-from-uk-companies-to", "Save companies from UK Companies to build your working list, or clear your filters.")]; },
+  get redFlagged(): [string, string] { return [tx("app.companies.no-red-flagged-companies-to-show", "No red-flagged companies to show"), tx("app.companies.red-flags-are-your-own-private", "Red flags are your own private markers. Flag a company to see it here, or clear your filters.")]; },
+  get trashed(): [string, string] { return [tx("app.companies.trash-is-empty", "Trash is empty"), tx("app.companies.companies-you-move-to-trash-appear", "Companies you move to Trash appear here and can be restored at any time, or clear your filters.")]; },
 };
 
 export function ResultsTable({
@@ -166,16 +170,16 @@ export function ResultsTable({
     <div>
       {overflowing && (
         <div className="mb-1.5 flex items-center justify-end gap-1 text-xs text-slate-500">
-          <span>More columns to the right: scroll sideways</span>
-          <button type="button" onClick={() => scrollColumns(-1)} aria-label="Scroll columns left" className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50 focus-ring">
+          <span>{tx("app.companies.more-columns-to-the-right-scroll", "More columns to the right: scroll sideways")}</span>
+          <button type="button" onClick={() => scrollColumns(-1)} aria-label={tx("app.companies.scroll-columns-left", "Scroll columns left")} className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50 focus-ring">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => scrollColumns(1)} aria-label="Scroll columns right" className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50 focus-ring">
+          <button type="button" onClick={() => scrollColumns(1)} aria-label={tx("app.companies.scroll-columns-right", "Scroll columns right")} className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50 focus-ring">
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       )}
-    <div ref={scrollRef} tabIndex={0} role="region" aria-label="Companies table (scrolls sideways)" className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm focus-ring">
+    <div ref={scrollRef} tabIndex={0} role="region" aria-label={tx("app.companies.companies-table-scrolls-sideways", "Companies table (scrolls sideways)")} className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm focus-ring">
       <table className="w-full min-w-[1280px] text-left text-[13px]">
         <thead className="border-b border-slate-200 bg-slate-100 text-[11px] uppercase tracking-wide text-slate-600">
           <tr>
@@ -183,7 +187,7 @@ export function ResultsTable({
               <th className="sticky left-0 z-[3] w-10 min-w-10 max-w-10 bg-slate-100 px-3 py-2.5">
                 <input
                   type="checkbox"
-                  aria-label="Select all companies on this page"
+                  aria-label={tx("app.companies.select-all-companies-on-this-page", "Select all companies on this page")}
                   className="h-4 w-4 rounded border-slate-300"
                   checked={rows.length > 0 && selectedOnPage === rows.length}
                   ref={(el) => {
@@ -193,14 +197,14 @@ export function ResultsTable({
                 />
               </th>
             )}
-            <th className="sticky z-[3] w-16 min-w-16 max-w-16 bg-slate-100 px-3 py-2.5 text-right font-semibold text-slate-500" style={{ left: CB_W }} scope="col" title="Result number (not stored)">
+            <th className="sticky z-[3] w-16 min-w-16 max-w-16 bg-slate-100 px-3 py-2.5 text-right font-semibold text-slate-500" style={{ left: CB_W }} scope="col" title={tx("app.companies.result-number-not-stored", "Result number (not stored)")}>
               #
             </th>
             {cols.map((col) => {
               const isName = col.key === "name";
               const sortKey: SortableField | undefined = isName ? "name" : col.renderer?.sortKey;
-              const label = isName ? "Company" : col.renderer!.header;
-              const hint = isName ? "Sort by company name, A → Z / Z → A" : col.renderer!.hint;
+              const label = isName ? tx("app.companies.company", "Company") : col.renderer!.header;
+              const hint = isName ? tx("app.companies.sort-by-company-name-a-z", "Sort by company name, A → Z / Z → A") : col.renderer!.hint;
               const active = !!sortKey && sortField === sortKey;
               // Age mirrors Incorporated: the same server sort read the other way round.
               const inverted = !isName && !!col.renderer?.sortInverted;
@@ -240,7 +244,7 @@ export function ResultsTable({
             })}
             {!readOnly && (
               <th className="px-3 py-2.5 text-right font-semibold" scope="col">
-                Actions
+                {tx("app.companies.actions", "Actions")}
               </th>
             )}
           </tr>
@@ -249,7 +253,7 @@ export function ResultsTable({
           {rows.map((row, i) => [
             <tr
               key={row.id}
-              title="Click to open company record"
+              title={tx("app.companies.click-to-open-company-record", "Click to open company record")}
               onClick={(e) => {
                 // Whole-row click opens the company, but never hijacks links, buttons or checkboxes.
                 if ((e.target as HTMLElement).closest("a,button,input,label")) return;
@@ -276,8 +280,8 @@ export function ResultsTable({
                   type="button"
                   onClick={() => setExpanded((e) => (e === row.id ? null : row.id))}
                   aria-expanded={expanded === row.id}
-                  aria-label={expanded === row.id ? "Collapse record" : "Expand record"}
-                  title="Show a quick record preview"
+                  aria-label={expanded === row.id ? tx("app.companies.collapse-record", "Collapse record") : tx("app.companies.expand-record", "Expand record")}
+                  title={tx("app.companies.show-a-quick-record-preview", "Show a quick record preview")}
                   className="mr-1 inline-flex align-middle text-slate-300 hover:text-indigo-600"
                 >
                   <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", expanded === row.id && "rotate-90 text-indigo-600")} />
@@ -293,8 +297,8 @@ export function ResultsTable({
                   >
                     {row.name}
                   </Link>
-                  {row.saved && <Bookmark className="h-3.5 w-3.5 shrink-0 fill-indigo-500 text-indigo-500" aria-label="Saved" />}
-                  {row.redFlagged && <Flag className="h-3.5 w-3.5 shrink-0 fill-red-500 text-red-500" aria-label="Red flag" />}
+                  {row.saved && <Bookmark className="h-3.5 w-3.5 shrink-0 fill-indigo-500 text-indigo-500" aria-label={tx("app.companies.saved", "Saved")} />}
+                  {row.redFlagged && <Flag className="h-3.5 w-3.5 shrink-0 fill-red-500 text-red-500" aria-label={tx("app.companies.red-flag", "Red flag")} />}
                 </div>
               </td>
               {cols.slice(1).map((col) => (
@@ -309,8 +313,8 @@ export function ResultsTable({
                       <button
                         onClick={() => onToggleFollow(row.id, !row.followed)}
                         className={cn(iconBtn, "hover:bg-amber-50", row.followed ? "text-amber-500" : "text-slate-300 hover:text-amber-500")}
-                        title={row.followed ? "Unfollow" : "Follow"}
-                        aria-label={row.followed ? "Unfollow" : "Follow"}
+                        title={row.followed ? tx("app.companies.unfollow", "Unfollow") : tx("app.companies.follow", "Follow")}
+                        aria-label={row.followed ? tx("app.companies.unfollow", "Unfollow") : tx("app.companies.follow", "Follow")}
                       >
                         <Star className={cn("h-4 w-4", row.followed && "fill-amber-400")} />
                       </button>
@@ -319,8 +323,8 @@ export function ResultsTable({
                       <button
                         onClick={() => onToggleSaved(row.id, !row.saved)}
                         className={cn(iconBtn, "hover:bg-indigo-50", row.saved ? "text-indigo-500" : "text-slate-300 hover:text-indigo-500")}
-                        title={row.saved ? "Remove from Saved" : "Save: keep this company for later"}
-                        aria-label={row.saved ? "Remove from Saved" : "Save company"}
+                        title={row.saved ? tx("app.companies.remove-from-saved", "Remove from Saved") : tx("app.companies.save-keep-this-company-for-later", "Save: keep this company for later")}
+                        aria-label={row.saved ? tx("app.companies.remove-from-saved", "Remove from Saved") : tx("app.companies.save-company", "Save company")}
                       >
                         <Bookmark className={cn("h-4 w-4", row.saved && "fill-indigo-500")} />
                       </button>
@@ -329,8 +333,8 @@ export function ResultsTable({
                       <button
                         onClick={() => onToggleRedFlag(row.id, !row.redFlagged)}
                         className={cn(iconBtn, "hover:bg-red-50", row.redFlagged ? "text-red-500" : "text-slate-300 hover:text-red-500")}
-                        title={row.redFlagged ? "Remove red flag" : "Red flag: mark as important / needs attention"}
-                        aria-label={row.redFlagged ? "Remove red flag" : "Red flag"}
+                        title={row.redFlagged ? tx("app.companies.remove-red-flag", "Remove red flag") : tx("app.companies.red-flag-mark-as-important-needs", "Red flag: mark as important / needs attention")}
+                        aria-label={row.redFlagged ? tx("app.companies.remove-red-flag", "Remove red flag") : tx("app.companies.red-flag", "Red flag")}
                       >
                         <Flag className={cn("h-4 w-4", row.redFlagged && "fill-red-500")} />
                       </button>
@@ -338,7 +342,7 @@ export function ResultsTable({
                     <Link
                       href={`/companies/${row.id}?tab=followups`}
                       className={cn(iconBtn, "text-slate-300 hover:bg-indigo-50 hover:text-indigo-600")}
-                      title="Schedule a follow-up (appears in your Calendar)"
+                      title={tx("app.companies.schedule-a-follow-up-appears-in", "Schedule a follow-up (appears in your Calendar)")}
                       aria-label={`Schedule a follow-up for ${row.name}`}
                     >
                       <CalendarPlus className="h-4 w-4" />
@@ -355,8 +359,8 @@ export function ResultsTable({
                           .catch(() => {});
                       }}
                       className={cn(iconBtn, copiedId === row.id ? "text-emerald-600" : "text-slate-300 hover:bg-indigo-50 hover:text-indigo-600")}
-                      title={copiedId === row.id ? "Link copied" : "Copy a link to this company (opens for signed-in users only; your notes stay private)"}
-                      aria-label={copiedId === row.id ? "Link copied" : `Copy link to ${row.name}`}
+                      title={copiedId === row.id ? tx("app.companies.link-copied", "Link copied") : tx("app.companies.copy-link-title", "Copy a link to this company (opens for signed-in users only; your notes stay private)")}
+                      aria-label={copiedId === row.id ? tx("app.companies.link-copied", "Link copied") : tx("app.companies.copy-link-aria", "Copy link to {name}").replace("{name}", row.name)}
                     >
                       {copiedId === row.id ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
                     </button>
@@ -365,8 +369,8 @@ export function ResultsTable({
                         <button
                           onClick={() => onToggleTrash(row.id, false)}
                           className={cn(iconBtn, "text-slate-400 hover:bg-emerald-50 hover:text-emerald-600")}
-                          title="Restore"
-                          aria-label="Restore"
+                          title={tx("app.companies.restore", "Restore")}
+                          aria-label={tx("app.companies.restore", "Restore")}
                         >
                           <RotateCcw className="h-4 w-4" />
                         </button>
@@ -374,8 +378,8 @@ export function ResultsTable({
                         <button
                           onClick={() => onToggleTrash(row.id, true)}
                           className={cn(iconBtn, "text-slate-400 hover:bg-red-50 hover:text-red-600")}
-                          title="Send to trash"
-                          aria-label="Send to trash"
+                          title={tx("app.companies.send-to-trash", "Send to trash")}
+                          aria-label={tx("app.companies.send-to-trash", "Send to trash")}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -389,10 +393,10 @@ export function ResultsTable({
                 <td colSpan={cols.length + 1 + (selectable ? 1 : 0) + (readOnly ? 0 : 1)} className="px-4 py-3">
                   <dl className="grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
                     {[
-                      ["Registered address", [row.registeredAddress1, row.registeredAddress2, row.registeredCity, row.registeredCounty, row.registeredPostcode].filter(Boolean).join(", ") || "—"],
-                      ["SIC code(s)", row.sicCodes ? row.sicCodes.split(/[;,|]/).map((x) => x.trim()).filter(Boolean).join(", ") : "Not provided"],
-                      ["Accounts next due", row.accountsNextDue ? formatDateOnly(row.accountsNextDue) : "—"],
-                      ["Confirmation statement due", row.confirmationNextDue ? formatDateOnly(row.confirmationNextDue) : "—"],
+                      [tx("app.companies.registered-address", "Registered address"), [row.registeredAddress1, row.registeredAddress2, row.registeredCity, row.registeredCounty, row.registeredPostcode].filter(Boolean).join(", ") || "—"],
+                      [tx("app.companies.sic-code-s", "SIC code(s)"), row.sicCodes ? row.sicCodes.split(/[;,|]/).map((x) => x.trim()).filter(Boolean).join(", ") : tx("app.companies.not-provided", "Not provided")],
+                      [tx("app.companies.accounts-next-due", "Accounts next due"), row.accountsNextDue ? formatDateOnly(row.accountsNextDue) : "—"],
+                      [tx("app.companies.confirmation-statement-due", "Confirmation statement due"), row.confirmationNextDue ? formatDateOnly(row.confirmationNextDue) : "—"],
                     ].map(([label, value]) => (
                       <div key={label}>
                         <dt className="font-semibold uppercase tracking-wide text-slate-400">{label}</dt>
@@ -401,7 +405,7 @@ export function ResultsTable({
                     ))}
                   </dl>
                   <Link href={`/companies/${row.id}`} className="mt-2 inline-block text-xs font-semibold text-indigo-700 hover:underline">
-                    Open full company record →
+                    {tx("app.companies.open-full-company-record", "Open full company record →")}
                   </Link>
                 </td>
               </tr>

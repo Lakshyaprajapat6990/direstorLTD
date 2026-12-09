@@ -1,3 +1,4 @@
+import { tx } from "@/lib/text/t";
 // Reporting periods in ONE configured timezone (APP_TIMEZONE, default Europe/London). Days are calendar days in that
 // zone, weeks run Monday to Sunday, and every range is half-open [from, to) in real instants, so an event at 00:00:00
 // local belongs to the new day and nothing is counted twice or dropped across midnight or a clock change.
@@ -89,7 +90,7 @@ function resolve(input: PeriodInput, now: Date, tz: string, withPrevious: boolea
   const kind = (PERIOD_KINDS as string[]).includes(input.kind ?? "") ? (input.kind as PeriodKind) : "week";
   const today = dayKey(now, tz);
   const anchor = input.anchor === undefined ? today : input.anchor;
-  if (!isYmd(anchor)) return { ok: false, error: "The date is not valid." };
+  if (!isYmd(anchor)) return { ok: false, error: tx("app.work.periods.the-date-is-not-valid", "The date is not valid.") };
 
   let fromDay: string;
   let toDayExclusive: string;
@@ -108,8 +109,8 @@ function resolve(input: PeriodInput, now: Date, tz: string, withPrevious: boolea
     fromDay = `${y}-01-01`;
     toDayExclusive = `${y + 1}-01-01`;
   } else {
-    if (!isYmd(input.from) || !isYmd(input.to)) return { ok: false, error: "Choose a start and an end date." };
-    if (input.to < input.from) return { ok: false, error: "The end date is before the start date." };
+    if (!isYmd(input.from) || !isYmd(input.to)) return { ok: false, error: tx("app.work.periods.choose-a-start-and-an-end", "Choose a start and an end date.") };
+    if (input.to < input.from) return { ok: false, error: tx("app.work.periods.the-end-date-is-before-the", "The end date is before the start date.") };
     fromDay = input.from;
     toDayExclusive = addDays(input.to, 1);
   }
@@ -117,7 +118,7 @@ function resolve(input: PeriodInput, now: Date, tz: string, withPrevious: boolea
   const days: string[] = [];
   for (let d = fromDay; d < toDayExclusive; d = addDays(d, 1)) {
     days.push(d);
-    if (days.length > MAX_CUSTOM_DAYS) return { ok: false, error: `Choose a range of at most ${MAX_CUSTOM_DAYS} days.` };
+    if (days.length > MAX_CUSTOM_DAYS) return { ok: false, error: tx("app.work.periods.choose-a-range-of-at-most", "Choose a range of at most {1} days.").replace("{1}", String(MAX_CUSTOM_DAYS)) };
   }
 
   const from = startOfDay(fromDay, tz);

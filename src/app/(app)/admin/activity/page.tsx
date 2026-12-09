@@ -12,8 +12,11 @@ import { AdminTabs } from "@/components/admin/AdminTabs";
 import { PresenceBadge } from "@/components/staff/PresenceBadge";
 import { PeriodControls } from "@/components/staff/PeriodControls";
 import { DailyChart } from "@/components/staff/DailyChart";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Staff activity and reports" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.staff-activity-and-reports", "Staff activity and reports") };
+}
 
 type SP = { period?: string; anchor?: string; from?: string; to?: string; staff?: string; role?: string; team?: string };
 
@@ -21,7 +24,7 @@ type SP = { period?: string; anchor?: string; from?: string; to?: string; staff?
 // percentage is meaningless, so the previous value is stated plainly instead.
 function delta(now: number, before: number | undefined, label: string) {
   if (before === undefined) return label;
-  if (before === 0) return `${label} · previous period: 0`;
+  if (before === 0) return tx("app.admin.1-previous-period-0", "{1} · previous period: 0").replace("{1}", String(label));
   const pct = Math.round(((now - before) / before) * 100);
   return `${label} · ${pct >= 0 ? "+" : ""}${pct}% vs ${before.toLocaleString()}`;
 }
@@ -53,27 +56,27 @@ export default async function ActivityReportPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <AdminTabs active="activity" viewer={session} />
-      <PageHero icon={BarChart3} eyebrow={session.role === "SUPER_ADMIN" ? "Super Admin" : "Team"} title="Staff activity and reports" description="What each person actually did in DIRECTOR.LTD, from recorded events. Nothing here is estimated." compact />
+      <PageHero icon={BarChart3} eyebrow={session.role === "SUPER_ADMIN" ? tx("app.admin.super-admin", "Super Admin") : tx("app.admin.team", "Team")} title={tx("app.admin.staff-activity-and-reports", "Staff activity and reports")} description={tx("app.admin.what-each-person-actually-did-in", "What each person actually did in DIRECTOR.LTD, from recorded events. Nothing here is estimated.")} compact />
 
       <PeriodControls basePath="/admin/activity" period={period} staff={people} staffId={staffId} roleFilter={role} teams={teams} teamId={teamId} />
       {periodError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{periodError} Showing the current week instead.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricTile label="Staff in view" value={report.rows.length.toLocaleString()} icon={Users} tone="blue" hint={`${report.rows.filter((r) => r.user.active).length} active accounts`} />
-        <MetricTile label="Signed in now" value={report.signedInNow.toLocaleString()} icon={Radio} tone="emerald" hint="recently active or idle · now, not for the period" />
-        <MetricTile label="Recorded actions" value={t.meaningfulActions.toLocaleString()} icon={Activity} tone="violet" hint={delta(t.meaningfulActions, prev?.meaningfulActions, "searches, CRM, reports, exports")} />
-        <MetricTile label="Session time" value={formatDuration(t.sessionMs)} icon={Clock} tone="amber" hint={`${t.sessions} sessions · not working time`} />
+        <MetricTile label={tx("app.admin.staff-in-view", "Staff in view")} value={report.rows.length.toLocaleString()} icon={Users} tone="blue" hint={tx("app.admin.1-active-accounts", "{1} active accounts").replace("{1}", String(report.rows.filter((r) => r.user.active).length))} />
+        <MetricTile label={tx("app.admin.signed-in-now", "Signed in now")} value={report.signedInNow.toLocaleString()} icon={Radio} tone="emerald" hint={tx("app.admin.recently-active-or-idle-now-not", "recently active or idle · now, not for the period")} />
+        <MetricTile label={tx("app.admin.recorded-actions", "Recorded actions")} value={t.meaningfulActions.toLocaleString()} icon={Activity} tone="violet" hint={delta(t.meaningfulActions, prev?.meaningfulActions, "searches, CRM, reports, exports")} />
+        <MetricTile label={tx("app.admin.session-time", "Session time")} value={formatDuration(t.sessionMs)} icon={Clock} tone="amber" hint={tx("app.admin.1-sessions-not-working-time", "{1} sessions · not working time").replace("{1}", String(t.sessions))} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricTile label="Companies worked" value={t.companiesWorked.toLocaleString()} icon={Briefcase} tone="indigo" hint={delta(t.companiesWorked, prev?.companiesWorked, "summed per person")} />
-        <MetricTile label="Contacts logged" value={t.contactsLogged.toLocaleString()} icon={PhoneCall} tone="emerald" hint={`${t.contactsReached} reached a person`} />
-        <MetricTile label="Reports created" value={t.reportsCreated.toLocaleString()} icon={FileText} tone="amber" hint={delta(t.reportsCreated, prev?.reportsCreated, `${t.exports} exports`)} />
-        <MetricTile label="Assigned work done" value={t.assignmentsCompleted.toLocaleString()} icon={Briefcase} tone="slate" hint={`${t.followUpsDone} of ${t.followUpsCreated} follow-ups done`} />
+        <MetricTile label={tx("app.admin.companies-worked", "Companies worked")} value={t.companiesWorked.toLocaleString()} icon={Briefcase} tone="indigo" hint={delta(t.companiesWorked, prev?.companiesWorked, "summed per person")} />
+        <MetricTile label={tx("app.admin.contacts-logged", "Contacts logged")} value={t.contactsLogged.toLocaleString()} icon={PhoneCall} tone="emerald" hint={`${t.contactsReached} reached a person`} />
+        <MetricTile label={tx("app.admin.reports-created", "Reports created")} value={t.reportsCreated.toLocaleString()} icon={FileText} tone="amber" hint={delta(t.reportsCreated, prev?.reportsCreated, `${t.exports} exports`)} />
+        <MetricTile label={tx("app.admin.assigned-work-done", "Assigned work done")} value={t.assignmentsCompleted.toLocaleString()} icon={Briefcase} tone="slate" hint={tx("app.admin.1-of-2-follow-ups-done", "{1} of {2} follow-ups done").replace("{1}", String(t.followUpsDone)).replace("{2}", String(t.followUpsCreated))} />
       </div>
 
-      <SectionCard icon={BarChart3} tone="blue" title="Recorded actions per day" description={`${period.label} · ${period.tz}${period.previous ? ` · previous period: ${period.previous.label}` : ""}`}>
+      <SectionCard icon={BarChart3} tone="blue" title={tx("app.admin.recorded-actions-per-day", "Recorded actions per day")} description={`${period.label} · ${period.tz}${period.previous ? ` · previous period: ${period.previous.label}` : ""}`}>
         <div className="p-5">
-          <DailyChart points={report.series} label={`Recorded actions per day, ${period.label}`} />
+          <DailyChart points={report.series} label={tx("app.admin.recorded-actions-per-day-1", "Recorded actions per day, {1}").replace("{1}", String(period.label))} />
         </div>
       </SectionCard>
 
@@ -90,34 +93,34 @@ export default async function ActivityReportPage({ searchParams }: { searchParam
       <SectionCard
         icon={Users}
         tone="indigo"
-        title="Staff comparison"
-        description="Click a name to see their sessions, timeline and companies for the same period."
+        title={tx("app.admin.staff-comparison", "Staff comparison")}
+        description={tx("app.admin.click-a-name-to-see-their", "Click a name to see their sessions, timeline and companies for the same period.")}
         action={
           <Link href={`/api/staff/report?${carried}`} className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-            <Download className="h-3.5 w-3.5" /> Download CSV
+            <Download className="h-3.5 w-3.5" /> {tx("app.admin.download-csv", "Download CSV")}
           </Link>
         }
       >
         {report.rows.length === 0 ? (
           <div className="p-5">
-            <EmptyPanel icon={Users} title="No staff match these filters" description="Choose a different person, team or role." />
+            <EmptyPanel icon={Users} title={tx("app.admin.no-staff-match-these-filters", "No staff match these filters")} description={tx("app.admin.choose-a-different-person-team-or", "Choose a different person, team or role.")} />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-2.5 font-semibold">Staff member</th>
-                  <th className="px-3 py-2.5 font-semibold">Session now</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Sessions</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Session time</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Actions</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Companies</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Contacts (reached)</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Reports</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Exports</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Work done</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Failed logins</th>
+                  <th className="px-5 py-2.5 font-semibold">{tx("app.admin.staff-member", "Staff member")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.admin.session-now", "Session now")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.sessions", "Sessions")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.session-time", "Session time")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.actions", "Actions")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.companies", "Companies")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.contacts-reached", "Contacts (reached)")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.reports", "Reports")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.exports", "Exports")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.work-done", "Work done")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.failed-logins", "Failed logins")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -153,7 +156,7 @@ export default async function ActivityReportPage({ searchParams }: { searchParam
 
       <div className="space-y-1 text-xs text-slate-500">
         <p>
-          <strong className="font-medium text-slate-600">How to read this.</strong> &ldquo;Recorded actions&rdquo; counts events the application wrote down (searches, opening companies, CRM changes, notes, follow-ups, contacts, reports, exports). &ldquo;Session time&rdquo; is the span between sign-in and sign-out, or to the last request when there was no sign-out; it is not verified working time.
+          <strong className="font-medium text-slate-600">{tx("app.admin.how-to-read-this", "How to read this.")}</strong> &ldquo;Recorded actions&rdquo; counts events the application wrote down (searches, opening companies, CRM changes, notes, follow-ups, contacts, reports, exports). &ldquo;Session time&rdquo; is the span between sign-in and sign-out, or to the last request when there was no sign-out; it is not verified working time.
         </p>
         <p>
           &ldquo;Contacts&rdquo; counts only entries staff logged in the contact log; &ldquo;reached&rdquo; counts the ones where a person was actually spoken to. Sign-in tracking began when this feature was introduced, so earlier days have no session figures.

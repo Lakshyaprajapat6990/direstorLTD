@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { BoxAlign } from "@/lib/site-content/styles";
+import { tx } from "@/lib/text/t";
 
 // Small form controls shared by the appearance panels (buttons, headings, sections, images). Each one edits a single bounded value
 // and reports `undefined` for "back to the default", so an untouched setting is never stored.
@@ -11,7 +12,7 @@ import type { BoxAlign } from "@/lib/site-content/styles";
 export const labelCls = "block text-xs font-semibold uppercase tracking-wide text-slate-500";
 export const selectCls = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-ring";
 
-export function SelectField<T extends string>({ id, label, value, options, onChange, defaultLabel = "Default" }: { id: string; label: string; value: T | undefined; options: readonly { value: T; label: string }[]; onChange: (v: T | undefined) => void; defaultLabel?: string }) {
+export function SelectField<T extends string>({ id, label, value, options, onChange, defaultLabel = tx("app.admin.cms.default", "Default") }: { id: string; label: string; value: T | undefined; options: readonly { value: T; label: string }[]; onChange: (v: T | undefined) => void; defaultLabel?: string }) {
   return (
     <div>
       <label htmlFor={id} className={labelCls}>
@@ -31,7 +32,7 @@ export function SelectField<T extends string>({ id, label, value, options, onCha
 
 // A whole-number box with a range. Typing is free; the value is only reported when it is inside the range (otherwise the message
 // says what the range is and the stored value stays as it was). Empty means "default".
-export function NumberField({ id, label, value, min, max, step = 1, unit = "px", placeholder = "Auto", onChange, hint }: { id: string; label: string; value: number | undefined; min: number; max: number; step?: number; unit?: string; placeholder?: string; onChange: (v: number | undefined) => void; hint?: string }) {
+export function NumberField({ id, label, value, min, max, step = 1, unit = "px", placeholder = tx("app.admin.cms.auto", "Auto"), onChange, hint }: { id: string; label: string; value: number | undefined; min: number; max: number; step?: number; unit?: string; placeholder?: string; onChange: (v: number | undefined) => void; hint?: string }) {
   const [draft, setDraft] = useState(value === undefined ? "" : String(value));
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -46,7 +47,7 @@ export function NumberField({ id, label, value, min, max, step = 1, unit = "px",
       return onChange(undefined);
     }
     const n = Number(raw);
-    if (!Number.isInteger(n) || n < min || n > max) return setError(`Enter a whole number from ${min} to ${max}.`);
+    if (!Number.isInteger(n) || n < min || n > max) return setError(tx("app.admin.cms.enter-a-whole-number-from-1", "Enter a whole number from {1} to {2}.").replace("{1}", String(min)).replace("{2}", String(max)));
     setError(null);
     onChange(n);
   };
@@ -72,9 +73,9 @@ export function NumberField({ id, label, value, min, max, step = 1, unit = "px",
 
 export function AlignButtons({ label, value, onChange, testId }: { label: string; value: BoxAlign | undefined; onChange: (v: BoxAlign | undefined) => void; testId?: string }) {
   const items = [
-    { v: "left", Icon: AlignLeft, text: "Left" },
-    { v: "center", Icon: AlignCenter, text: "Centre" },
-    { v: "right", Icon: AlignRight, text: "Right" },
+    { v: "left", Icon: AlignLeft, text: tx("app.admin.cms.left", "Left") },
+    { v: "center", Icon: AlignCenter, text: tx("app.admin.cms.centre", "Centre") },
+    { v: "right", Icon: AlignRight, text: tx("app.admin.cms.right", "Right") },
   ] as const;
   return (
     <div>

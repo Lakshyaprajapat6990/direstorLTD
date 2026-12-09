@@ -1,4 +1,5 @@
 import type { SortableField } from "@/lib/data/companies";
+import { tx } from "@/lib/text/t";
 
 // The ONE list of company-level field options an administrator can offer and a user can display.
 // 103 entries. Only entries marked `selectable` have data in the company table row today; everything else is shown in the
@@ -171,20 +172,20 @@ export const FIELD_CATALOGUE: FieldDef[] = [
   f("officerNationalities", "Officer nationalities", O, "Director.nationality · nationality", "enrichment", "Nationalities of the officers.", false, { needs: "Needs a join to the officers table per row; not built." }),
   f("officerOccupations", "Officer occupations", O, "Director.occupation · occupation", "enrichment", "Occupations of the officers.", false, { needs: "Needs a join to the officers table per row; not built." }),
   f("appointmentDates", "Earliest / latest appointment", O, "Director.appointedOn / resignedOn", "enrichment", "Appointment and resignation dates.", false, { needs: "Needs a join to the officers table per row; not built." }),
-  f("officerResidence", "Officer country of residence", O, "country_of_residence", "endpoint", "Country where an officer lives.", false, { restricted: true, needs: "Personal data: not stored. " + ENDPOINT }),
-  f("officerBirth", "Officer birth month and year", O, "date_of_birth.month / .year", "endpoint", "Officer date of birth (month and year only).", false, { restricted: true, needs: "Personal data: not stored. " + ENDPOINT }),
-  f("officerAddress", "Officer correspondence address", O, "address.*", "endpoint", "Officer correspondence address.", false, { restricted: true, needs: "Personal data: not stored. " + ENDPOINT }),
-  f("officerVerification", "Officer identity verification", O, "identity_verification_details.*", "endpoint", "Identity verification details.", false, { restricted: true, needs: "Personal data: not stored. " + ENDPOINT }),
+  f("officerResidence", "Officer country of residence", O, "country_of_residence", "endpoint", "Country where an officer lives.", false, { restricted: true, needs: "Personal data: not stored." + ENDPOINT }),
+  f("officerBirth", "Officer birth month and year", O, "date_of_birth.month / .year", "endpoint", "Officer date of birth (month and year only).", false, { restricted: true, needs: "Personal data: not stored." + ENDPOINT }),
+  f("officerAddress", "Officer correspondence address", O, "address.*", "endpoint", "Officer correspondence address.", false, { restricted: true, needs: "Personal data: not stored." + ENDPOINT }),
+  f("officerVerification", "Officer identity verification", O, "identity_verification_details.*", "endpoint", "Identity verification details.", false, { restricted: true, needs: "Personal data: not stored." + ENDPOINT }),
   f("officerOtherAppts", "Officer's other appointments", O, "/officers/{id}/appointments", "endpoint", "Other companies an officer is appointed to.", false, { restricted: true, needs: "Personal data. One request per officer." }),
   f("disqualified", "Disqualified officer match", O, "disqualified-officers", "endpoint", "Whether an officer appears on the disqualified officers register.", false, { restricted: true, needs: "Personal data. One request per officer, or the disqualified-officers stream." }),
 
   // ---- Ownership (PSC) (9) ----
   f("pscCounts", "PSC count (active / ceased)", P, "active_count · ceased_count", "stream", "Number of persons with significant control.", false, { needs: PSC_NEEDS }),
-  f("pscNames", "PSC names", P, "items[].name", "stream", "Names of persons with significant control.", false, { restricted: true, needs: "Personal data. " + PSC_NEEDS }),
+  f("pscNames", "PSC names", P, "items[].name", "stream", "Names of persons with significant control.", false, { restricted: true, needs: "Personal data." + PSC_NEEDS }),
   f("pscKinds", "PSC kinds", P, "items[].kind", "stream", "Individual, corporate entity, legal person or super-secure.", false, { needs: PSC_NEEDS }),
   f("pscControl", "Natures of control", P, "items[].natures_of_control[]", "stream", "How each PSC controls the company.", false, { needs: PSC_NEEDS }),
   f("pscDates", "PSC notified / ceased dates", P, "notified_on · ceased_on", "stream", "When each PSC was notified or ceased.", false, { needs: PSC_NEEDS }),
-  f("pscPersonal", "PSC nationality, residence, birth", P, "nationality · country_of_residence · date_of_birth", "stream", "Personal details of individual PSCs.", false, { restricted: true, needs: "Personal data. " + PSC_NEEDS }),
+  f("pscPersonal", "PSC nationality, residence, birth", P, "nationality · country_of_residence · date_of_birth", "stream", "Personal details of individual PSCs.", false, { restricted: true, needs: "Personal data." + PSC_NEEDS }),
   f("pscStatements", "PSC statements present", P, "persons-with-significant-control-statements", "stream", "Whether the company has filed PSC statements.", false, { needs: PSC_NEEDS }),
   f("pscSanctioned", "PSC sanctioned (overseas owners)", P, "items[].is_sanctioned", "stream", "Beneficial owner declared as sanctioned.", false, { needs: PSC_NEEDS }),
   f("superSecure", "Super-secure managing officers", P, "super_secure_managing_officer_count", "rest", "Count of super-secure managing officers of an overseas entity.", false, { needs: PROFILE }),

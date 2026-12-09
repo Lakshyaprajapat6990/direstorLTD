@@ -1,3 +1,4 @@
+import { tx } from "@/lib/text/t";
 // A customer's optional contact details (Settings > Your details). Pure and free of server imports, so the form (instant
 // feedback) and the API (authoritative) share one validation.
 //
@@ -58,7 +59,7 @@ export function normalisePostcode(value: string, country: string): string {
 // country is the UK (or not chosen); an international number must start with + or 00. Independent of the email address.
 export function normalisePhone(raw: string, country: string): { ok: true; value: string } | { ok: false; error: string } {
   const text = raw.trim();
-  if (!/^[+\d][\d\s().-]*$/.test(text)) return { ok: false, error: "Use digits only, with an optional leading + (spaces, brackets and hyphens are fine)." };
+  if (!/^[+\d][\d\s().-]*$/.test(text)) return { ok: false, error: tx("app.settings.profile.use-digits-only-with-an-optional", "Use digits only, with an optional leading + (spaces, brackets and hyphens are fine).") };
   let digits = text.replace(/[^\d]/g, "");
   if (text.startsWith("+")) {
     // already international
@@ -67,13 +68,13 @@ export function normalisePhone(raw: string, country: string): { ok: true; value:
   } else if (digits.startsWith("0") && (country === "GB" || country === "")) {
     digits = `44${digits.slice(1)}`;
   } else {
-    return { ok: false, error: "Start with + and the country code (for example +44 7700 900123), or use a UK number starting 0." };
+    return { ok: false, error: tx("app.settings.profile.start-with-and-the-country-code", "Start with + and the country code (for example +44 7700 900123), or use a UK number starting 0.") };
   }
   if (digits.startsWith("44") && digits.length !== 12 && digits.length !== 11 && digits.length !== 10) {
     // UK numbers: +44 then 9 or 10 digits (some short geographic / special numbers are shorter; reject the clearly wrong)
-    return { ok: false, error: "That does not look like a valid UK phone number." };
+    return { ok: false, error: tx("app.settings.profile.that-does-not-look-like-a", "That does not look like a valid UK phone number.") };
   }
-  if (digits.startsWith("0") || digits.length < 8 || digits.length > 15) return { ok: false, error: "Enter a valid phone number with the country code." };
+  if (digits.startsWith("0") || digits.length < 8 || digits.length > 15) return { ok: false, error: tx("app.settings.profile.enter-a-valid-phone-number-with", "Enter a valid phone number with the country code.") };
   return { ok: true, value: `+${digits}` };
 }
 
@@ -82,31 +83,31 @@ export function validateProfile(input: Partial<Record<ProfileField, unknown>>): 
   const errors: ProfileErrors = {};
   const value = emptyProfile();
   for (const f of PROFILE_FIELDS) {
-    if (input[f] !== undefined && input[f] !== null && typeof input[f] !== "string") errors[f] = "Enter text.";
+    if (input[f] !== undefined && input[f] !== null && typeof input[f] !== "string") errors[f] = tx("app.settings.profile.enter-text", "Enter text.");
     value[f] = clean(input[f]);
   }
 
   for (const f of PROFILE_FIELDS) {
     if (errors[f] || !value[f]) continue;
-    if (value[f].length > MAX[f]) errors[f] = `Use ${MAX[f]} characters or fewer.`;
-    else if (hasForbiddenChar(value[f])) errors[f] = "This contains characters that are not allowed.";
+    if (value[f].length > MAX[f]) errors[f] = tx("app.settings.profile.use-1-characters-or-fewer", "Use {1} characters or fewer.").replace("{1}", String(MAX[f]));
+    else if (hasForbiddenChar(value[f])) errors[f] = tx("app.settings.profile.this-contains-characters-that-are-not", "This contains characters that are not allowed.");
   }
 
-  if (!errors.title && value.title && !(TITLES as readonly string[]).includes(value.title)) errors.title = "Choose a title from the list.";
+  if (!errors.title && value.title && !(TITLES as readonly string[]).includes(value.title)) errors.title = tx("app.settings.profile.choose-a-title-from-the-list", "Choose a title from the list.");
 
   if (!errors.country && value.country) {
     value.country = value.country.toUpperCase();
-    if (!COUNTRY_SET.has(value.country)) errors.country = "Choose a country from the list.";
+    if (!COUNTRY_SET.has(value.country)) errors.country = tx("app.settings.profile.choose-a-country-from-the-list", "Choose a country from the list.");
   }
   const country = errors.country ? "" : value.country;
 
   if (!errors.postcode && value.postcode) {
     const pc = normalisePostcode(value.postcode, country || DEFAULT_COUNTRY);
     if ((country || DEFAULT_COUNTRY) === "GB") {
-      if (country === "GB" && !UK_POSTCODE.test(pc.replace(/ /g, ""))) errors.postcode = "Enter a valid UK postcode, for example SW1A 1AA.";
-      else if (!country && !UK_POSTCODE.test(pc.replace(/ /g, "")) && !GENERIC_POSTCODE.test(pc)) errors.postcode = "Enter a valid postcode.";
+      if (country === "GB" && !UK_POSTCODE.test(pc.replace(/ /g, ""))) errors.postcode = tx("app.settings.profile.enter-a-valid-uk-postcode-for", "Enter a valid UK postcode, for example SW1A 1AA.");
+      else if (!country && !UK_POSTCODE.test(pc.replace(/ /g, "")) && !GENERIC_POSTCODE.test(pc)) errors.postcode = tx("app.settings.profile.enter-a-valid-postcode", "Enter a valid postcode.");
       else value.postcode = pc;
-    } else if (!GENERIC_POSTCODE.test(pc)) errors.postcode = "Enter a valid postcode for the chosen country.";
+    } else if (!GENERIC_POSTCODE.test(pc)) errors.postcode = tx("app.settings.profile.enter-a-valid-postcode-for-the", "Enter a valid postcode for the chosen country.");
     else value.postcode = pc;
   }
 

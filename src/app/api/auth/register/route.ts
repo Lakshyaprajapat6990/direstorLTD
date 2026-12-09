@@ -11,6 +11,7 @@ import { logActivity } from "@/lib/activity";
 import { adminRecipients, notify } from "@/lib/mail/notify";
 import { newUserAlertEmail, welcomeEmail } from "@/lib/mail/templates";
 import { makeLogger } from "@/lib/log";
+import { tx } from "@/lib/text/t";
 
 const log = makeLogger("register");
 
@@ -24,8 +25,8 @@ const MAX_BODY_BYTES = 8 * 1024;
 const fail = (status: number, body: Record<string, unknown>, headers?: Record<string, string>) => NextResponse.json(body, { status, headers });
 
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) return fail(403, { error: "Request not allowed." });
-  if (!isJsonContentType(request)) return fail(415, { error: "Send the form as JSON." });
+  if (!isSameOrigin(request)) return fail(403, { error: tx("app.api.request-not-allowed", "Request not allowed.") });
+  if (!isJsonContentType(request)) return fail(415, { error: tx("app.api.send-the-form-as-json", "Send the form as JSON.") });
 
   const raw = await readBoundedBytes(request, MAX_BODY_BYTES);
   if (!raw.ok) return raw.response;
@@ -33,17 +34,17 @@ export async function POST(request: Request) {
   try {
     body = JSON.parse(raw.bytes.toString("utf8"));
   } catch {
-    return fail(400, { error: "Check the form and try again." });
+    return fail(400, { error: tx("app.api.check-the-form-and-try-again", "Check the form and try again.") });
   }
   if (typeof body !== "object" || body === null || Array.isArray(body)) return fail(400, { error: "Check the form and try again." });
 
   const parsed = validateRegistration(body as Record<string, unknown>);
-  if (!parsed.ok) return fail(400, { error: "Check the highlighted fields.", fieldErrors: parsed.errors });
+  if (!parsed.ok) return fail(400, { error: tx("app.api.check-the-highlighted-fields", "Check the highlighted fields."), fieldErrors: parsed.errors });
   const { name, email, password } = parsed.value;
 
   const gate = await registrationBlocked(email, clientIp(request));
   if (gate.blocked) {
-    return fail(429, { error: "Too many registration attempts. Please wait a few minutes and try again." }, { "Retry-After": String(gate.retryAfterSeconds) });
+    return fail(429, { error: tx("app.api.too-many-registration-attempts-please-wait", "Too many registration attempts. Please wait a few minutes and try again.") }, { "Retry-After": String(gate.retryAfterSeconds) });
   }
 
   // Numeric CAPTCHA, checked on the server after the rate limit and before the costly hash. A challenge works once (right or
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
   } catch (err) {
     if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")) {
       log.error("register.failed", { err: err instanceof Error ? err.message.slice(0, 200) : "unknown" });
-      return fail(500, { error: "We could not create your account. Please try again." });
+      return fail(500, { error: tx("app.api.we-could-not-create-your-account", "We could not create your account. Please try again.") });
     }
     // Already registered: answered exactly like a success.
   }

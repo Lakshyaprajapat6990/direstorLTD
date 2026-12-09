@@ -69,7 +69,7 @@ test("the banner shows only without a valid saved choice, and closing the settin
   assert.match(ui, /const openSettings = useCallback\(\(\) => \{\s*setMedia\(readConsent\(getConsentSnapshot\(\)\)\?\.media \?\? false\);/);
   assert.match(ui, /addEventListener\(OPEN_SETTINGS_EVENT, openSettings\)/);
   // a choice is only reported as saved once the browser confirmed it
-  assert.match(ui, /if \(!writeConsent\(allowMedia\)\) \{\s*setError\(BLOCKED\);\s*return;\s*\}/);
+  assert.match(ui, /if \(!writeConsent\(allowMedia\)\) \{\s*setError\(tx\("public\.cookies\.blocked", "Your browser is blocking cookies[^"]*"\)\);\s*return;\s*\}/);
   const store = read("src/components/consent/store.ts");
   assert.match(store, /const saved = parseConsent\(getConsentSnapshot\(\)\);\s*if \(!saved \|\| saved\.media !== media\) return false;/);
 });
@@ -90,7 +90,7 @@ test("Accept all and Reject non-essential are equally prominent; Save choices sa
   assert.match(ui, /onSave=\{\(\) => choose\(media\)\}/, "Save choices stores exactly the toggle's state");
   assert.match(ui, /onAccept=\{\(\) => choose\(true\)\}/);
   assert.match(ui, /onReject=\{\(\) => choose\(false\)\}/);
-  for (const a of ['role="dialog" aria-modal="true"', "aria-labelledby=\"cookie-settings-title\"", 'aria-label="Cookie consent"', 'role="switch"', 'role="alert"', 'e.key === "Escape"', 'document.body.style.overflow = "hidden"', "previous?.focus"]) assert.ok(ui.includes(a), a);
+  for (const a of ['role="dialog" aria-modal="true"', "aria-labelledby=\"cookie-settings-title\"", 'aria-label={tx("public.cookies.banner-label", "Cookie consent")}', 'role="switch"', 'role="alert"', 'e.key === "Escape"', 'document.body.style.overflow = "hidden"', "previous?.focus"]) assert.ok(ui.includes(a), a);
   assert.match(ui, /href="\/cookie-policy"/);
   assert.match(ui, /href="\/privacy-policy"/);
   assert.ok(!/localStorage|sessionStorage/.test(ui), "consent uses one cookie only");
@@ -150,7 +150,9 @@ test("no analytics, advertising, pixel, tag-manager or social-widget code or scr
 test("the policy pages exist, are public, link to each other, and invent no business details", () => {
   for (const [file, h] of [["src/app/cookie-policy/page.tsx", "Cookie policy"], ["src/app/privacy-policy/page.tsx", "Privacy policy"]] as const) {
     const src = read(file);
-    assert.match(src, new RegExp(`title="${h}"`));
+    // The page text is editable (Admin > Website content > Other pages); its built-in text lives in pages.ts.
+    assert.match(read("src/lib/site-content/pages.ts"), new RegExp(`title: "${h}"`));
+    assert.match(src, /title=\{doc\.title\}/);
     assert.ok(!/requireSession|getSession|requirePermission/.test(src), `${file} must not need authentication`);
     // no postcode, phone number, email address, VAT or company-number-looking invented details
     assert.ok(!/\b[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}\b/.test(src), `${file}: a postcode`);
@@ -163,17 +165,18 @@ test("the policy pages exist, are public, link to each other, and invent no busi
   // and the real disclosures stay: what has not been provided is still listed on the privacy page and the cookie page's contact section.
   assert.ok(!/Draft for review|bg-amber|border-amber/.test(legal));
   for (const f of ["src/app/cookie-policy/page.tsx", "src/app/privacy-policy/page.tsx"]) assert.ok(!/Draft for review/.test(read(f)), f);
-  for (const f of ["src/app/cookie-policy/page.tsx", "src/app/privacy-policy/page.tsx", "src/components/legal/LegalPage.tsx"]) assert.ok(!/legally compliant|fully compliant|approved by a lawyer|reviewed by a lawyer|GDPR[- ]compliant/i.test(read(f)), `${f}: no assurance of compliance or review`);
-  assert.match(legal, /<CookieConsent \/>/);
-  assert.match(read("src/app/privacy-policy/page.tsx"), /Not yet provided/);
-  assert.match(read("src/app/cookie-policy/page.tsx"), /Contact details for the organisation that runs this site have not been added/);
+  for (const f of ["src/app/cookie-policy/page.tsx", "src/app/privacy-policy/page.tsx", "src/components/legal/LegalPage.tsx", "src/lib/site-content/pages.ts"]) assert.ok(!/legally compliant|fully compliant|approved by a lawyer|reviewed by a lawyer|GDPR[- ]compliant/i.test(read(f)), `${f}: no assurance of compliance or review`);
+  assert.match(legal, /<CookieConsent text=\{cookieText\} \/>/);
+  assert.match(read("src/lib/site-content/pages.ts"), /Not yet provided/);
+  assert.match(read("src/lib/site-content/pages.ts"), /Contact details for the organisation that runs this site have not been added/);
   // layout: real list navigation, a table that becomes cards on phones, and no <br> elements in the cookie table
-  assert.match(legal, /<nav aria-label="Site">\s*<ul/);
+  assert.match(legal, /<nav aria-label=\{tx\("public\.legal\.frame\.nav-site", "Site"\)\}>\s*<ul/);
   const cookiePage = read("src/app/cookie-policy/page.tsx");
   assert.ok(!/<br/.test(cookiePage), "no <br> markers in the cookie table");
   assert.match(cookiePage, /hidden overflow-hidden rounded-xl border border-slate-200 md:block/);
   assert.match(cookiePage, /className="space-y-3 md:hidden"/);
-  for (const id of ["what-we-use", "embedded-videos", "change-your-choice"]) assert.ok(cookiePage.includes(`href="#${id}"`) && cookiePage.includes(`id="${id}"`), id);
+  // "what-we-use" is the table section in the page; the other two are anchors carried by the editable sections (pages.ts).
+  for (const id of ["what-we-use", "embedded-videos", "change-your-choice"]) assert.ok(cookiePage.includes(`href="#${id}"`) && (cookiePage.includes(`id="${id}"`) || read("src/lib/site-content/pages.ts").includes(`anchor: "${id}"`)), id);
   assert.match(read("src/components/marketing/Footer.tsx"), /href="\/cookie-policy"[\s\S]*href="\/privacy-policy"[\s\S]*<CookieSettingsLink/);
   assert.match(read("src/app/register/RegisterForm.tsx"), /href="\/privacy-policy"/);
 });

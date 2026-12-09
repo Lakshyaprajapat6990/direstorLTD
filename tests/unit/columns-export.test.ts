@@ -40,7 +40,8 @@ test("CSV headings are identical to the table's column headings", () => {
       assert.equal(col.header, "Company"); // drawn by ResultsTable itself
       continue;
     }
-    const m = block.match(new RegExp(`^  ${key}: \\{[\\s\\S]*?header: "([^"]+)"`, "m"));
+    // The heading is a plain string or CMS-editable text: get header() { return tx("key", "Heading"); }
+    const m = block.match(new RegExp(`^  ${key}: \\{[\\s\\S]*?(?:header: "|get header\\(\\) \\{ return tx\\("[^"]+", ")([^"]+)"`, "m"));
     assert.ok(m, `${key} has a table heading`);
     assert.equal(col.header, m![1], `heading for ${key}`);
   }

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { formatDateOnly } from "@/lib/data/format";
 import { cn } from "@/lib/cn";
 import { calendarStatus } from "@/lib/calendar/status";
+import { tx } from "@/lib/text/t";
 
 interface FollowUpVM {
   id: string;
@@ -23,7 +24,7 @@ interface FollowUpVM {
 type View = "month" | "week" | "day";
 type Status = "done" | "overdue" | "upcoming";
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const weekdays = () => [tx("app.calendar.mo", "Mo"), tx("app.calendar.tu", "Tu"), tx("app.calendar.we", "We"), tx("app.calendar.th", "Th"), tx("app.calendar.fr", "Fr"), tx("app.calendar.sa", "Sa"), tx("app.calendar.su", "Su")];
 
 // Follow-ups are date-only, so everything keys off "YYYY-MM-DD" (no timezone drift).
 function keyOf(d: Date) {
@@ -47,7 +48,7 @@ function dateFromKey(key: string) {
   return new Date(y, m - 1, d);
 }
 
-const STATUS_LABEL: Record<Status, string> = { done: "Done", overdue: "Overdue", upcoming: "Scheduled" };
+const STATUS_LABEL: Record<Status, string> = { get done() { return tx("app.calendar.done", "Done"); }, get overdue() { return tx("app.calendar.overdue", "Overdue"); }, get upcoming() { return tx("app.calendar.scheduled", "Scheduled"); } };
 const STATUS_CHIP: Record<Status, string> = {
   done: "bg-emerald-50 text-emerald-700 border-emerald-200",
   overdue: "bg-red-50 text-red-700 border-red-200",
@@ -107,7 +108,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
     const res = await fetch(target === "all" ? "/api/followups" : `/api/followups/${target}`, { method: "DELETE" }).catch(() => null);
     setDeleting(false);
     if (!res || !res.ok) {
-      setDeleteError("Could not delete. Nothing was removed.");
+      setDeleteError(tx("app.calendar.could-not-delete-nothing-was-removed", "Could not delete. Nothing was removed."));
       return;
     }
     setFollowUps((prev) => prev.filter((f) => !(!isAssignment(f) && f.done && (target === "all" || f.id === target))));
@@ -166,9 +167,9 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
 
   const completedFollowUps = followUps.filter((f) => f.done && !isAssignment(f)).length;
   const groups = [
-    { key: "overdue" as const, title: "Overdue", items: followUps.filter((f) => statusOf(f, todayKey) === "overdue"), empty: "Nothing overdue." },
-    { key: "upcoming" as const, title: "Upcoming", items: followUps.filter((f) => statusOf(f, todayKey) === "upcoming"), empty: "Nothing upcoming." },
-    { key: "done" as const, title: "Completed", items: followUps.filter((f) => f.done), empty: "None completed yet." },
+    { key: "overdue" as const, title: tx("app.calendar.overdue", "Overdue"), items: followUps.filter((f) => statusOf(f, todayKey) === "overdue"), empty: tx("app.calendar.nothing-overdue", "Nothing overdue.") },
+    { key: "upcoming" as const, title: tx("app.calendar.upcoming", "Upcoming"), items: followUps.filter((f) => statusOf(f, todayKey) === "upcoming"), empty: tx("app.calendar.nothing-upcoming", "Nothing upcoming.") },
+    { key: "done" as const, title: tx("app.calendar.completed", "Completed"), items: followUps.filter((f) => f.done), empty: tx("app.calendar.none-completed-yet", "None completed yet.") },
   ];
 
   const selectedItems = byDay.get(selectedKey) ?? [];
@@ -215,7 +216,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
 
   function renderDayList(d: Date) {
     const items = byDay.get(keyOf(d)) ?? [];
-    if (items.length === 0) return <p className="px-4 py-2.5 text-xs text-slate-400">Nothing scheduled on this day.</p>;
+    if (items.length === 0) return <p className="px-4 py-2.5 text-xs text-slate-400">{tx("app.calendar.nothing-scheduled-on-this-day", "Nothing scheduled on this day.")}</p>;
     return (
       <ul className="max-h-32 divide-y divide-slate-100 overflow-y-auto">
         {items.map((f) => {
@@ -225,7 +226,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
               <button
                 onClick={() => toggleDone(f.id, !f.done)}
                 disabled={isAssignment(f) && f.done}
-                aria-label={isAssignment(f) && f.done ? "Completed" : f.done ? "Mark as not done" : "Mark as done"}
+                aria-label={isAssignment(f) && f.done ? tx("app.calendar.completed", "Completed") : f.done ? tx("app.calendar.mark-as-not-done", "Mark as not done") : tx("app.calendar.mark-as-done", "Mark as done")}
                 className={f.done ? "text-emerald-500 disabled:cursor-default" : "text-slate-300 hover:text-emerald-500"}
               >
                 {f.done ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
@@ -235,7 +236,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
                   {f.companyName}
                 </Link>
                 <p className="truncate text-xs text-slate-500">
-                  {isAssignment(f) ? `Assigned work${f.assignedBy ? ` from ${f.assignedBy}` : ""}` : "Follow-up"} · All day{f.note ? ` · ${f.note}` : ""}
+                  {isAssignment(f) ? `Assigned work${f.assignedBy ? ` from ${f.assignedBy}` : ""}` : tx("app.calendar.follow-up", "Follow-up")} · All day{f.note ? ` · ${f.note}` : ""}
                 </p>
               </div>
               <span className={cn("rounded-full border px-1.5 py-px text-[10px] font-semibold", STATUS_CHIP[st])}>{STATUS_LABEL[st]}</span>
@@ -262,7 +263,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white">
             <CalendarDays className="h-4 w-4" />
           </span>
-          Calendar
+          {tx("app.calendar.calendar", "Calendar")}
         </span>
         <ChevronDown className={cn("h-4 w-4 text-slate-500 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
       </button>
@@ -274,7 +275,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
         <div className="-mx-2 min-h-0 overflow-hidden px-2" inert={!open}>
           <div className="pb-3 pt-3">
             {loading ? (
-              <p className="text-sm text-slate-400">Loading calendar…</p>
+              <p className="text-sm text-slate-400">{tx("app.calendar.loading-calendar", "Loading calendar…")}</p>
             ) : (
     <div className="mx-auto grid items-start gap-4 md:grid-cols-[340px_minmax(0,1fr)]">
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
@@ -285,11 +286,11 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
             </p>
             <p className="truncate text-[11px] text-indigo-100">
               {selectedItems.length === 0
-                ? "No follow-ups"
+                ? tx("app.calendar.no-follow-ups", "No follow-ups")
                 : `${selectedItems.length} follow-up${selectedItems.length === 1 ? "" : "s"}${selectedOverdue ? `, ${selectedOverdue} overdue` : ""}`}
             </p>
           </div>
-          <div className="inline-flex shrink-0 overflow-hidden rounded-md bg-white/15" role="group" aria-label="Calendar view">
+          <div className="inline-flex shrink-0 overflow-hidden rounded-md bg-white/15" role="group" aria-label={tx("app.calendar.calendar-view", "Calendar view")}>
             {(["month", "week", "day"] as const).map((v) => (
               <button
                 key={v}
@@ -310,7 +311,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
             <button onClick={goToday} className="rounded-full border border-slate-300 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
-              Today
+              {tx("app.calendar.today", "Today")}
             </button>
           </div>
           <button onClick={() => go(1)} aria-label={`Next ${view}`} className={navBtn}>
@@ -321,7 +322,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
         {view !== "day" && (
           <div className="px-3 pb-1.5 pt-0.5">
             <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500">
-              {WEEKDAYS.map((w) => (
+              {weekdays().map((w) => (
                 <div key={w} className="py-1">
                   {w}
                 </div>
@@ -342,7 +343,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
           <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-500 shadow-sm">
             <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
             <p>
-              <span className="font-semibold text-slate-700">Nothing scheduled.</span> Schedule a follow-up from any company&apos;s page, or wait for assigned work with a due date, and it will appear here.
+              <span className="font-semibold text-slate-700">{tx("app.calendar.nothing-scheduled", "Nothing scheduled.")}</span> Schedule a follow-up from any company&apos;s page, or wait for assigned work with a due date, and it will appear here.
             </p>
           </div>
         )}
@@ -365,26 +366,26 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
                       }}
                       className="text-[11px] font-semibold text-slate-500 hover:text-red-600 focus-ring"
                     >
-                      Clear completed
+                      {tx("app.calendar.clear-completed", "Clear completed")}
                     </button>
                   )}
                   <span className="text-xs font-semibold tabular-nums text-slate-600">{items.length}</span>
                 </span>
               </div>
               {key === "done" && confirming !== null && (
-                <div role="alertdialog" aria-label="Confirm deletion" className="border-b border-red-100 bg-red-50 px-3 py-2 text-xs text-red-800">
+                <div role="alertdialog" aria-label={tx("app.calendar.confirm-deletion", "Confirm deletion")} className="border-b border-red-100 bg-red-50 px-3 py-2 text-xs text-red-800">
                   <p className="font-medium">
                     {confirming === "all"
-                      ? `Delete all ${completedFollowUps} completed follow-up${completedFollowUps === 1 ? "" : "s"}? Pending follow-ups and assigned work are not affected.`
+                      ? tx("app.calendar.delete-all-1-completed-follow-up", "Delete all {1} completed follow-up{2}? Pending follow-ups and assigned work are not affected.").replace("{1}", String(completedFollowUps)).replace("{2}", String(completedFollowUps === 1 ? "" : "s"))
                       : "Delete this completed follow-up?"}
                   </p>
                   {deleteError && <p className="mt-1 font-semibold">{deleteError}</p>}
                   <div className="mt-1.5 flex gap-2">
                     <button type="button" disabled={deleting} onClick={() => deleteCompleted(confirming)} className="rounded-md bg-red-600 px-2 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-60">
-                      {deleting ? "Deleting…" : "Delete"}
+                      {deleting ? tx("app.calendar.deleting", "Deleting…") : tx("app.calendar.delete", "Delete")}
                     </button>
                     <button type="button" disabled={deleting} onClick={() => setConfirming(null)} className="rounded-md border border-red-200 bg-white px-2 py-1 font-semibold text-red-700 hover:bg-red-100">
-                      Cancel
+                      {tx("app.calendar.cancel", "Cancel")}
                     </button>
                   </div>
                 </div>
@@ -398,7 +399,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
                       <button
                         onClick={() => toggleDone(f.id, open)}
                         disabled={isAssignment(f) && !open}
-                        aria-label={isAssignment(f) && !open ? "Completed" : open ? "Mark as done" : "Mark as not done"}
+                        aria-label={isAssignment(f) && !open ? tx("app.calendar.completed", "Completed") : open ? tx("app.calendar.mark-as-done", "Mark as done") : tx("app.calendar.mark-as-not-done", "Mark as not done")}
                         className={open ? "text-slate-300 hover:text-emerald-500" : "text-emerald-500 disabled:cursor-default"}
                       >
                         {open ? <Circle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -410,7 +411,7 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
                       >
                         {f.companyName}
                       </Link>
-                      {isAssignment(f) && <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1 text-[10px] font-semibold text-emerald-700">Assigned</span>}
+                      {isAssignment(f) && <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1 text-[10px] font-semibold text-emerald-700">{tx("app.calendar.assigned", "Assigned")}</span>}
                       <span className="shrink-0 text-[11px] tabular-nums text-slate-500">{formatDateOnly(f.dueDate)}</span>
                       {key === "done" && !isAssignment(f) && (
                         <button
@@ -419,8 +420,8 @@ export function CalendarClient({ todayKey }: { todayKey: string }) {
                             setDeleteError(null);
                             setConfirming(f.id);
                           }}
-                          aria-label={`Delete completed follow-up for ${f.companyName}`}
-                          title="Delete"
+                          aria-label={tx("app.calendar.delete-completed-follow-up-for-1", "Delete completed follow-up for {1}").replace("{1}", String(f.companyName))}
+                          title={tx("app.calendar.delete", "Delete")}
                           className="shrink-0 text-slate-300 hover:text-red-600 focus-ring"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

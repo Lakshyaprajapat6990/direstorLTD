@@ -19,30 +19,31 @@ import { formatDate } from "@/lib/data/format";
 import type { SortableField } from "@/lib/data/companies";
 import { cn } from "@/lib/cn";
 import { useTypewriterPlaceholder } from "./useTypewriterPlaceholder";
+import { tx } from "@/lib/text/t";
 
 const PAGE_SIZE = 25;
 
 // "Sort by" menu: every entry is a real server-side sort.
 const SORT_OPTIONS: { value: string; label: string }[] = [
-  { value: "name:asc", label: "Company name A → Z" },
-  { value: "name:desc", label: "Company name Z → A" },
-  { value: "companyNumber:asc", label: "Company number ascending" },
-  { value: "companyNumber:desc", label: "Company number descending" },
-  { value: "incorporationDate:desc", label: "Newest incorporated" },
-  { value: "incorporationDate:asc", label: "Oldest incorporated" },
-  { value: "status:asc", label: "Status A → Z" },
-  { value: "status:desc", label: "Status Z → A" },
-  { value: "type:asc", label: "Type A → Z" },
-  { value: "type:desc", label: "Type Z → A" },
-  { value: "filing:desc", label: "Filing: DS01 / late first" },
-  { value: "filing:asc", label: "Filing: none first" },
-  { value: "registeredCity:asc", label: "City / town A → Z" },
-  { value: "registeredCity:desc", label: "City / town Z → A" },
-  { value: "registeredPostcode:asc", label: "Postcode A → Z" },
-  { value: "registeredPostcode:desc", label: "Postcode Z → A" },
-  { value: "directorCount:desc", label: "Most directors" },
-  { value: "directorCount:asc", label: "Fewest directors" },
-  { value: "accountsNextDue:asc", label: "Accounts due soonest" },
+  { value: "name:asc", get label() { return tx("app.companies.company-name-a-z", "Company name A → Z"); } },
+  { value: "name:desc", get label() { return tx("app.companies.company-name-z-a", "Company name Z → A"); } },
+  { value: "companyNumber:asc", get label() { return tx("app.companies.company-number-ascending", "Company number ascending"); } },
+  { value: "companyNumber:desc", get label() { return tx("app.companies.company-number-descending", "Company number descending"); } },
+  { value: "incorporationDate:desc", get label() { return tx("app.companies.newest-incorporated", "Newest incorporated"); } },
+  { value: "incorporationDate:asc", get label() { return tx("app.companies.oldest-incorporated", "Oldest incorporated"); } },
+  { value: "status:asc", get label() { return tx("app.companies.status-a-z", "Status A → Z"); } },
+  { value: "status:desc", get label() { return tx("app.companies.status-z-a", "Status Z → A"); } },
+  { value: "type:asc", get label() { return tx("app.companies.type-a-z", "Type A → Z"); } },
+  { value: "type:desc", get label() { return tx("app.companies.type-z-a", "Type Z → A"); } },
+  { value: "filing:desc", get label() { return tx("app.companies.filing-ds01-late-first", "Filing: DS01 / late first"); } },
+  { value: "filing:asc", get label() { return tx("app.companies.filing-none-first", "Filing: none first"); } },
+  { value: "registeredCity:asc", get label() { return tx("app.companies.city-town-a-z", "City / town A → Z"); } },
+  { value: "registeredCity:desc", get label() { return tx("app.companies.city-town-z-a", "City / town Z → A"); } },
+  { value: "registeredPostcode:asc", get label() { return tx("app.companies.postcode-a-z", "Postcode A → Z"); } },
+  { value: "registeredPostcode:desc", get label() { return tx("app.companies.postcode-z-a", "Postcode Z → A"); } },
+  { value: "directorCount:desc", get label() { return tx("app.companies.most-directors", "Most directors"); } },
+  { value: "directorCount:asc", get label() { return tx("app.companies.fewest-directors", "Fewest directors"); } },
+  { value: "accountsNextDue:asc", get label() { return tx("app.companies.accounts-due-soonest", "Accounts due soonest"); } },
 ];
 
 export function CompanyExplorer({
@@ -231,7 +232,7 @@ export function CompanyExplorer({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setBulkError(data.error ?? "Could not update the selected companies.");
+        setBulkError(data.error ?? tx("app.companies.could-not-update-the-selected-companies", "Could not update the selected companies."));
         return;
       }
       const chosen = new Set(ids);
@@ -266,7 +267,7 @@ export function CompanyExplorer({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        window.alert(data.error ?? "Export failed.");
+        window.alert(data.error ?? tx("app.companies.export-failed", "Export failed."));
         return;
       }
       const blob = await res.blob();
@@ -310,8 +311,8 @@ export function CompanyExplorer({
         onChange={(e) => handleQueryChange(e.target.value)}
         onFocus={() => setSearchFocused(true)}
         onBlur={() => setSearchFocused(false)}
-        placeholder={showTyped ? "" : "Search UK companies by name, company number or postcode…"}
-        aria-label="Search UK companies by name, company number or postcode"
+        placeholder={showTyped ? "" : tx("app.companies.search-uk-companies-by-name-company-2", "Search UK companies by name, company number or postcode…")}
+        aria-label={tx("app.companies.search-uk-companies-by-name-company", "Search UK companies by name, company number or postcode")}
         className={cn(
           "h-14 w-full rounded-full bg-white pl-13 pr-12 text-base text-slate-900 outline-none placeholder:text-slate-400",
           isDirectory
@@ -327,7 +328,7 @@ export function CompanyExplorer({
         </span>
       )}
       {q && (
-        <button onClick={() => handleQueryChange("")} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <button onClick={() => handleQueryChange("")} aria-label={tx("app.companies.clear-search", "Clear search")} className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <X className="h-4 w-4" />
         </button>
       )}
@@ -360,25 +361,24 @@ export function CompanyExplorer({
             </g>
           </svg>
           <div className="relative space-y-4">
-            <nav aria-label="Breadcrumb" className="text-xs text-indigo-200">
-              <a href="/dashboard" className="hover:text-white">Home</a> <span className="mx-1">/</span> <span className="text-white">UK companies</span>
+            <nav aria-label={tx("app.companies.breadcrumb", "Breadcrumb")} className="text-xs text-indigo-200">
+              <a href="/dashboard" className="hover:text-white">{tx("app.companies.home", "Home")}</a> <span className="mx-1">/</span> <span className="text-white">{tx("app.companies.uk-companies", "UK companies")}</span>
             </nav>
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-white/15">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden /> United Kingdom company database
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden /> {tx("app.companies.united-kingdom-company-database", "United Kingdom company database")}
               </span>
-              <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Search UK companies</h2>
+              <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">{tx("app.companies.search-uk-companies", "Search UK companies")}</h2>
               <p className="mt-2 max-w-2xl text-[15px] text-indigo-100">
-                Every company on the Companies House register, searchable by name, number or postcode, filterable by status, age, location, filings and directors, and kept
-                current by live filing updates.
+                {tx("app.companies.intro", "Every company on the Companies House register, searchable by name, number or postcode, filterable by status, age, location, filings and directors, and kept current by live filing updates.")}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
               {[
-                ["Source", "Companies House"],
-                ["Registration ID", "Company number"],
-                ["Companies", meta ? meta.total.toLocaleString() : "—"],
-                ["Last updated", meta?.lastUpdated ? formatDate(meta.lastUpdated) : "—"],
+                [tx("app.companies.source", "Source"), tx("app.companies.companies-house", "Companies House")],
+                [tx("app.companies.registration-id", "Registration ID"), tx("app.companies.company-number", "Company number")],
+                [tx("app.companies.companies", "Companies"), meta ? meta.total.toLocaleString() : "—"],
+                [tx("app.companies.last-updated", "Last updated"), meta?.lastUpdated ? formatDate(meta.lastUpdated) : "—"],
               ].map(([k, v]) => (
                 <span key={k} className="rounded-md bg-white/10 px-3 py-1.5 text-indigo-200 ring-1 ring-white/10">
                   {k}: <span className="font-semibold text-white">{v}</span>
@@ -401,13 +401,13 @@ export function CompanyExplorer({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            {chips.length === 0 && <span className="text-xs text-slate-400">No filters applied: showing every UK company.</span>}
+            {chips.length === 0 && <span className="text-xs text-slate-400">{tx("app.companies.no-filters-applied-showing-every-uk", "No filters applied: showing every UK company.")}</span>}
             {chips.map((rule) => (
               <span key={rule.id} className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-2.5 pr-1 text-xs text-slate-700 ring-1 ring-slate-200">
                 {describeRule(rule)}
                 <button
                   onClick={() => handleFilterChange({ ...filter, children: filter.children.filter((c) => c.id !== rule.id) })}
-                  aria-label="Remove filter"
+                  aria-label={tx("app.companies.remove-filter", "Remove filter")}
                   className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
                 >
                   <X className="h-3 w-3" />
@@ -416,7 +416,7 @@ export function CompanyExplorer({
             ))}
             {activeRuleCount > 0 && (
               <button onClick={() => handleFilterChange(emptyFilterGroup())} className="px-1 text-xs font-medium text-slate-500 hover:text-red-600">
-                Clear all
+                {tx("app.companies.clear-all", "Clear all")}
               </button>
             )}
           </div>
@@ -427,15 +427,15 @@ export function CompanyExplorer({
             className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-indigo-700"
           >
             <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-            Advanced filters (AND / OR)
-            <span className="text-xs font-normal text-slate-400">{showFilters ? "Hide" : "Show"}</span>
+            {tx("app.companies.advanced-filters-and-or", "Advanced filters (AND / OR)")}
+            <span className="text-xs font-normal text-slate-400">{showFilters ? tx("app.companies.hide", "Hide") : tx("app.companies.show", "Show")}</span>
           </button>
         </div>
         {showFilters && (
           <div className="border-t border-slate-100 bg-slate-50/50 p-4">
             <FilterGroupEditor group={filter} onChange={handleFilterChange} />
             <p className="mt-2 text-xs text-slate-400">
-              Combine conditions with ALL (AND) / ANY (OR) and nest groups for logic such as (Dormant AND Active) OR DS01. Save any result as a report from the button below.
+              {tx("app.companies.combine-conditions-with-all-and-any", "Combine conditions with ALL (AND) / ANY (OR) and nest groups for logic such as (Dormant AND Active) OR DS01. Save any result as a report from the button below.")}
             </p>
           </div>
         )}
@@ -453,7 +453,7 @@ export function CompanyExplorer({
               type="button"
               onClick={() => handleLetterChange(null)}
               className="ml-2 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100"
-              title="Clear the letter filter"
+              title={tx("app.companies.clear-the-letter-filter", "Clear the letter filter")}
             >
               Name starts with {letter} <X className="h-3 w-3" />
             </button>
@@ -461,7 +461,7 @@ export function CompanyExplorer({
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            Sort by
+            {tx("app.companies.sort-by", "Sort by")}
             <select
               value={sortValue}
               onChange={(e) => {
@@ -479,18 +479,18 @@ export function CompanyExplorer({
               ))}
             </select>
           </label>
-          <Button variant="outline" size="sm" onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen} title="Choose which columns the table shows">
+          <Button variant="outline" size="sm" onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen} title={tx("app.companies.choose-which-columns-the-table-shows", "Choose which columns the table shows")}>
             <Columns3 className="h-4 w-4" />
-            Columns
-            {columnsNotice && <span className="ml-1 h-2 w-2 rounded-full bg-amber-500" aria-label="The recommended layout was updated" />}
+            {tx("app.companies.columns", "Columns")}
+            {columnsNotice && <span className="ml-1 h-2 w-2 rounded-full bg-amber-500" aria-label={tx("app.companies.the-recommended-layout-was-updated", "The recommended layout was updated")} />}
           </Button>
-          <Button variant="outline" size="sm" onClick={handleSaveAsReport} title="Turn the current search and filters into a saved report that refreshes daily">
+          <Button variant="outline" size="sm" onClick={handleSaveAsReport} title={tx("app.companies.turn-the-current-search-and-filters", "Turn the current search and filters into a saved report that refreshes daily")}>
             <BookmarkPlus className="h-4 w-4" />
-            Save as report
+            {tx("app.companies.save-as-report", "Save as report")}
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} title="Downloads the current search, filters and letter as CSV">
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={exporting} title={tx("app.companies.downloads-the-current-search-filters-and", "Downloads the current search, filters and letter as CSV")}>
             <Download className="h-4 w-4" />
-            {exporting ? "Exporting…" : "Export CSV"}
+            {exporting ? tx("app.companies.exporting", "Exporting…") : tx("app.companies.export-csv", "Export CSV")}
           </Button>
         </div>
       </div>
@@ -505,31 +505,31 @@ export function CompanyExplorer({
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-4 py-2 text-sm">
           <span className="font-medium text-slate-700">{selectedIds.size} selected</span>
           <Button variant="outline" size="sm" onClick={selectAllOnPage} disabled={bulkBusy || selectedIds.size === rows.length}>
-            Select all
+            {tx("app.companies.select-all", "Select all")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setSelectedIds(new Set())} disabled={bulkBusy}>
-            Deselect all
+            {tx("app.companies.deselect-all", "Deselect all")}
           </Button>
           <span className="mx-1 h-5 w-px bg-slate-200" />
           <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => bulkUpdate({ saved: !selectedRows.every((r) => r.saved) })}>
             <Bookmark className="h-4 w-4" />
-            {selectedRows.every((r) => r.saved) ? "Unsave" : "Save company"}
+            {selectedRows.every((r) => r.saved) ? tx("app.companies.unsave", "Unsave") : tx("app.companies.save-company", "Save company")}
           </Button>
           <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => bulkUpdate({ followed: !selectedRows.every((r) => r.followed) })}>
             <Star className="h-4 w-4" />
-            {selectedRows.every((r) => r.followed) ? "Unfollow" : "Follow"}
+            {selectedRows.every((r) => r.followed) ? tx("app.companies.unfollow", "Unfollow") : tx("app.companies.follow", "Follow")}
           </Button>
           <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => bulkUpdate({ redFlagged: !selectedRows.every((r) => r.redFlagged) })}>
             <Flag className="h-4 w-4" />
-            {selectedRows.every((r) => r.redFlagged) ? "Remove red flag" : "Red flag"}
+            {selectedRows.every((r) => r.redFlagged) ? tx("app.companies.remove-red-flag", "Remove red flag") : tx("app.companies.red-flag", "Red flag")}
           </Button>
           {scope === "trashed" ? (
             <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => bulkUpdate({ trashed: false })}>
-              <RotateCcw className="h-4 w-4" /> Restore
+              <RotateCcw className="h-4 w-4" /> {tx("app.companies.restore", "Restore")}
             </Button>
           ) : (
             <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => bulkUpdate({ trashed: true })}>
-              <Trash2 className="h-4 w-4" /> Move to Trash
+              <Trash2 className="h-4 w-4" /> {tx("app.companies.move-to-trash", "Move to Trash")}
             </Button>
           )}
           {bulkError && <span className="text-red-600">{bulkError}</span>}

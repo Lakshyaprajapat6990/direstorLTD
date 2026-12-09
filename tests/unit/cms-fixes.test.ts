@@ -53,12 +53,12 @@ test("headings are plain text in two parts: italic, weight and font can be set f
   const html = page(e);
   const h1 = html.match(/<h1[^>]*>/)?.[0] ?? "";
   assert.ok(!/font-style/.test(h1), "the heading as a whole is not italic");
-  assert.match(html, /<span class="text-indigo-600" style="font-style:italic"><span><span class="hero-word"/, "only the highlighted part is");
+  assert.match(html, /<span class="hero-accent text-indigo-600" style="font-style:italic"><span><span class="hero-word"/, "only the highlighted part is");
   assert.ok(!/<h1[^>]*><span style/.test(html), "the first part is not wrapped, so not italic");
   e.styles = { headings: { "hero.heading": { leadItalic: true, leadWeight: "bold", accentFont: "serif" } } };
   const h2 = page(e);
   assert.match(h2, /<h1[^>]*><span style="font-weight:700;font-style:italic"><span><span class="hero-word" style="--i:0">UK/);
-  assert.match(h2, /<span class="text-indigo-600" style="font-family:Georgia/);
+  assert.match(h2, /<span class="hero-accent text-indigo-600" style="font-family:Georgia/);
   e.styles = { headings: { "hero.heading": { italic: true } } };
   assert.match(page(e).match(/<h1[^>]*>/)?.[0] ?? "", /font-style:italic/, "the whole-heading setting still works");
   e.styles = { headings: { "useCases.heading": { accentItalic: true, leadFont: "mono" } } };

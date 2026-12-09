@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity";
+import { tx } from "@/lib/text/t";
 
 // Notes are private to the user who wrote them (they hang off that user's UserCompanyState), so edit/delete are
 // strictly owner-only; anyone else - including other users viewing the same company - gets a 404.
@@ -18,14 +19,14 @@ async function ownNote(id: string, userId: string) {
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
   if (denied) return denied;
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Note cannot be empty" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.note-cannot-be-empty", "Note cannot be empty") }, { status: 400 });
   const existing = await ownNote(id, session.userId);
-  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!existing) return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   const note = await db.note.update({ where: { id }, data: { body: parsed.data.body } });
   await logActivity(session, "note_edited", { companyId: existing.userCompanyState.companyId });
   return NextResponse.json({ note });
@@ -33,12 +34,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
   if (denied) return denied;
   const { id } = await params;
   const existing = await ownNote(id, session.userId);
-  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!existing) return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   await db.note.delete({ where: { id } });
   await logActivity(session, "note_deleted", { companyId: existing.userCompanyState.companyId });
   return NextResponse.json({ ok: true });

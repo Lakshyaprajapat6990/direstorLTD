@@ -176,7 +176,7 @@ test("heading settings: font, size (fluid), colour for the heading and for its h
   assert.match(h1, /color:#112233/);
   assert.match(h1, /font-style:italic/);
   assert.match(h1, /text-align:left/);
-  assert.match(html, /<span class="text-indigo-600" style="color:#b45309">/);
+  assert.match(html, /<span class="hero-accent text-indigo-600" style="color:#b45309">/);
   assert.match(html, /<h2 [^>]*style="font-size:1\.5rem"[^>]*>Questions, answered\./);
 });
 

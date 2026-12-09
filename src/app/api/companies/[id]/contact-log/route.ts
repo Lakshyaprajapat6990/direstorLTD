@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity";
 import { CONTACT_CHANNELS, CONTACT_OUTCOMES } from "@/lib/staff/contact";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({
   channel: z.enum(CONTACT_CHANNELS),
@@ -16,16 +17,16 @@ const bodySchema = z.object({
 // thing that counts as "contacted" in staff reports: opening, searching or following a company never does.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
   if (denied) return denied;
 
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Choose how you made contact and what happened." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.choose-how-you-made-contact-and", "Choose how you made contact and what happened.") }, { status: 400 });
 
   const company = await db.company.findUnique({ where: { id }, select: { id: true } });
-  if (!company) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+  if (!company) return NextResponse.json({ error: tx("app.api.company-not-found-2", "Company not found") }, { status: 404 });
 
   const entry = await db.contactLog.create({
     data: { userId: session.userId, companyId: id, channel: parsed.data.channel, outcome: parsed.data.outcome, note: parsed.data.note || null },

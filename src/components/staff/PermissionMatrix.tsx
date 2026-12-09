@@ -3,6 +3,7 @@
 import { PERMISSIONS, PERMISSION_GROUPS, ADMIN_ONLY_KEYS, withImplied, type PermissionKey } from "@/lib/auth/permissions";
 import type { UserRole } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // The permission checkboxes shown when creating or editing an account. The list comes from the same catalogue the server
 // enforces, so every box here does something. Administration permissions only apply to Admin accounts (and a Super Admin
@@ -19,7 +20,7 @@ export function PermissionMatrix({
   disabled?: boolean;
 }) {
   if (role === "SUPER_ADMIN") {
-    return <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">A Super Admin always has every permission and cannot be restricted.</p>;
+    return <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">{tx("app.work.a-super-admin-always-has-every", "A Super Admin always has every permission and cannot be restricted.")}</p>;
   }
   const selected = new Set(value);
   const toggle = (key: PermissionKey) => {

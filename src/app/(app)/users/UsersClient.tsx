@@ -17,6 +17,7 @@ import { MIN_PASSWORD_LENGTH, validatePassword } from "@/lib/auth/password-polic
 import { PermissionMatrix } from "@/components/staff/PermissionMatrix";
 import { ALL_PERMISSION_KEYS, NEW_ACCOUNT_DEFAULT, type PermissionKey } from "@/lib/auth/permissions";
 import { CURRENCIES, parseRateToMinor } from "@/lib/staff/money";
+import { tx } from "@/lib/text/t";
 
 interface UserVM {
   id: string;
@@ -65,7 +66,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
   async function createUser() {
     setError(null);
     if (!form.name.trim() || !form.email.trim() || form.password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Name, email and a password of at least ${MIN_PASSWORD_LENGTH} characters are required.`);
+      setError(tx("app.admin.users.name-email-and-a-password-of", "Name, email and a password of at least {1} characters are required.").replace("{1}", String(MIN_PASSWORD_LENGTH)));
       return;
     }
     // Same rule the server applies (shared function), so the message appears immediately and is never a surprise.
@@ -76,7 +77,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
     }
     const minor = rate.trim() === "" ? null : parseRateToMinor(rate);
     if (canAssignRoles && rate.trim() !== "" && minor === null) {
-      setError("Enter the hourly rate like 20 or 20.50.");
+      setError(tx("app.admin.users.enter-the-hourly-rate-like-20", "Enter the hourly rate like 20 or 20.50."));
       return;
     }
     setSaving(true);
@@ -92,7 +93,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Could not create user.");
+        setError(data.error ?? tx("app.admin.users.could-not-create-user", "Could not create user."));
         return;
       }
       setUsers((prev) => [{ ...data.user, createdAt: data.user.createdAt, lastLoginAt: null, _count: { reports: 0 } }, ...prev]);
@@ -118,7 +119,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
       // The server is the authority - roll the optimistic change back.
       setUsers(previous);
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? "That change was not allowed.");
+      setError(data.error ?? tx("app.admin.users.that-change-was-not-allowed", "That change was not allowed."));
       return;
     }
     setError(null);
@@ -127,27 +128,27 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
 
   return (
     <div className="space-y-6">
-      <SectionCard icon={UserPlus} tone="violet" title="Create a user" description="New users sign in with the password you set here (at least 8 characters).">
+      <SectionCard icon={UserPlus} tone="violet" title={tx("app.admin.users.create-a-user", "Create a user")} description={tx("app.admin.users.new-users-sign-in-with-the", "New users sign in with the password you set here (at least 8 characters).")}>
         <form onSubmit={(e) => { e.preventDefault(); void createUser(); }} className="bg-gradient-to-b from-violet-50/40 to-white p-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <Label>Full name</Label>
+              <Label>{tx("app.admin.users.full-name", "Full name")}</Label>
               <Input autoComplete="off" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div>
-              <Label>Email</Label>
+              <Label>{tx("app.admin.users.email", "Email")}</Label>
               <Input type="email" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
             <div>
-              <Label>Strong Password</Label>
+              <Label>{tx("app.admin.users.strong-password", "Strong Password")}</Label>
               <PasswordInput autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
             </div>
             <div>
-              <Label>Role</Label>
+              <Label>{tx("app.admin.users.role", "Role")}</Label>
               <Select value={form.role} onChange={(e) => changeRole(e.target.value as UserRole)} disabled={!canAssignRoles}>
-                <option value="USER">User</option>
-                <option value="ADMIN">Admin</option>
-                <option value="SUPER_ADMIN">Super Admin</option>
+                <option value="USER">{tx("app.admin.users.user", "User")}</option>
+                <option value="ADMIN">{tx("app.admin.users.admin", "Admin")}</option>
+                <option value="SUPER_ADMIN">{tx("app.admin.users.super-admin", "Super Admin")}</option>
               </Select>
             </div>
           </div>
@@ -155,9 +156,9 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
             <div className="mt-5 space-y-4 border-t border-violet-100 pt-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <Label>Supervisor</Label>
+                  <Label>{tx("app.admin.users.supervisor", "Supervisor")}</Label>
                   <Select value={managerId} onChange={(e) => setManagerId(e.target.value)}>
-                    <option value="">No supervisor</option>
+                    <option value="">{tx("app.admin.users.no-supervisor", "No supervisor")}</option>
                     {supervisors.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name}
@@ -166,11 +167,11 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
                   </Select>
                 </div>
                 <div>
-                  <Label>Hourly rate (optional)</Label>
+                  <Label>{tx("app.admin.users.hourly-rate-optional", "Hourly rate (optional)")}</Label>
                   <Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="e.g. 20.00" />
                 </div>
                 <div>
-                  <Label>Currency</Label>
+                  <Label>{tx("app.admin.users.currency", "Currency")}</Label>
                   <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
                     {CURRENCIES.map((c) => (
                       <option key={c} value={c}>
@@ -187,7 +188,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
               </div>
             </div>
           ) : (
-            <p className="mt-4 text-xs text-slate-500">New accounts join your team with standard everyday permissions. A Super Admin can widen them later.</p>
+            <p className="mt-4 text-xs text-slate-500">{tx("app.admin.users.new-accounts-join-your-team-with", "New accounts join your team with standard everyday permissions. A Super Admin can widen them later.")}</p>
           )}
           {error && (
             <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -195,7 +196,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
             </p>
           )}
           <Button type="submit" size="sm" className="mt-4" disabled={saving}>
-            <UserPlus className="h-4 w-4" /> {saving ? "Creating…" : "Create user"}
+            <UserPlus className="h-4 w-4" /> {saving ? tx("app.admin.users.creating", "Creating…") : tx("app.admin.users.create-user", "Create user")}
           </Button>
         </form>
       </SectionCard>
@@ -205,20 +206,20 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-gradient-to-r from-indigo-50/70 to-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-3 font-semibold">User</th>
-                <th className="px-4 py-3 font-semibold">Role</th>
+                <th className="px-5 py-3 font-semibold">{tx("app.admin.users.user", "User")}</th>
+                <th className="px-4 py-3 font-semibold">{tx("app.admin.users.role", "Role")}</th>
                 <th className="px-4 py-3 font-semibold">
                   <span className="inline-flex items-center gap-1">
-                    <FileText className="h-3.5 w-3.5" /> Reports
+                    <FileText className="h-3.5 w-3.5" /> {tx("app.admin.users.reports", "Reports")}
                   </span>
                 </th>
                 <th className="px-4 py-3 font-semibold">
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" /> Last login
+                    <Clock className="h-3.5 w-3.5" /> {tx("app.admin.users.last-login", "Last login")}
                   </span>
                 </th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                <th className="px-4 py-3 font-semibold">{tx("app.admin.users.status", "Status")}</th>
+                <th className="px-5 py-3 text-right font-semibold">{tx("app.admin.users.actions", "Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -234,7 +235,7 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
                             <Link href={`/admin/staff/${u.id}`} className="hover:text-indigo-600">
                               {u.name}
                             </Link>
-                            {u.id === currentUserId && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">You</span>}
+                            {u.id === currentUserId && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">{tx("app.admin.users.you", "You")}</span>}
                           </div>
                           <div className="truncate text-xs text-slate-500">{u.email}</div>
                         </div>
@@ -248,10 +249,10 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
                           className="w-auto"
                           disabled={u.id === currentUserId}
                         >
-                          {u.role === "CUSTOMER" && <option value="CUSTOMER">Customer</option>}
-                          <option value="USER">User</option>
-                          <option value="ADMIN">Admin</option>
-                          <option value="SUPER_ADMIN">Super Admin</option>
+                          {u.role === "CUSTOMER" && <option value="CUSTOMER">{tx("app.admin.users.customer", "Customer")}</option>}
+                          <option value="USER">{tx("app.admin.users.user", "User")}</option>
+                          <option value="ADMIN">{tx("app.admin.users.admin", "Admin")}</option>
+                          <option value="SUPER_ADMIN">{tx("app.admin.users.super-admin", "Super Admin")}</option>
                         </Select>
                       ) : (
                         <Badge tone={ROLE_TONE[u.role]}>
@@ -260,13 +261,13 @@ export function UsersClient({ initialUsers, canAssignRoles, currentUserId, super
                       )}
                     </td>
                     <td className="px-4 py-3.5 tabular-nums text-slate-700">{u._count.reports}</td>
-                    <td className="px-4 py-3.5 text-slate-600">{u.lastLoginAt ? formatDate(u.lastLoginAt) : "Never"}</td>
+                    <td className="px-4 py-3.5 text-slate-600">{u.lastLoginAt ? formatDate(u.lastLoginAt) : tx("app.admin.users.never", "Never")}</td>
                     <td className="px-4 py-3.5">
-                      <StatusPill tone={u.active ? "green" : "slate"}>{u.active ? "Active" : "Inactive"}</StatusPill>
+                      <StatusPill tone={u.active ? "green" : "slate"}>{u.active ? tx("app.admin.users.active", "Active") : tx("app.admin.users.inactive", "Inactive")}</StatusPill>
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <Button variant="outline" size="sm" disabled={u.id === currentUserId} onClick={() => updateUser(u.id, { active: !u.active })}>
-                        {u.active ? "Deactivate" : "Activate"}
+                        {u.active ? tx("app.admin.users.deactivate", "Deactivate") : tx("app.admin.users.activate", "Activate")}
                       </Button>
                     </td>
                   </tr>

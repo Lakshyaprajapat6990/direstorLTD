@@ -7,6 +7,7 @@ import { hasRole } from "@/lib/auth/guard";
 import { buildCompanyWhere } from "@/lib/data/companies";
 import { filterErrorResponse } from "@/lib/api/filter-errors";
 import { enqueueOfficerJobs, loadOfficerConfig, OFFICER_PRIORITY } from "@/lib/companies-house/officerQueue";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.object({
   filter: z.unknown().optional(),
@@ -23,12 +24,12 @@ const bodySchema = z.object({
 // House has none to fetch.
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "companies.directors");
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
   const { filter, q, scope, reportId } = parsed.data;
 
   let priority: number = OFFICER_PRIORITY.FILTER;
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   if (reportId) {
     const report = await db.report.findUnique({ where: { id: reportId } });
     if (!report || (report.ownerId !== session.userId && !hasRole(session, "ADMIN"))) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
     }
     priority = OFFICER_PRIORITY.REPORT;
     reason = "report";

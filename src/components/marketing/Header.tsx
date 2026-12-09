@@ -1,60 +1,69 @@
-import { BrandDot } from "@/components/brand/BrandDot";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { LinkButton } from "@/components/ui/Button";
 import { MobileNav } from "./MobileNav";
 import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content/defaults";
 import { noEd, type Ed } from "./cms-edit";
+import { DEFAULT_HEADER_LABELS, type HeaderLabels } from "@/lib/site-content/pages-basic";
 
-// Two rows like a data-platform site: brand + actions, then the section navigation.
+// Like UK.company: logo at the far left, section links in the same row on wide screens, then the action buttons.
 // `content` defaults to the built-in copy; a caller may pass validated content of the same shape.
-export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = noEd }: { content?: SiteContent["header"]; ed?: Ed }) {
+export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = noEd, labels = DEFAULT_HEADER_LABELS }: { content?: SiteContent["header"]; ed?: Ed; labels?: HeaderLabels }) {
   // The link to the removed API section is not shown. Stored content keeps one label per default link (by position), so the
   // entry stays in the list and is skipped here; the remaining links keep their original positions for the editor.
   const links = content.links;
   const shown = links.filter((l) => l.href !== "#api");
+  // Section links: in the top row next to the logo on wide screens (like UK.company), in a second row on medium screens, and in the
+  // menu button on phones.
+  const sectionLinks = (
+    <>
+      {/* A plain link (full page load), so it also works when you are already on the home page: it goes back to the top. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
+        {labels.home}
+      </a>
+      {links.map((l, i) =>
+        l.href === "#api" ? null : (
+          <a key={l.href} href={l.href} className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring" {...ed(`header.links.${i}.label`)}>
+            {l.label}
+          </a>
+        )
+      )}
+      <Link href="/about" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
+        {labels.about}
+      </Link>
+    </>
+  );
   return (
     <header className="site-header sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2.5 rounded-md focus-ring">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">DL</span>
-          <span className="text-xl font-bold tracking-tight text-indigo-600">
-            DIRECTOR<BrandDot />LTD
-          </span>
+      {/* Full width with the logo at the far left, about 355 px wide in a 120 px row: the same place and size as UK.company's logo. */}
+      <div className="flex min-h-[72px] w-full items-center justify-between gap-6 px-4 py-2 sm:px-6 md:min-h-[120px] lg:px-[50px]">
+        <Link href="/" className="flex shrink-0 items-center rounded-md focus-ring">
+          <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
         </Link>
-        <div className="flex items-center gap-3">
+        <nav className="hidden flex-1 items-center justify-center gap-8 2xl:flex" aria-label="Sections">
+          {sectionLinks}
+        </nav>
+        <div className="flex shrink-0 items-center gap-3">
           <LinkButton href="/login" size="md">
-            Sign in
+            {labels.signIn}
           </LinkButton>
           <div className="hidden lg:block">
             <LinkButton href="/register" variant="outline" size="md">
-              Free account
+              {labels.freeAccount}
             </LinkButton>
           </div>
           {/* The wrapper hides it on narrow screens: LinkButton's own inline-flex would beat a `hidden` class on the link itself. */}
           <div className="hidden sm:block">
             <LinkButton href="#uk-data" variant="outline" size="md">
-              Explore UK data
+              {labels.explore}
             </LinkButton>
           </div>
-          <MobileNav links={[{ href: "/", label: "Home" }, ...shown, { href: "/about", label: "About us" }]} />
+          <MobileNav links={[{ href: "/", label: labels.home }, ...shown, { href: "/about", label: labels.about }]} />
         </div>
       </div>
-      <nav className="mx-auto hidden h-11 max-w-7xl items-center gap-9 px-6 md:flex" aria-label="Sections">
-        {/* A plain link (full page load), so it also works when you are already on the home page: it goes back to the top. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
-          Home
-        </a>
-        {links.map((l, i) =>
-          l.href === "#api" ? null : (
-          <a key={l.href} href={l.href} className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring" {...ed(`header.links.${i}.label`)}>
-            {l.label}
-          </a>
-          )
-        )}
-        <Link href="/about" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
-          About us
-        </Link>
+      <nav className="hidden h-11 w-full items-center gap-9 px-6 md:flex lg:px-[50px] 2xl:hidden" aria-label="Sections (second row)">
+        {sectionLinks}
       </nav>
     </header>
   );

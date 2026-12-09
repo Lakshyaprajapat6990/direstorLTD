@@ -23,11 +23,14 @@ import { loadConsent, loadProfile } from "@/lib/customer/profile-store";
 import { CustomerDetailsClient } from "./CustomerDetailsClient";
 import { COUNTRY_CODES, countryName } from "@/lib/customer/profile";
 import { MarketingPreferencesClient } from "./MarketingPreferencesClient";
+import { tx } from "@/lib/text/t";
 
 // Customer cards: a hairline border with a soft, layered shadow so the sections lift off the page without looking heavy.
 const CARD = "border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)]";
 
-export const metadata: Metadata = { title: "Settings" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.settings", "Settings") };
+}
 
 
 export default async function SettingsPage() {
@@ -41,35 +44,35 @@ export default async function SettingsPage() {
     const [{ values: details }, consent] = await Promise.all([loadProfile(session.userId), loadConsent(session.userId)]);
     return (
       <div className="mx-auto w-full max-w-[900px] space-y-5">
-        <PageHero icon={SettingsIcon} eyebrow="Account" title="Settings" description="Your DIRECTOR.LTD account." />
-        <SectionCard className={CARD} icon={UserIcon} tone="indigo" title="Your account" description="The details you registered with.">
+        <PageHero icon={SettingsIcon} eyebrow={tx("app.settings.account", "Account")} title={tx("app.settings.settings", "Settings")} description={tx("app.settings.your-director-ltd-account", "Your DIRECTOR.LTD account.")} />
+        <SectionCard className={CARD} icon={UserIcon} tone="indigo" title={tx("app.settings.your-account", "Your account")} description={tx("app.settings.the-details-you-registered-with", "The details you registered with.")}>
           <dl className="grid gap-4 p-5 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Name</dt>
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{tx("app.settings.name", "Name")}</dt>
               <dd className="mt-1 text-slate-900">{session.name}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Email</dt>
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{tx("app.settings.email", "Email")}</dt>
               <dd className="mt-1 break-all text-slate-900">{session.email}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Account type</dt>
-              <dd className="mt-1 text-slate-900">Customer</dd>
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{tx("app.settings.account-type", "Account type")}</dt>
+              <dd className="mt-1 text-slate-900">{tx("app.settings.customer", "Customer")}</dd>
             </div>
           </dl>
         </SectionCard>
         <section id="profile-picture" className="scroll-mt-24">
-          <SectionCard className={CARD} icon={UserIcon} tone="indigo" title="Profile picture" description="Shown in the header next to your name. Only you can change it.">
+          <SectionCard className={CARD} icon={UserIcon} tone="indigo" title={tx("app.settings.profile-picture", "Profile picture")} description={tx("app.settings.shown-in-the-header-next-to", "Shown in the header next to your name. Only you can change it.")}>
             <ProfilePictureEditor currentSrc={picture} initials={initials} />
           </SectionCard>
         </section>
         <section id="your-details" className="scroll-mt-24">
-          <SectionCard className={CARD} icon={UserIcon} tone="indigo" title="Your details" description="Optional contact details. Only you can see and change them here.">
+          <SectionCard className={CARD} icon={UserIcon} tone="indigo" title={tx("app.settings.your-details", "Your details")} description={tx("app.settings.optional-contact-details-only-you-can", "Optional contact details. Only you can see and change them here.")}>
             <CustomerDetailsClient initial={details} countries={[...COUNTRY_CODES].map((c) => ({ code: c, name: countryName(c) })).sort((a, b) => a.name.localeCompare(b.name, "en-GB"))} />
           </SectionCard>
         </section>
         <section id="marketing" className="scroll-mt-24">
-          <SectionCard className={CARD} icon={Megaphone} tone="emerald" title="Marketing preferences" description="Optional. Off unless you turn it on, and you can withdraw at any time.">
+          <SectionCard className={CARD} icon={Megaphone} tone="emerald" title={tx("app.settings.marketing-preferences", "Marketing preferences")} description={tx("app.settings.optional-off-unless-you-turn-it", "Optional. Off unless you turn it on, and you can withdraw at any time.")}>
             <MarketingPreferencesClient initial={consent.state} history={consent.history} hasPhone={!!details.phone} />
           </SectionCard>
         </section>
@@ -105,9 +108,9 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHero
         icon={SettingsIcon}
-        eyebrow="Account & configuration"
-        title="Settings"
-        description="Your profile, the Companies House data pipeline and calendar connections."
+        eyebrow={tx("app.settings.account-configuration", "Account & configuration")}
+        title={tx("app.settings.settings", "Settings")}
+        description={tx("app.settings.your-profile-the-companies-house-data", "Your profile, the Companies House data pipeline and calendar connections.")}
         aside={
           <div className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
             <Avatar src={picture} initials={initials} className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-base font-bold text-indigo-700" />
@@ -122,12 +125,12 @@ export default async function SettingsPage() {
       <MonitoringNotice />
 
       <section id="profile-picture" className="scroll-mt-24">
-        <SectionCard icon={UserIcon} tone="indigo" title="Profile picture" description="Shown in the header next to your name. Only you can change it.">
+        <SectionCard icon={UserIcon} tone="indigo" title={tx("app.settings.profile-picture", "Profile picture")} description={tx("app.settings.shown-in-the-header-next-to", "Shown in the header next to your name. Only you can change it.")}>
           <ProfilePictureEditor currentSrc={picture} initials={initials} />
         </SectionCard>
       </section>
 
-      <SectionCard icon={ShieldCheck} tone="violet" title="What you can do" description={session.role === "SUPER_ADMIN" ? "A Super Admin has every permission." : "Set by a Super Admin. Ask them if you need more."}>
+      <SectionCard icon={ShieldCheck} tone="violet" title={tx("app.settings.what-you-can-do", "What you can do")} description={session.role === "SUPER_ADMIN" ? tx("app.settings.a-super-admin-has-every-permission", "A Super Admin has every permission.") : tx("app.settings.set-by-a-super-admin-ask", "Set by a Super Admin. Ask them if you need more.")}>
         <ul className="grid gap-x-6 gap-y-1.5 p-5 text-sm sm:grid-cols-2">
           {PERMISSIONS.filter((p) => p.group !== "Administration" || session.permissions.includes(p.key)).map((p) => {
             const on = session.role === "SUPER_ADMIN" || session.permissions.includes(p.key);
@@ -147,41 +150,41 @@ export default async function SettingsPage() {
           <SectionCard
             icon={Database}
             tone="blue"
-            title="Companies House data pipeline"
-            description="Real connection and ingestion status — not a hardcoded claim."
+            title={tx("app.settings.companies-house-data-pipeline", "Companies House data pipeline")}
+            description={tx("app.settings.real-connection-and-ingestion-status-not", "Real connection and ingestion status — not a hardcoded claim.")}
             action={failedRuns > 0 ? <StatusPill tone="red">{failedRuns} failed</StatusPill> : undefined}
           >
             <div className="space-y-4 p-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   ["REST API", restConfigured],
-                  ["Filing stream", streamConfigured],
+                  [tx("app.settings.filing-stream", "Filing stream"), streamConfigured],
                 ].map(([label, ok]) => (
                   <div key={String(label)} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                     <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                       <Plug className="h-4 w-4 text-slate-400" /> {label}
                     </span>
-                    <StatusPill tone={ok ? "green" : "amber"}>{ok ? "Configured" : "Not configured"}</StatusPill>
+                    <StatusPill tone={ok ? "green" : "amber"}>{ok ? tx("app.settings.configured", "Configured") : tx("app.settings.not-configured", "Not configured")}</StatusPill>
                   </div>
                 ))}
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Panel icon={Database} tone="blue" title={`Companies stored (${totalCompanies.toLocaleString()} total)`}>
+                <Panel icon={Database} tone="blue" title={tx("app.settings.companies-stored-1-total", "Companies stored ({1} total)").replace("{1}", String(totalCompanies.toLocaleString()))}>
                   <p className="mb-1 text-sm text-slate-700">Real data coverage: {coverageLabel(realCompanies)}</p>
                   <p className="mb-2 text-xs text-slate-500">
                     {seedDataVisible()
-                      ? "Development (synthetic) data is currently visible in search and reports."
-                      : "Development (synthetic) data is hidden from search, reports and exports."}
+                      ? tx("app.settings.development-synthetic-data-is-currently-visible", "Development (synthetic) data is currently visible in search and reports.")
+                      : tx("app.settings.development-synthetic-data-is-hidden-from", "Development (synthetic) data is hidden from search, reports and exports.")}
                   </p>
                   {sourceBreakdown.map((row) => (
-                    <StatRow key={row.source} label={row.source === "seed" ? "Development (synthetic) data - not Companies House" : row.source}>
+                    <StatRow key={row.source} label={row.source === "seed" ? tx("app.settings.development-synthetic-data-not-companies-house", "Development (synthetic) data - not Companies House") : row.source}>
                       {row._count._all.toLocaleString()}
                     </StatRow>
                   ))}
                 </Panel>
 
-                <Panel icon={Users} tone="violet" title="Director data coverage (real companies only)">
+                <Panel icon={Users} tone="violet" title={tx("app.settings.director-data-coverage-real-companies-only", "Director data coverage (real companies only)")}>
                   {officerCoveragePct !== null && (
                     <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-violet-100" role="img" aria-label={`${officerCoveragePct}% confirmed`}>
                       <div className="h-full rounded-full bg-violet-500" style={{ width: `${Math.max(officerCoveragePct, officersFull > 0 ? 1 : 0)}%` }} />
@@ -189,13 +192,13 @@ export default async function SettingsPage() {
                   )}
                   <p className="text-sm text-slate-700">
                     {officerCoveragePct === null
-                      ? "No real companies ingested yet"
+                      ? tx("app.settings.no-real-companies-ingested-yet", "No real companies ingested yet")
                       : `${officersFull.toLocaleString()} of ${realCompanies.toLocaleString()} (${officerCoveragePct}%) have confirmed officer data${officersUnavailable ? ` · ${officersUnavailable.toLocaleString()} unavailable from Companies House` : ""}`}
                   </p>
                 </Panel>
               </div>
 
-              <Panel icon={Workflow} tone="indigo" title="Pipeline runs">
+              <Panel icon={Workflow} tone="indigo" title={tx("app.settings.pipeline-runs", "Pipeline runs")}>
                 <div className="space-y-1.5">
                   {latestRuns.map((v, i) => (
                     <div
@@ -213,7 +216,7 @@ export default async function SettingsPage() {
                           <span className="text-xs text-slate-400">{formatDate(v.run.finishedAt ?? v.run.startedAt)}</span>
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400">Never run</span>
+                        <span className="text-xs text-slate-400">{tx("app.settings.never-run", "Never run")}</span>
                       )}
                     </div>
                   ))}
@@ -221,8 +224,8 @@ export default async function SettingsPage() {
               </Panel>
 
               <p className="text-xs leading-relaxed text-slate-500">
-                Run <code className={codeCls}>npm run ch:bulk-ingest</code>, <code className={codeCls}>npm run ch:stream</code>,{" "}
-                <code className={codeCls}>npm run ch:daily-update</code> or <code className={codeCls}>npm run ch:officer-worker</code> to run the pipeline locally. Officer queue, quota
+                Run <code className={codeCls}>{tx("app.settings.npm-run-ch-bulk-ingest", "npm run ch:bulk-ingest")}</code>, <code className={codeCls}>{tx("app.settings.npm-run-ch-stream", "npm run ch:stream")}</code>,{" "}
+                <code className={codeCls}>{tx("app.settings.npm-run-ch-daily-update", "npm run ch:daily-update")}</code> or <code className={codeCls}>{tx("app.settings.npm-run-ch-officer-worker", "npm run ch:officer-worker")}</code> to run the pipeline locally. Officer queue, quota
                 and circuit-breaker health is on the Super Admin page.
               </p>
             </div>
@@ -230,23 +233,23 @@ export default async function SettingsPage() {
         </div>
 
         <div className="space-y-6">
-          <SectionCard icon={UserIcon} tone="indigo" title="Your profile" description="Account details for this session.">
+          <SectionCard icon={UserIcon} tone="indigo" title={tx("app.settings.your-profile", "Your profile")} description={tx("app.settings.account-details-for-this-session", "Account details for this session.")}>
             <dl className="space-y-4 p-5">
               <div>
                 <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  <UserIcon className="h-3.5 w-3.5" /> Name
+                  <UserIcon className="h-3.5 w-3.5" /> {tx("app.settings.name", "Name")}
                 </dt>
                 <dd className="mt-1 text-sm font-medium text-slate-900">{session.name}</dd>
               </div>
               <div>
                 <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  <Mail className="h-3.5 w-3.5" /> Email
+                  <Mail className="h-3.5 w-3.5" /> {tx("app.settings.email", "Email")}
                 </dt>
                 <dd className="mt-1 break-all text-sm font-medium text-slate-900">{session.email}</dd>
               </div>
               <div>
                 <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Role
+                  <ShieldCheck className="h-3.5 w-3.5" /> {tx("app.settings.role", "Role")}
                 </dt>
                 <dd className="mt-1">
                   <Badge tone="indigo">{session.role.replace("_", " ")}</Badge>
@@ -255,7 +258,7 @@ export default async function SettingsPage() {
             </dl>
           </SectionCard>
 
-          <SectionCard icon={CalendarDays} tone="emerald" title="Calendar" description="Not locked to one provider — connect or disconnect at any time.">
+          <SectionCard icon={CalendarDays} tone="emerald" title={tx("app.settings.calendar", "Calendar")} description={tx("app.settings.not-locked-to-one-provider-connect", "Not locked to one provider — connect or disconnect at any time.")}>
             <Suspense>
               <CalendarSettingsClient
                 googleConfigured={googleConfigured}

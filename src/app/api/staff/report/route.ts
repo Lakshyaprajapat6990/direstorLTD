@@ -7,12 +7,13 @@ import { resolvePeriod } from "@/lib/staff/periods";
 import { MAX_PEOPLE, loadStaffReport } from "@/lib/staff/report";
 import { formatDuration } from "@/lib/staff/sessions";
 import { presenceLabel } from "@/lib/staff/stats";
+import { tx } from "@/lib/text/t";
 
 // CSV of the Activity & reports table for a period. Same loader and scope as the page; needs staff.activity.
 export async function GET(request: Request) {
   const session = await getSession();
   const denied = denyUnless(session, "staff.activity");
-  if (denied || !session) return denied ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (denied || !session) return denied ?? NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
   const sp = new URL(request.url).searchParams;
   const r = resolvePeriod({ kind: sp.get("period") ?? "week", anchor: sp.get("anchor") || undefined, from: sp.get("from") ?? undefined, to: sp.get("to") ?? undefined });
@@ -25,14 +26,14 @@ export async function GET(request: Request) {
   });
   // A CSV must be the whole list or nothing: never a silently shortened file.
   if (report.truncated) {
-    return NextResponse.json({ error: `This report covers more than ${MAX_PEOPLE.toLocaleString()} people. Narrow it by team or role and download again.` }, { status: 413 });
+    return NextResponse.json({ error: tx("app.api.this-report-covers-more-than-1", "This report covers more than {1} people. Narrow it by team or role and download again.").replace("{1}", String(MAX_PEOPLE.toLocaleString())) }, { status: 413 });
   }
 
   const lines = [
-    csvLine(["Staff member", "Email", "Role", "Account", "Session state now", "Sessions", "Recorded session time", "Recorded actions", "Searches", "Companies worked", "Contacts logged", "Contacts that reached a person", "Follow-ups created", "Follow-ups completed", "Reports created", "Exports", "Assigned work completed", "Failed sign-ins", "Period", "Timezone"]),
+    csvLine([tx("app.api.staff-member", "Staff member"), tx("app.api.email", "Email"), tx("app.api.role", "Role"), tx("app.api.account", "Account"), tx("app.api.session-state-now", "Session state now"), tx("app.api.sessions", "Sessions"), tx("app.api.recorded-session-time", "Recorded session time"), tx("app.api.recorded-actions", "Recorded actions"), tx("app.api.searches", "Searches"), tx("app.api.companies-worked", "Companies worked"), tx("app.api.contacts-logged", "Contacts logged"), tx("app.api.contacts-that-reached-a-person", "Contacts that reached a person"), tx("app.api.follow-ups-created", "Follow-ups created"), tx("app.api.follow-ups-completed", "Follow-ups completed"), tx("app.api.reports-created", "Reports created"), tx("app.api.exports", "Exports"), tx("app.api.assigned-work-completed", "Assigned work completed"), tx("app.api.failed-sign-ins", "Failed sign-ins"), tx("app.api.period", "Period"), tx("app.api.timezone", "Timezone")]),
     ...report.rows.map((x) =>
       csvLine([
-        x.user.name, x.user.email, x.user.role, x.user.active ? "Active" : "Inactive",
+        x.user.name, x.user.email, x.user.role, x.user.active ? tx("app.api.active", "Active") : tx("app.api.inactive", "Inactive"),
         presenceLabel(x.presence.status),
         x.stats.sessions, formatDuration(x.stats.sessionMs), x.stats.meaningfulActions, x.stats.searches, x.stats.companiesWorked, x.stats.contactsLogged, x.stats.contactsReached,
         x.stats.followUpsCreated, x.stats.followUpsDone, x.stats.reportsCreated, x.stats.exports, x.stats.assignmentsCompleted, x.stats.failedLogins, r.period.label, r.period.tz,

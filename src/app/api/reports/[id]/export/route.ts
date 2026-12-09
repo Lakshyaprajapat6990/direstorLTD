@@ -5,6 +5,7 @@ import { denyUnless } from "@/lib/auth/require";
 import { parseReportSort } from "@/lib/columns/store";
 import { exportReportDocument } from "@/lib/reports/exportDocument";
 import { can } from "@/lib/auth/permissions";
+import { tx } from "@/lib/text/t";
 
 // PDF / Word download of a SAVED report: the report's own filter, saved columns and the sort on screen. Same access rule
 // as viewing the report (owner, or an admin). The row ceilings, narrowing rule, columns and activity log live in the
@@ -13,25 +14,25 @@ import { can } from "@/lib/auth/permissions";
 // CSV keeps using /api/companies/export (streaming) unchanged.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.exportDocs");
   if (denied) return denied;
 
   const { id } = await params;
   const report = await db.report.findUnique({ where: { id } });
   if (!report || (report.ownerId !== session.userId && !can(session, "reports.viewOthers"))) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
   }
 
   const sp = new URL(request.url).searchParams;
   const format = sp.get("format");
-  if (format !== "pdf" && format !== "docx") return NextResponse.json({ error: "Unsupported format." }, { status: 400 });
+  if (format !== "pdf" && format !== "docx") return NextResponse.json({ error: tx("app.api.unsupported-format", "Unsupported format.") }, { status: 400 });
 
   let rawFilter: unknown = null;
   try {
     rawFilter = JSON.parse(report.filterJson);
   } catch {
-    return NextResponse.json({ error: "This report's saved conditions could not be read." }, { status: 422 });
+    return NextResponse.json({ error: tx("app.api.this-report-s-saved-conditions-could", "This report's saved conditions could not be read.") }, { status: 422 });
   }
   const savedCols = (() => {
     try {
@@ -52,7 +53,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     requestedSortDir: sp.get("sortDir"),
     title: report.name,
     description: report.description,
-    subject: "This report",
+    subject: tx("app.api.this-report", "This report"),
     activity: { meta: { name: report.name }, reportId: report.id },
   });
 }

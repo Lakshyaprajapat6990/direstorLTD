@@ -1,3 +1,4 @@
+import { tx } from "@/lib/text/t";
 // Session status and duration rules. Pure functions, unit-tested.
 //
 // What is and is NOT claimed:
@@ -18,8 +19,8 @@ function minutes(name: string, fallback: number): number {
 }
 
 export interface SessionThresholds {
-  activeMs: number; // seen within this long: "Recently active"
-  idleMs: number; // seen within this long: "Idle"; beyond it: "Unresolved"
+  activeMs: number; // seen within this long: tx("app.work.sessions.recently-active", "Recently active")
+  idleMs: number; // seen within this long: tx("app.work.sessions.idle", "Idle"); beyond it: tx("app.work.sessions.unresolved", "Unresolved")
 }
 
 // Configurable (SESSION_ACTIVE_MINUTES / SESSION_IDLE_MINUTES); defaults 5 and 30 minutes.
@@ -65,11 +66,11 @@ export function sessionStatus(s: SessionTimes, now: Date, t: SessionThresholds =
 }
 
 export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {
-  active: "Recently active",
-  idle: "Idle",
-  unresolved: "No logout recorded",
-  ended: "Signed out",
-  expired: "Session expired",
+  get active() { return tx("app.work.sessions.recently-active", "Recently active"); },
+  get idle() { return tx("app.work.sessions.idle", "Idle"); },
+  get unresolved() { return tx("app.work.sessions.no-logout-recorded", "No logout recorded"); },
+  get ended() { return tx("app.work.sessions.signed-out", "Signed out"); },
+  get expired() { return tx("app.work.sessions.session-expired", "Session expired"); },
 };
 
 // Milliseconds of evidence for this session: start -> logout, else start -> last activity. Never negative.

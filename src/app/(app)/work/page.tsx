@@ -10,8 +10,11 @@ import { EmptyPanel, PageHero, HeroChip, SectionCard, StatusPill } from "@/compo
 import { WorkTabs } from "@/components/staff/WorkTabs";
 import { CompleteAssignmentButton } from "@/components/staff/WorkClients";
 import { formatDate } from "@/lib/data/format";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "My work" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.my-work", "My work") };
+}
 
 export default async function MyWorkPage() {
   const session = await requireSession();
@@ -28,15 +31,15 @@ export default async function MyWorkPage() {
   return (
     <div className="space-y-6">
       <WorkTabs active="work" viewer={session} />
-      <PageHero icon={Briefcase} eyebrow="My work" title="Assigned companies" description="Companies your supervisor has asked you to work on. Record contacts on the company page, then mark the work complete." compact accent="emerald">
-        <HeroChip label="Open" value={open.length} />
-        <HeroChip label="Overdue" value={overdue} dot={overdue > 0 ? "red" : "green"} />
+      <PageHero icon={Briefcase} eyebrow={tx("app.work.my-work", "My work")} title={tx("app.work.assigned-companies", "Assigned companies")} description={tx("app.work.companies-your-supervisor-has-asked-you", "Companies your supervisor has asked you to work on. Record contacts on the company page, then mark the work complete.")} compact accent="emerald">
+        <HeroChip label={tx("app.work.open", "Open")} value={open.length} />
+        <HeroChip label={tx("app.work.overdue", "Overdue")} value={overdue} dot={overdue > 0 ? "red" : "green"} />
       </PageHero>
 
-      <SectionCard icon={Briefcase} tone="indigo" title={`Open (${open.length})`} description="Oldest due date first.">
+      <SectionCard icon={Briefcase} tone="indigo" title={`Open (${open.length})`} description={tx("app.work.oldest-due-date-first", "Oldest due date first.")}>
         {open.length === 0 ? (
           <div className="p-5">
-            <EmptyPanel icon={CheckCircle2} tone="emerald" title="Nothing assigned" description="When a supervisor assigns you a company it appears here." />
+            <EmptyPanel icon={CheckCircle2} tone="emerald" title={tx("app.work.nothing-assigned", "Nothing assigned")} description={tx("app.work.when-a-supervisor-assigns-you-a", "When a supervisor assigns you a company it appears here.")} />
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
@@ -55,7 +58,7 @@ export default async function MyWorkPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    {a.dueDate ? <StatusPill tone={late ? "red" : "blue"}>{late ? "Overdue · " : "Due "}{formatDate(a.dueDate)}</StatusPill> : <StatusPill tone="slate">No due date</StatusPill>}
+                    {a.dueDate ? <StatusPill tone={late ? "red" : "blue"}>{late ? (tx("app.work.overdue-2", "Overdue ·") + " ") : (tx("app.work.due", "Due") + " ")}{formatDate(a.dueDate)}</StatusPill> : <StatusPill tone="slate">{tx("app.work.no-due-date", "No due date")}</StatusPill>}
                     <CompleteAssignmentButton id={a.id} />
                   </div>
                 </li>
@@ -66,7 +69,7 @@ export default async function MyWorkPage() {
       </SectionCard>
 
       {done.length > 0 && (
-        <SectionCard icon={CheckCircle2} tone="emerald" title="Recently completed" description="Your last 10.">
+        <SectionCard icon={CheckCircle2} tone="emerald" title={tx("app.work.recently-completed", "Recently completed")} description={tx("app.work.your-last-10", "Your last 10.")}>
           <ul className="divide-y divide-slate-100">
             {done.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">

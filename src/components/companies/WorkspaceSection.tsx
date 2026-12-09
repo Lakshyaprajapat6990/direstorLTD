@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // The single section primitive of the company workspace. Every information block (official Companies House data on the
 // Overview tab, and the private CRM tabs) uses the same header, so "blue heading = a major information section".
@@ -47,9 +48,9 @@ export function SectionHeader({
         {right}
         {source !== "none" &&
           (crm ? (
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">Your CRM · private to you</span>
+            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">{tx("app.companies.your-crm-private-to-you", "Your CRM · private to you")}</span>
           ) : (
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Companies House</span>
+            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{tx("app.companies.companies-house", "Companies House")}</span>
           ))}
       </div>
     </header>

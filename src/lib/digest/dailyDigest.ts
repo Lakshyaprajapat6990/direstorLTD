@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { buildWorkbook, type WorkbookSheet } from "@/lib/reports/xlsx";
 import { pdfSafe } from "@/lib/reports/documents";
 import { finishRun, startRun, touchRun } from "@/lib/jobs/runs";
+import { tx } from "@/lib/text/t";
 
 // Daily Companies House digest: once per UTC day the scheduler collects what the background jobs brought in during the
 // PREVIOUS UTC day and turns it into
@@ -71,8 +72,8 @@ const companySelect = {
   registeredPostcode: true,
 } as const;
 
-export const COMPANY_HEADERS = ["Company number", "Company name", "Status", "Type", "Incorporated", "Dissolved", "SIC codes", "Address", "Town", "Postcode"];
-export const DIRECTOR_HEADERS = ["Company number", "Company name", "Company status", "Officer name", "Role", "Appointed", "Resigned", "Nationality", "Occupation"];
+export const companyHeaders = () => [tx("app.exports.company-number", "Company number"), tx("app.exports.company-name", "Company name"), tx("app.exports.status", "Status"), tx("app.exports.type", "Type"), tx("app.exports.incorporated", "Incorporated"), tx("app.exports.dissolved", "Dissolved"), tx("app.exports.sic-codes", "SIC codes"), tx("app.exports.address", "Address"), tx("app.exports.town", "Town"), tx("app.exports.postcode", "Postcode")];
+export const directorHeaders = () => [tx("app.exports.company-number", "Company number"), tx("app.exports.company-name", "Company name"), tx("app.exports.company-status", "Company status"), tx("app.exports.officer-name", "Officer name"), tx("app.exports.role", "Role"), tx("app.exports.appointed", "Appointed"), tx("app.exports.resigned", "Resigned"), tx("app.exports.nationality", "Nationality"), tx("app.exports.occupation", "Occupation")];
 
 type CompanyRow = {
   companyNumber: string;
@@ -114,7 +115,7 @@ export async function loadDigestData(day: Date, cfg: DigestConfig = loadDigestCo
   });
   if (newCompanies.length > cfg.maxRows) {
     newCompanies.length = cfg.maxRows;
-    truncated.push(`New companies limited to ${cfg.maxRows.toLocaleString("en-GB")} rows`);
+    truncated.push(tx("app.exports.new-companies-limited-to-1-rows", "New companies limited to {1} rows").replace("{1}", String(cfg.maxRows.toLocaleString("en-GB"))));
   }
 
   const dissolved = await db.company.findMany({
@@ -125,7 +126,7 @@ export async function loadDigestData(day: Date, cfg: DigestConfig = loadDigestCo
   });
   if (dissolved.length > cfg.maxRows) {
     dissolved.length = cfg.maxRows;
-    truncated.push(`Dissolved companies limited to ${cfg.maxRows.toLocaleString("en-GB")} rows`);
+    truncated.push(tx("app.exports.dissolved-companies-limited-to-1-rows", "Dissolved companies limited to {1} rows").replace("{1}", String(cfg.maxRows.toLocaleString("en-GB"))));
   }
 
   // Officers: paged by id so a 30,000-company day never loads in one query.
@@ -158,7 +159,7 @@ export async function loadDigestData(day: Date, cfg: DigestConfig = loadDigestCo
     cursor = page[page.length - 1].id;
     if (page.length < PAGE) break;
   }
-  if (directorRows.length >= cfg.maxRows) truncated.push(`Directors limited to ${cfg.maxRows.toLocaleString("en-GB")} rows`);
+  if (directorRows.length >= cfg.maxRows) truncated.push(tx("app.exports.directors-limited-to-1-rows", "Directors limited to {1} rows").replace("{1}", String(cfg.maxRows.toLocaleString("en-GB"))));
 
   return { day: utcDay(day), newCompanies, dissolved, officerCompanies, directorRows, truncated };
 }
@@ -190,20 +191,20 @@ export function summaryOf(data: DigestData) {
 export function buildDigestXlsx(data: DigestData, generatedAt = new Date()): Buffer {
   const s = summaryOf(data);
   const summaryRows: Cell[][] = [
-    ["Day (UTC)", s.day],
-    ["New companies", s.newCompanies],
-    ["Dissolved companies", s.dissolved],
-    ["Companies with directors updated", s.officerCompanies],
-    ["Director rows", s.directorRows],
-    ["Generated (UTC)", generatedAt.toISOString().replace("T", " ").slice(0, 16)],
-    ["Source", "DIRECTOR.LTD (Companies House data)"],
-    ...s.truncated.map((t) => ["Note", t] as Cell[]),
+    [tx("app.exports.day-utc", "Day (UTC)"), s.day],
+    [tx("app.exports.new-companies", "New companies"), s.newCompanies],
+    [tx("app.exports.dissolved-companies", "Dissolved companies"), s.dissolved],
+    [tx("app.exports.companies-with-directors-updated", "Companies with directors updated"), s.officerCompanies],
+    [tx("app.exports.director-rows", "Director rows"), s.directorRows],
+    [tx("app.exports.generated-utc", "Generated (UTC)"), generatedAt.toISOString().replace("T", " ").slice(0, 16)],
+    [tx("app.exports.source", "Source"), tx("app.exports.director-ltd-companies-house-data", "DIRECTOR.LTD (Companies House data)")],
+    ...s.truncated.map((t) => [tx("app.exports.note", "Note"), t] as Cell[]),
   ];
   const sheets: WorkbookSheet[] = [
-    { name: "Summary", headers: ["Field", "Value"], rows: summaryRows, table: false, widths: [34, 60] },
-    { name: "New companies", headers: COMPANY_HEADERS, rows: data.newCompanies.map(companyCells), table: true },
-    { name: "Dissolved", headers: COMPANY_HEADERS, rows: data.dissolved.map(companyCells), table: true },
-    { name: "Directors", headers: DIRECTOR_HEADERS, rows: data.directorRows, table: true },
+    { name: tx("app.exports.summary", "Summary"), headers: [tx("app.exports.field", "Field"), tx("app.exports.value", "Value")], rows: summaryRows, table: false, widths: [34, 60] },
+    { name: tx("app.exports.new-companies", "New companies"), headers: companyHeaders(), rows: data.newCompanies.map(companyCells), table: true },
+    { name: tx("app.exports.dissolved", "Dissolved"), headers: companyHeaders(), rows: data.dissolved.map(companyCells), table: true },
+    { name: tx("app.exports.directors", "Directors"), headers: directorHeaders(), rows: data.directorRows, table: true },
   ];
   return buildWorkbook(sheets);
 }
@@ -212,7 +213,7 @@ const LIST_ROWS = 40;
 
 export function buildDigestPdf(data: DigestData, generatedAt = new Date()): Promise<Buffer> {
   const s = summaryOf(data);
-  const doc = new PDFDocument({ size: "A4", margin: 40, info: { Title: `DIRECTOR.LTD daily digest ${s.day}`, Producer: "DIRECTOR.LTD" } });
+  const doc = new PDFDocument({ size: "A4", margin: 40, info: { Title: tx("app.exports.director-ltd-daily-digest-1", "DIRECTOR.LTD daily digest {1}").replace("{1}", String(s.day)), Producer: "DIRECTOR.LTD" } });
   const parts: Buffer[] = [];
   doc.on("data", (c: Buffer) => parts.push(c));
   const done = new Promise<Buffer>((resolve, reject) => {
@@ -251,40 +252,40 @@ export function buildDigestPdf(data: DigestData, generatedAt = new Date()): Prom
     };
     row(headers, true, false);
     if (!rows.length) {
-      doc.font("Helvetica-Oblique").fontSize(8).fillColor("#64748b").text("None.", left, doc.y + 3);
+      doc.font("Helvetica-Oblique").fontSize(8).fillColor("#64748b").text(tx("app.exports.none", "None."), left, doc.y + 3);
       return;
     }
     rows.forEach((r, i) => row(r, false, i % 2 === 1));
   };
 
-  doc.font("Helvetica-Bold").fontSize(20).fillColor("#0f172a").text("DIRECTOR.LTD - Daily digest", left, 40, { width });
-  doc.font("Helvetica").fontSize(10).fillColor("#475569").text(`Companies House data for ${s.day} (UTC). Generated ${generatedAt.toISOString().replace("T", " ").slice(0, 16)} UTC.`, { width });
+  doc.font("Helvetica-Bold").fontSize(20).fillColor("#0f172a").text(tx("app.exports.director-ltd-daily-digest", "DIRECTOR.LTD - Daily digest"), left, 40, { width });
+  doc.font("Helvetica").fontSize(10).fillColor("#475569").text(tx("app.exports.companies-house-data-for-1-utc", "Companies House data for {1} (UTC). Generated {2} UTC.").replace("{1}", String(s.day)).replace("{2}", String(generatedAt.toISOString().replace("T", " ").slice(0, 16))), { width });
 
-  heading("Totals");
+  heading(tx("app.exports.totals", "Totals"));
   table(
-    ["Measure", "Count"],
+    [tx("app.exports.measure", "Measure"), tx("app.exports.count", "Count")],
     [
-      ["New companies stored", s.newCompanies.toLocaleString("en-GB")],
-      ["Companies dissolved (dated this day)", s.dissolved.toLocaleString("en-GB")],
-      ["Companies with directors updated", s.officerCompanies.toLocaleString("en-GB")],
-      ["Director / officer rows", s.directorRows.toLocaleString("en-GB")],
+      [tx("app.exports.new-companies-stored", "New companies stored"), s.newCompanies.toLocaleString("en-GB")],
+      [tx("app.exports.companies-dissolved-dated-this-day", "Companies dissolved (dated this day)"), s.dissolved.toLocaleString("en-GB")],
+      [tx("app.exports.companies-with-directors-updated", "Companies with directors updated"), s.officerCompanies.toLocaleString("en-GB")],
+      [tx("app.exports.director-officer-rows", "Director / officer rows"), s.directorRows.toLocaleString("en-GB")],
     ],
     [3, 1]
   );
 
-  heading("New companies - top towns");
-  table(["Town", "New companies"], s.topTowns.map(([k, v]) => [k, v.toLocaleString("en-GB")]), [3, 1]);
-  heading("New companies - top SIC codes");
-  table(["SIC code", "New companies"], s.topSic.map(([k, v]) => [k, v.toLocaleString("en-GB")]), [3, 1]);
+  heading(tx("app.exports.new-companies-top-towns", "New companies - top towns"));
+  table([tx("app.exports.town", "Town"), tx("app.exports.new-companies", "New companies")], s.topTowns.map(([k, v]) => [k, v.toLocaleString("en-GB")]), [3, 1]);
+  heading(tx("app.exports.new-companies-top-sic-codes", "New companies - top SIC codes"));
+  table([tx("app.exports.sic-code", "SIC code"), tx("app.exports.new-companies", "New companies")], s.topSic.map(([k, v]) => [k, v.toLocaleString("en-GB")]), [3, 1]);
 
   const short = (c: CompanyRow): Cell[] => [c.companyNumber, c.name, c.registeredCity, ymd(c.incorporationDate)];
-  heading(`New companies (first ${Math.min(LIST_ROWS, s.newCompanies)} of ${s.newCompanies.toLocaleString("en-GB")})`);
-  table(["Number", "Name", "Town", "Incorporated"], data.newCompanies.slice(0, LIST_ROWS).map(short), [1.2, 4, 1.8, 1.3]);
-  heading(`Dissolved companies (first ${Math.min(LIST_ROWS, s.dissolved)} of ${s.dissolved.toLocaleString("en-GB")})`);
-  table(["Number", "Name", "Town", "Dissolved"], data.dissolved.slice(0, LIST_ROWS).map((c) => [c.companyNumber, c.name, c.registeredCity, ymd(c.dissolutionDate)]), [1.2, 4, 1.8, 1.3]);
+  heading(tx("app.exports.new-companies-first-1-of-2", "New companies (first {1} of {2})").replace("{1}", String(Math.min(LIST_ROWS, s.newCompanies))).replace("{2}", String(s.newCompanies.toLocaleString("en-GB"))));
+  table([tx("app.exports.number", "Number"), tx("app.exports.name", "Name"), tx("app.exports.town", "Town"), tx("app.exports.incorporated", "Incorporated")], data.newCompanies.slice(0, LIST_ROWS).map(short), [1.2, 4, 1.8, 1.3]);
+  heading(tx("app.exports.dissolved-companies-first-1-of-2", "Dissolved companies (first {1} of {2})").replace("{1}", String(Math.min(LIST_ROWS, s.dissolved))).replace("{2}", String(s.dissolved.toLocaleString("en-GB"))));
+  table([tx("app.exports.number", "Number"), tx("app.exports.name", "Name"), tx("app.exports.town", "Town"), tx("app.exports.dissolved", "Dissolved")], data.dissolved.slice(0, LIST_ROWS).map((c) => [c.companyNumber, c.name, c.registeredCity, ymd(c.dissolutionDate)]), [1.2, 4, 1.8, 1.3]);
 
   doc.moveDown(1).font("Helvetica-Oblique").fontSize(8.5).fillColor("#475569");
-  doc.text("The full lists, including every director, are in the Excel workbook of the same day.", left, doc.y, { width });
+  doc.text(tx("app.exports.the-full-lists-including-every-director", "The full lists, including every director, are in the Excel workbook of the same day."), left, doc.y, { width });
   for (const t of s.truncated) doc.text(pdfSafe(t), left, doc.y, { width });
   doc.end();
   return done;
@@ -317,7 +318,7 @@ export async function runDailyDigest(opts: { day?: Date; now?: Date; log?: Log; 
     const xlsx = buildDigestXlsx(data, now);
     const pdf = await buildDigestPdf(data, now);
     const s = summaryOf(data);
-    log(`Daily digest ${s.day}: ${s.newCompanies} new, ${s.dissolved} dissolved, ${s.officerCompanies} companies / ${s.directorRows} director rows`);
+    log(tx("app.exports.daily-digest-1-2-new-3", "Daily digest {1}: {2} new, {3} dissolved, {4} companies / {5} director rows").replace("{1}", String(s.day)).replace("{2}", String(s.newCompanies)).replace("{3}", String(s.dissolved)).replace("{4}", String(s.officerCompanies)).replace("{5}", String(s.directorRows)));
 
     const counts = { newCompanies: s.newCompanies, dissolved: s.dissolved, officerCompanies: s.officerCompanies, directorRows: s.directorRows };
     const files = { xlsx, xlsxBytes: xlsx.length, pdf, pdfBytes: pdf.length };

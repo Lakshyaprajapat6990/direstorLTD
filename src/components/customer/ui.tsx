@@ -6,6 +6,7 @@ import { STATUS_LABELS, STATUS_TONE, typeLabel } from "@/lib/data/format";
 import type { CompanyStatus } from "@/lib/types";
 import type { PublicRegisterStats } from "@/lib/data/public-stats";
 import type { FreeSearchRow } from "@/lib/customer/free-tier";
+import { tx } from "@/lib/text/t";
 
 // Presentation shared by the free-customer pages. It reproduces the look of the staff Dashboard / UK Companies / company pages
 // (same hero gradient, grid, circles, tiles and cards: the class strings are the same ones those pages use, and the section
@@ -70,12 +71,12 @@ export function HeroSearch({ q = "", minLength = 3 }: { q?: string; minLength?: 
         defaultValue={q}
         minLength={minLength}
         maxLength={100}
-        aria-label="Search UK companies by name or number"
-        placeholder="Name or number…"
+        aria-label={tx("app.customer.search-uk-companies-by-name-or-number", "Search UK companies by name or number")}
+        placeholder={tx("app.customer.name-or-number", "Name or number…")}
         className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
       />
-      <button type="submit" aria-label="Search" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:px-5">
-        <span className="hidden sm:inline">Search</span> <ArrowRight className="h-4 w-4" aria-hidden />
+      <button type="submit" aria-label={tx("app.customer.search", "Search")} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:px-5">
+        <span className="hidden sm:inline">{tx("app.customer.search", "Search")}</span> <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
     </form>
   );
@@ -99,13 +100,13 @@ export function RegisterTiles({ register }: { register: PublicRegisterStats }) {
   // officers have been fetched so far (crawl progress), which would read as missing data.
   const other = Math.max(0, register.total - register.active - register.dissolved);
   const tiles = [
-    { label: "UK companies on the register", value: register.total, icon: Building2, kpi: "blue", share: false, note: `Includes ${other.toLocaleString("en-GB")} in other statuses` },
-    { label: "Active", value: register.active, icon: CheckCircle2, kpi: "green", share: true, note: "" },
-    { label: "Dissolved", value: register.dissolved, icon: XCircle, kpi: "red", share: true, note: "" },
-    { label: "With confirmed director data", value: register.directorsConfirmed, icon: Users, kpi: "violet", share: false, note: "Officers fetched so far" },
+    { label: tx("app.customer.uk-companies-on-the-register", "UK companies on the register"), value: register.total, icon: Building2, kpi: "blue", share: false, note: tx("app.customer.includes-1-in-other-statuses", "Includes {1} in other statuses").replace("{1}", String(other.toLocaleString("en-GB"))) },
+    { label: tx("app.customer.active", "Active"), value: register.active, icon: CheckCircle2, kpi: "green", share: true, note: "" },
+    { label: tx("app.customer.dissolved", "Dissolved"), value: register.dissolved, icon: XCircle, kpi: "red", share: true, note: "" },
+    { label: tx("app.customer.with-confirmed-director-data", "With confirmed director data"), value: register.directorsConfirmed, icon: Users, kpi: "violet", share: false, note: tx("app.customer.officers-fetched-so-far", "Officers fetched so far") },
   ] as const;
   return (
-    <section aria-label="UK company register" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-label={tx("app.customer.uk-company-register", "UK company register")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {tiles.map(({ label, value, icon: Icon, kpi, share: showShare, note }) => {
         const c = KPI[kpi];
         return (

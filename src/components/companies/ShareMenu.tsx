@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Link2, Mail, Share2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 // Official WhatsApp / LinkedIn glyphs (Simple Icons paths), inline so no dependency is needed.
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -63,7 +64,7 @@ export function ShareMenu({ companyId, companyName, buttonClassName }: { company
       setTimeout(() => setCopied(false), 2000);
       setOpen(false);
     } catch {
-      setError("Could not copy the link.");
+      setError(tx("app.company.could-not-copy-the-link", "Could not copy the link."));
     }
   }
 
@@ -73,7 +74,7 @@ export function ShareMenu({ companyId, companyName, buttonClassName }: { company
       setOpen(false);
     } catch (err) {
       // Dismissing the system sheet is not an error.
-      if (!(err instanceof DOMException && err.name === "AbortError")) setError("Could not open the share sheet.");
+      if (!(err instanceof DOMException && err.name === "AbortError")) setError(tx("app.company.could-not-open-the-share-sheet", "Could not open the share sheet."));
     }
   }
 
@@ -89,19 +90,19 @@ export function ShareMenu({ companyId, companyName, buttonClassName }: { company
         }}
         aria-expanded={open}
         aria-haspopup="menu"
-        title="Share this company. It opens only for signed-in users; your notes, contacts and follow-ups stay private to you."
+        title={tx("app.company.share-title", "Share this company. It opens only for signed-in users; your notes, contacts and follow-ups stay private to you.")}
         className={buttonClassName}
       >
         {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
-        {copied ? "Link copied" : "Share"}
+        {copied ? tx("app.company.link-copied", "Link copied") : tx("app.company.share", "Share")}
       </button>
       {open && (
-        <div role="menu" aria-label="Share company" className={cn("absolute left-0 z-20 mt-1 w-52 rounded-lg border border-slate-200 bg-white p-1 shadow-lg")}>
+        <div role="menu" aria-label={tx("app.company.share-company", "Share company")} className={cn("absolute left-0 z-20 mt-1 w-52 rounded-lg border border-slate-200 bg-white p-1 shadow-lg")}>
           <button role="menuitem" type="button" onClick={copy} className={item}>
-            <Link2 className="h-4 w-4 text-slate-500" /> Copy link
+            <Link2 className="h-4 w-4 text-slate-500" /> {tx("app.company.copy-link", "Copy link")}
           </button>
           <button role="menuitem" type="button" onClick={() => openExternal(`https://wa.me/?text=${encodeURIComponent(`${message()}\n${url()}`)}`)} className={item}>
-            <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+            <WhatsAppIcon className="h-4 w-4" /> {tx("app.company.whatsapp", "WhatsApp")}
           </button>
           <button
             role="menuitem"
@@ -113,14 +114,14 @@ export function ShareMenu({ companyId, companyName, buttonClassName }: { company
             }}
             className={item}
           >
-            <Mail className="h-4 w-4 text-slate-500" /> Email
+            <Mail className="h-4 w-4 text-slate-500" /> {tx("app.company.email", "Email")}
           </button>
           <button role="menuitem" type="button" onClick={() => openExternal(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url())}`)} className={item}>
-            <LinkedInIcon className="h-4 w-4" /> LinkedIn
+            <LinkedInIcon className="h-4 w-4" /> {tx("app.company.linkedin", "LinkedIn")}
           </button>
           {canNativeShare && (
             <button role="menuitem" type="button" onClick={nativeShare} className={item}>
-              <Share2 className="h-4 w-4 text-slate-500" /> More options…
+              <Share2 className="h-4 w-4 text-slate-500" /> {tx("app.company.more-options", "More options…")}
             </button>
           )}
           {error && <p role="alert" className="px-2.5 py-1 text-[11px] font-medium text-red-600">{error}</p>}

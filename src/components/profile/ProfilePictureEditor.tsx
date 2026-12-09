@@ -6,6 +6,7 @@ import { Camera, ImageUp, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "./Avatar";
 import { CameraCaptureDialog } from "./CameraCaptureDialog";
+import { tx } from "@/lib/text/t";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PICK_BYTES = 10 * 1024 * 1024; // what we will try to read; the upload itself is downscaled well under the server's 2 MB limit
@@ -53,14 +54,14 @@ export function ProfilePictureEditor({ currentSrc, initials }: { currentSrc: str
     setError(null);
     setMessage(null);
     if (!file) return;
-    if (!ACCEPT.includes(file.type)) return setError("Use a JPEG, PNG or WebP image.");
-    if (file.size > MAX_PICK_BYTES) return setError("That image is too large (10 MB maximum).");
+    if (!ACCEPT.includes(file.type)) return setError(tx("app.settings.use-a-jpeg-png-or-webp", "Use a JPEG, PNG or WebP image."));
+    if (file.size > MAX_PICK_BYTES) return setError(tx("app.settings.that-image-is-too-large-10", "That image is too large (10 MB maximum)."));
     try {
       const b = await prepare(file);
       setBlob(b);
       setPreview(URL.createObjectURL(b));
     } catch {
-      setError("That image could not be read. Try a different JPEG, PNG or WebP file.");
+      setError(tx("app.settings.that-image-could-not-be-read", "That image could not be read. Try a different JPEG, PNG or WebP file."));
     }
   }
 
@@ -73,13 +74,13 @@ export function ProfilePictureEditor({ currentSrc, initials }: { currentSrc: str
       form.append("file", blob, blob.type === "image/webp" ? "avatar.webp" : "avatar.jpg");
       const res = await fetch("/api/profile/avatar", { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) return setError(data.error ?? "Could not save the picture.");
+      if (!res.ok) return setError(data.error ?? tx("app.settings.could-not-save-the-picture", "Could not save the picture."));
       setBlob(null);
       setPreview(null);
-      setMessage("Profile picture saved.");
+      setMessage(tx("app.settings.profile-picture-saved", "Profile picture saved."));
       router.refresh();
     } catch {
-      setError("Could not reach the server.");
+      setError(tx("app.settings.could-not-reach-the-server", "Could not reach the server."));
     } finally {
       setBusy(false);
     }
@@ -90,11 +91,11 @@ export function ProfilePictureEditor({ currentSrc, initials }: { currentSrc: str
     setError(null);
     try {
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
-      if (!res.ok) return setError("Could not remove the picture.");
-      setMessage("Profile picture removed.");
+      if (!res.ok) return setError(tx("app.settings.could-not-remove-the-picture", "Could not remove the picture."));
+      setMessage(tx("app.settings.profile-picture-removed", "Profile picture removed."));
       router.refresh();
     } catch {
-      setError("Could not reach the server.");
+      setError(tx("app.settings.could-not-reach-the-server", "Could not reach the server."));
     } finally {
       setBusy(false);
     }
@@ -110,23 +111,23 @@ export function ProfilePictureEditor({ currentSrc, initials }: { currentSrc: str
       <Avatar src={preview ?? currentSrc} initials={initials} className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-200 text-xl font-semibold text-slate-600" />
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
-          <input ref={chooseRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Choose a picture from your device" onChange={pick} />
+          <input ref={chooseRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label={tx("app.settings.choose-a-picture-from-your-device", "Choose a picture from your device")} onChange={pick} />
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => chooseRef.current?.click()}>
-            <ImageUp className="h-4 w-4" /> Upload / choose from gallery
+            <ImageUp className="h-4 w-4" /> {tx("app.settings.upload-choose-from-gallery", "Upload / choose from gallery")}
           </Button>
           <Button ref={cameraButtonRef} type="button" variant="outline" size="sm" disabled={busy} onClick={() => setCameraOpen(true)}>
-            <Camera className="h-4 w-4" /> Take a photo
+            <Camera className="h-4 w-4" /> {tx("app.settings.take-a-photo", "Take a photo")}
           </Button>
           {currentSrc && !blob && (
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={remove}>
-              <Trash2 className="h-4 w-4" /> Remove picture
+              <Trash2 className="h-4 w-4" /> {tx("app.settings.remove-picture", "Remove picture")}
             </Button>
           )}
         </div>
         {blob && (
           <div className="flex items-center gap-2">
             <Button type="button" size="sm" disabled={busy} onClick={save}>
-              Save picture
+              {tx("app.settings.save-picture", "Save picture")}
             </Button>
             <Button
               type="button"
@@ -138,9 +139,9 @@ export function ProfilePictureEditor({ currentSrc, initials }: { currentSrc: str
                 setPreview(null);
               }}
             >
-              Cancel
+              {tx("app.settings.cancel", "Cancel")}
             </Button>
-            <span className="text-xs text-slate-500">Preview - not saved yet.</span>
+            <span className="text-xs text-slate-500">{tx("app.settings.preview-not-saved-yet", "Preview - not saved yet.")}</span>
           </div>
         )}
         <p className="text-xs text-slate-500">JPEG, PNG or WebP, cropped to a square. &ldquo;Take a photo&rdquo; opens your camera (your browser will ask for permission first).</p>

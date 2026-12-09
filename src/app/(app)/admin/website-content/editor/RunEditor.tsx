@@ -6,6 +6,7 @@ import { HEX } from "@/lib/site-content/colour";
 import { COLORS, FONTS, MAX_FONT_PX, MIN_FONT_PX, SIZES, normalizeRuns, selectionState, toggleMark, type FontKey, type Run, type Size } from "@/lib/site-content/rich";
 import { cn } from "@/lib/cn";
 import { useHistory } from "./history";
+import { tx } from "@/lib/text/t";
 
 // A small rich-text editor for the website editor. It is a contenteditable element, but the document it edits is NOT HTML: it is
 // the validated list of runs (rich.ts). The element is rebuilt from runs with createElement/textContent (never innerHTML),
@@ -321,7 +322,7 @@ export function RunEditor({ runs, onChange, label, id, placeholder, invalid, des
       contentEditable
       suppressContentEditableWarning
       spellCheck
-      data-placeholder={placeholder ?? "Type here"}
+      data-placeholder={placeholder ?? tx("app.admin.cms.type-here", "Type here")}
       className={cn("min-h-[2.5rem] w-full rounded-lg border bg-white px-3 py-2 text-sm leading-relaxed text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 empty:before:text-slate-400 empty:before:content-[attr(data-placeholder)]", invalid ? "border-red-400" : "border-slate-300")}
       onFocus={() => toolbar.setActive(handle)}
       onInput={read}

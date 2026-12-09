@@ -1,3 +1,4 @@
+import { tx } from "@/lib/text/t";
 // How a list row / export shows the director figure. directorCount defaults
 // to 0 before any officer fetch, so 0 alone cannot tell "not fetched" from
 // "fetched, none counted"; officersCoverage is the discriminator:
@@ -44,15 +45,15 @@ export function directorDisplay(row: OfficerRowFields): DirectorDisplay {
   if (row.officersCoverage === "unavailable") {
     return {
       state: "unavailable",
-      label: "Unavailable",
-      tooltip: "Companies House has no officer data for this company. It is not counted as zero directors.",
+      label: tx("app.company.directors.unavailable", "Unavailable"),
+      tooltip: tx("app.company.directors.companies-house-has-no-officer-data", "Companies House has no officer data for this company. It is not counted as zero directors."),
     };
   }
   if (row.officersCoverage !== "full") {
     return {
       state: "not_fetched",
-      label: "Not fetched",
-      tooltip: "Officer data has not been fetched yet. Open the company to load it.",
+      label: tx("app.company.directors.not-fetched", "Not fetched"),
+      tooltip: tx("app.company.directors.officer-data-has-not-been-fetched", "Officer data has not been fetched yet. Open the company to load it."),
     };
   }
   // The server derives freshness (it knows the configured TTL); fall back to
@@ -67,9 +68,9 @@ export function directorDisplay(row: OfficerRowFields): DirectorDisplay {
     freshness,
     tooltip:
       freshness === "dirty"
-        ? "Last confirmed count. A change to the officers has been filed and is waiting to be re-checked."
+        ? tx("app.company.directors.last-confirmed-count-a-change-to", "Last confirmed count. A change to the officers has been filed and is waiting to be re-checked.")
         : freshness === "stale"
-          ? "Last confirmed count. Officer data was not verified recently."
+          ? tx("app.company.directors.last-confirmed-count-officer-data-was", "Last confirmed count. Officer data was not verified recently.")
           : null,
   };
 }
@@ -78,11 +79,11 @@ export function directorDisplay(row: OfficerRowFields): DirectorDisplay {
 // values only for fully fetched officer data; otherwise a clear label rather
 // than a false 0 / "No". Never calls Companies House.
 export function directorCsvCells(row: OfficerRowFields, now: Date = new Date(), staleAfterDays = 180): [string | number, string, string] {
-  if (row.officersCoverage === "unavailable") return ["Unavailable", "Unavailable", "Unavailable"];
-  if (row.officersCoverage !== "full") return ["Not fetched", "Not fetched", "Not fetched"];
+  if (row.officersCoverage === "unavailable") return [tx("app.company.directors.unavailable", "Unavailable"), tx("app.company.directors.unavailable", "Unavailable"), tx("app.company.directors.unavailable", "Unavailable")];
+  if (row.officersCoverage !== "full") return [tx("app.company.directors.not-fetched", "Not fetched"), tx("app.company.directors.not-fetched", "Not fetched"), tx("app.company.directors.not-fetched", "Not fetched")];
   const freshness = officerFreshness(row, now, staleAfterDays);
   const fetched = asDate(row.officersFetchedAt);
   const date = fetched ? fetched.toISOString().slice(0, 10) : "";
-  const asOf = freshness === "dirty" ? `${date} (changes pending)` : freshness === "stale" ? `${date} (stale)` : date;
-  return [row.directorCount, row.singleDirector ? "Yes" : "No", asOf];
+  const asOf = freshness === "dirty" ? tx("app.company.directors.1-changes-pending", "{1} (changes pending)").replace("{1}", String(date)) : freshness === "stale" ? `${date} (stale)` : date;
+  return [row.directorCount, row.singleDirector ? tx("app.company.directors.yes", "Yes") : tx("app.company.directors.no", "No"), asOf];
 }

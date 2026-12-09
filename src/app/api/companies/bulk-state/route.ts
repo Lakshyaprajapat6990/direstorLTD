@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { resolveStatePatch, statePatchSchema } from "@/lib/data/company-state";
 import { queueTrackedCompanies } from "@/lib/companies-house/officerTriggers";
+import { tx } from "@/lib/text/t";
 
 // Bulk version of POST /api/companies/[id]/state for the rows selected on one
 // results page. Strictly the caller's own state; the cap matches the maximum
@@ -18,17 +19,17 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.manage");
   if (denied) return denied;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   // Never trust client ids: keep only companies that exist.
   const requested = [...new Set(parsed.data.ids)];
   const existing = await db.company.findMany({ where: { id: { in: requested } }, select: { id: true, name: true } });
-  if (existing.length === 0) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+  if (existing.length === 0) return NextResponse.json({ error: tx("app.api.company-not-found-2", "Company not found") }, { status: 404 });
   const ids = existing.map((c) => c.id);
 
   const next = resolveStatePatch(parsed.data.patch);

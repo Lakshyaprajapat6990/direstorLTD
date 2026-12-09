@@ -15,8 +15,11 @@ import { formatHours, formatMoney, payAmountMinor } from "@/lib/staff/money";
 import { EmptyPanel, PageHero, SectionCard, StatusPill } from "@/components/admin/AdminUi";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { TimesheetAmendRow, TimesheetReviewRow } from "@/components/staff/TimesheetReviewRow";
+import { tx } from "@/lib/text/t";
 
-export const metadata: Metadata = { title: "Timesheets" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tx("app.tab-title.timesheets", "Timesheets") };
+}
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -75,24 +78,24 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
   return (
     <div className="space-y-6">
       <AdminTabs active="timesheets" viewer={session} />
-      <PageHero icon={Clock} eyebrow={session.role === "SUPER_ADMIN" ? "Super Admin" : "Team"} title="Timesheets" description="Approve the hours staff report. Nothing is approved automatically, and login time is never treated as hours worked. Session time and recorded actions are evidence to read next to the claim, not proof of work." compact />
+      <PageHero icon={Clock} eyebrow={session.role === "SUPER_ADMIN" ? tx("app.admin.super-admin", "Super Admin") : tx("app.admin.team", "Team")} title={tx("app.admin.timesheets", "Timesheets")} description={tx("app.admin.approve-the-hours-staff-report-nothing", "Approve the hours staff report. Nothing is approved automatically, and login time is never treated as hours worked. Session time and recorded actions are evidence to read next to the claim, not proof of work.")} compact />
 
-      <SectionCard icon={ClipboardCheck} tone="amber" title={`Waiting for review (${pending.length})`} description="You cannot review your own timesheet.">
+      <SectionCard icon={ClipboardCheck} tone="amber" title={tx("app.admin.waiting-for-review-1", "Waiting for review ({1})").replace("{1}", String(pending.length))} description={tx("app.admin.you-cannot-review-your-own-timesheet", "You cannot review your own timesheet.")}>
         {pending.length === 0 ? (
           <div className="p-5">
-            <EmptyPanel icon={ClipboardCheck} tone="emerald" title="Nothing waiting" description="Submitted timesheets from your team appear here." />
+            <EmptyPanel icon={ClipboardCheck} tone="emerald" title={tx("app.admin.nothing-waiting", "Nothing waiting")} description={tx("app.admin.submitted-timesheets-from-your-team-appear", "Submitted timesheets from your team appear here.")} />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-2.5 font-semibold">Staff member</th>
-                  <th className="px-3 py-2.5 font-semibold">Day</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Claimed</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Recorded evidence that day</th>
-                  <th className="px-3 py-2.5 font-semibold">Note</th>
-                  <th className="px-3 py-2.5 font-semibold">Review</th>
+                  <th className="px-5 py-2.5 font-semibold">{tx("app.admin.staff-member", "Staff member")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.admin.day", "Day")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.claimed", "Claimed")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{tx("app.admin.recorded-evidence-that-day", "Recorded evidence that day")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.admin.note", "Note")}</th>
+                  <th className="px-3 py-2.5 font-semibold">{tx("app.admin.review", "Review")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -110,7 +113,7 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
                       <td className="px-3 py-3 tabular-nums text-slate-700">{day}</td>
                       <td className="px-3 py-3 text-right tabular-nums font-semibold text-slate-900">{formatHours(p.submittedMinutes)}</td>
                       <td className="px-3 py-3 text-right tabular-nums text-slate-600">
-                        <div>{recorded > 0 ? `${formatDuration(recorded)} signed in` : "no session recorded"}</div>
+                        <div>{recorded > 0 ? tx("app.admin.1-signed-in", "{1} signed in").replace("{1}", String(formatDuration(recorded))) : "no session recorded"}</div>
                         <div className="text-[11px] text-slate-500">{actionsOn.get(`${p.userId}|${day}`) ?? 0} recorded actions</div>
                         {evidenceWarnings({ claimedMinutes: p.submittedMinutes, sessionMs: recorded, recordedActions: actionsOn.get(`${p.userId}|${day}`) ?? 0 }).map((w) => (
                           <div key={w} className="text-[11px] font-medium text-amber-700">{w}</div>
@@ -129,18 +132,18 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
         )}
       </SectionCard>
 
-      <SectionCard icon={Clock} tone="slate" title="Recently reviewed" description="Pay indication = approved time × the hourly rate captured when it was approved. Amending an approved day keeps that rate and records the original decision in the audit trail.">
+      <SectionCard icon={Clock} tone="slate" title={tx("app.admin.recently-reviewed", "Recently reviewed")} description="Pay indication = approved time × the hourly rate captured when it was approved. Amending an approved day keeps that rate and records the original decision in the audit trail.">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-100 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-2 font-semibold">Staff member</th>
-                <th className="px-3 py-2 font-semibold">Day</th>
-                <th className="px-3 py-2 text-right font-semibold">Claimed</th>
-                <th className="px-3 py-2 text-right font-semibold">Approved</th>
-                <th className="px-3 py-2 text-right font-semibold">Pay indication</th>
-                <th className="px-3 py-2 font-semibold">Decision</th>
-                <th className="px-3 py-2 font-semibold">By</th>
+                <th className="px-5 py-2 font-semibold">{tx("app.admin.staff-member", "Staff member")}</th>
+                <th className="px-3 py-2 font-semibold">{tx("app.admin.day", "Day")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.claimed", "Claimed")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.approved", "Approved")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.pay-indication", "Pay indication")}</th>
+                <th className="px-3 py-2 font-semibold">{tx("app.admin.decision", "Decision")}</th>
+                <th className="px-3 py-2 font-semibold">{tx("app.admin.by", "By")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -151,7 +154,7 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
                   <td className="px-3 py-2 text-right tabular-nums text-slate-600">{formatHours(h.submittedMinutes)}</td>
                   <td className="px-3 py-2 text-right tabular-nums font-medium text-slate-900">{h.approvedMinutes !== null ? formatHours(h.approvedMinutes) : "—"}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-slate-700">
-                    {h.approvedMinutes !== null && h.rateMinorAtApproval !== null ? formatMoney(payAmountMinor(h.approvedMinutes, h.rateMinorAtApproval), h.rateCurrencyAtApproval ?? h.user.rateCurrency) : h.status === "approved" ? <span className="text-xs text-slate-400">no rate set</span> : "—"}
+                    {h.approvedMinutes !== null && h.rateMinorAtApproval !== null ? formatMoney(payAmountMinor(h.approvedMinutes, h.rateMinorAtApproval), h.rateCurrencyAtApproval ?? h.user.rateCurrency) : h.status === "approved" ? <span className="text-xs text-slate-400">{tx("app.admin.no-rate-set", "no rate set")}</span> : "—"}
                   </td>
                   <td className="px-3 py-2">
                     <StatusPill tone={h.status === "approved" ? "green" : h.status === "rejected" ? "red" : "amber"}>{TIMESHEET_STATUS_LABEL[h.status] ?? h.status}</StatusPill>
@@ -166,7 +169,7 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
               {history.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-5 py-4 text-sm text-slate-400">
-                    No timesheets reviewed yet.
+                    {tx("app.admin.no-timesheets-reviewed-yet", "No timesheets reviewed yet.")}
                   </td>
                 </tr>
               )}
@@ -176,30 +179,30 @@ export default async function TimesheetsAdminPage({ searchParams }: { searchPara
       </SectionCard>
 
       <PeriodControls basePath="/admin/timesheets" period={period} />
-      <SectionCard icon={Wallet} tone="emerald" title={`Payroll estimate · ${period.label}`} description="Calculated from APPROVED hours only, at the hourly rate captured when each day was approved. This is a calculation, not a payment: nothing here has been paid.">
+      <SectionCard icon={Wallet} tone="emerald" title={tx("app.admin.payroll-estimate-1", "Payroll estimate · {1}").replace("{1}", String(period.label))} description={tx("app.admin.calculated-from-approved-hours-only-at", "Calculated from APPROVED hours only, at the hourly rate captured when each day was approved. This is a calculation, not a payment: nothing here has been paid.")}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-100 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-2 font-semibold">Staff member</th>
-                <th className="px-3 py-2 text-right font-semibold">Approved hours</th>
-                <th className="px-3 py-2 text-right font-semibold">Hourly rate</th>
-                <th className="px-3 py-2 text-right font-semibold">Calculated amount</th>
+                <th className="px-5 py-2 font-semibold">{tx("app.admin.staff-member", "Staff member")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.approved-hours", "Approved hours")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.hourly-rate", "Hourly rate")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tx("app.admin.calculated-amount", "Calculated amount")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {lines.map((l, i) => (
                 <tr key={i}>
-                  <td className="px-5 py-2 text-slate-800">{nameOf.get(l.userId) ?? "Staff member"}</td>
+                  <td className="px-5 py-2 text-slate-800">{nameOf.get(l.userId) ?? tx("app.admin.staff-member", "Staff member")}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-slate-700">{formatHours(l.approvedMinutes)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">{l.rateMinor === null || l.currency === null ? <span className="text-xs text-slate-400">no rate set</span> : formatMoney(l.rateMinor, l.currency)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">{l.rateMinor === null || l.currency === null ? <span className="text-xs text-slate-400">{tx("app.admin.no-rate-set", "no rate set")}</span> : formatMoney(l.rateMinor, l.currency)}</td>
                   <td className="px-3 py-2 text-right tabular-nums font-medium text-slate-900">{l.amountMinor === null || l.currency === null ? "—" : formatMoney(l.amountMinor, l.currency)}</td>
                 </tr>
               ))}
               {lines.length === 0 && (
                 <tr>
                   <td colSpan={4} className="px-5 py-4 text-sm text-slate-400">
-                    No approved hours with work dates in this period.
+                    {tx("app.admin.no-approved-hours-with-work-dates", "No approved hours with work dates in this period.")}
                   </td>
                 </tr>
               )}

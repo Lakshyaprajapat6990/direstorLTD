@@ -3,6 +3,7 @@ import yauzl from "yauzl";
 import PDFDocument from "pdfkit";
 import { AlignmentType, Document, Footer, HeadingLevel, PageOrientation, Packer, PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import { zipStream } from "./zipStream";
+import { tx } from "@/lib/text/t";
 
 // Builders for the report PDF / Word downloads. They take the already-resolved table (headings + rows, exactly the cells
 // the CSV export produces) so every format shows the same data.
@@ -30,9 +31,9 @@ const fmt = (d: Date) => d.toLocaleString("en-GB", { dateStyle: "medium", timeSt
 function metaLines(m: ReportDocMeta): string[] {
   return [
     ...(m.description ? [m.description] : []),
-    `Matching companies: ${m.total.toLocaleString("en-GB")}`,
+    tx("app.exports.matching-companies-1", "Matching companies: {1}").replace("{1}", String(m.total.toLocaleString("en-GB"))),
     ...(m.conditions ? [`Conditions: ${m.conditions}`] : []),
-    ...(m.sortLabel ? [`Sorted by: ${m.sortLabel}`] : []),
+    ...(m.sortLabel ? [tx("app.exports.sorted-by-1", "Sorted by: {1}").replace("{1}", String(m.sortLabel))] : []),
     `Generated: ${fmt(m.generatedAt)}`,
   ];
 }
@@ -74,7 +75,7 @@ export function pdfStream(meta: ReportDocMeta, headers: string[], batches: RowBa
   // Never let the document run far ahead of a slow reader: wait while a couple of MB are already waiting to be read.
   const relieve = async () => {
     while (!doc.destroyed && doc.readableLength > 2_000_000) await new Promise((r) => setTimeout(r, 5));
-    if (doc.destroyed) throw new Error("The download was cancelled.");
+    if (doc.destroyed) throw new Error(tx("app.exports.the-download-was-cancelled", "The download was cancelled."));
     await new Promise((r) => setImmediate(r));
   };
 
@@ -151,7 +152,7 @@ export function pdfStream(meta: ReportDocMeta, headers: string[], batches: RowBa
       const next = await iterator.next();
       batch = next.done ? undefined : next.value;
     }
-    if (rowsDrawn === 0) doc.moveDown().font("Helvetica-Oblique").fontSize(9).fillColor("#64748b").text("No companies match this report.", margin, doc.y);
+    if (rowsDrawn === 0) doc.moveDown().font("Helvetica-Oblique").fontSize(9).fillColor("#64748b").text(tx("app.exports.no-companies-match-this-report", "No companies match this report."), margin, doc.y);
     footer();
     doc.end();
   };
@@ -217,7 +218,7 @@ async function docxScaffold(meta: ReportDocMeta, headers: string[]): Promise<Map
         properties: { page: { size: { orientation: PageOrientation.LANDSCAPE }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
         footers: {
           default: new Footer({
-            children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "DIRECTOR.LTD  |  Page ", size: 14 }), new TextRun({ children: [PageNumber.CURRENT], size: 14 })] })],
+            children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: tx("app.exports.director-ltd-page", "DIRECTOR.LTD | Page"), size: 14 }), new TextRun({ children: [PageNumber.CURRENT], size: 14 })] })],
           }),
         },
         children: [
@@ -235,14 +236,14 @@ async function docxScaffold(meta: ReportDocMeta, headers: string[]): Promise<Map
 export async function* docxStream(meta: ReportDocMeta, headers: string[], batches: RowBatches): AsyncGenerator<Buffer> {
   const parts = await docxScaffold(meta, headers);
   const docXml = parts.get("word/document.xml")?.toString("utf8");
-  if (!docXml) throw new Error("Could not prepare the Word document.");
+  if (!docXml) throw new Error(tx("app.exports.could-not-prepare-the-word-document", "Could not prepare the Word document."));
 
   // The placeholder body row: from the <w:tr> that holds the first token to its closing tag.
   const at = docXml.indexOf(TOKEN(0));
   // "<w:tr>" / "<w:tr " only: a plain "<w:tr" would also match the row's own "<w:trPr>" child.
   const rowStart = Math.max(docXml.lastIndexOf("<w:tr>", at), docXml.lastIndexOf("<w:tr ", at));
   const rowEnd = docXml.indexOf("</w:tr>", at) + "</w:tr>".length;
-  if (at < 0 || rowStart < 0 || rowEnd < "</w:tr>".length) throw new Error("Could not prepare the Word document table.");
+  if (at < 0 || rowStart < 0 || rowEnd < "</w:tr>".length) throw new Error(tx("app.exports.could-not-prepare-the-word-document-2", "Could not prepare the Word document table."));
   const template = docXml.slice(rowStart, rowEnd);
   const pieces = template.split(/@@C(\d+)@@/); // [text, index, text, index, ..., text]
   const rowXml = (cells: Cell[]) => {

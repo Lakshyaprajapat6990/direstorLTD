@@ -16,7 +16,7 @@ const pages = [path.join(root, "src/app/(app)/admin/website-content/page.tsx"), 
 
 test("the expected Website Content API routes exist (a new route must be added to this inventory deliberately)", () => {
   const rel = apiRoutes.map((f) => path.relative(path.join(root, "src/app/api/admin/website-content"), f).replace(/\\/g, "/")).sort();
-  assert.deepEqual(rel, ["draft/route.ts", "media/route.ts", "publish/route.ts", "rollback/route.ts", "route.ts"]);
+  assert.deepEqual(rel, ["draft/route.ts", "media/route.ts", "pages/route.ts", "publish/route.ts", "rollback/route.ts", "route.ts", "texts/route.ts"]);
 });
 
 test("every API handler calls the Super Admin guard before it reads the request or touches the database", () => {
@@ -72,7 +72,8 @@ test("no Website Content module imports company, report or ingestion data code",
 
 test("the Super Admin tab bar keeps every existing tab, in order, and adds Website Content last, for Super Admins only", () => {
   const code = fs.readFileSync(path.join(root, "src/components/admin/AdminTabs.tsx"), "utf8");
-  const labels = [...code.matchAll(/\{ key: "([a-z]+)", href: "([^"]+)", label: "([^"]+)"(, superOnly: true)?(?:, permission: "([^"]+)")? \}/g)].map((m) => [m[1], m[2], m[3], !!m[4], m[5] ?? null]);
+  // A label is a plain string or CMS-editable text: get label() { return tx("key", "Label"); }
+  const labels = [...code.matchAll(/\{ key: "([a-z]+)", href: "([^"]+)", (?:label: "([^"]+)"|get label\(\) \{ return tx\("[^"]+", "([^"]+)"\); \})(, superOnly: true)?(?:, permission: "([^"]+)")? \}/g)].map((m) => [m[1], m[2], m[3] ?? m[4], !!m[5], m[6] ?? null]);
   assert.deepEqual(labels, [
     ["overview", "/admin", "Overview", true, null],
     ["staff", "/admin/staff", "Staff", false, "staff.view"],

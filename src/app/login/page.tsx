@@ -5,34 +5,27 @@ import { ShieldCheck, Filter, FileSpreadsheet, Users2 } from "lucide-react";
 import { LoginForm } from "./LoginForm";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { MonitoringNotice } from "@/components/staff/MonitoringNotice";
+import { AuthHeadline } from "@/components/auth/AuthHeadline";
+import { getPagesContent } from "@/lib/site-content/pages-store";
 
-export const metadata: Metadata = { title: "Sign in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPagesContent();
+  return { title: { absolute: seo.login.title }, description: seo.login.description };
+}
 
-const FEATURES = [
-  { icon: Filter, text: "Build any permutation of Companies House filters" },
-  { icon: FileSpreadsheet, text: "Save reports that refresh automatically every day" },
-  { icon: Users2, text: "Manage leads with a built-in CRM and follow-ups" },
-  { icon: ShieldCheck, text: "Role-based access with full Super Admin oversight" },
-];
+const ICONS = [Filter, FileSpreadsheet, Users2, ShieldCheck];
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = (await getPagesContent()).auth.login;
   return (
     <AuthShell
-      headline={
-        <>
-          Companies House intelligence, <span className="text-sky-300">built for professionals.</span>
-        </>
-      }
-      mobileHeadline={
-        <>
-          Companies House intelligence, <span className="text-sky-300">built for professionals.</span>
-        </>
-      }
-      intro="Search the full UK company register, build custom reports and manage leads, all in one platform."
-      points={FEATURES}
+      headline={<AuthHeadline lead={t.headlineLead} accent={t.headlineAccent} />}
+      mobileHeadline={<AuthHeadline lead={t.headlineLead} accent={t.headlineAccent} />}
+      intro={t.intro}
+      points={ICONS.map((icon, i) => ({ icon, text: t.points[i] }))}
     >
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
-      <p className="mt-1 text-sm text-slate-500">Sign in to access your dashboard.</p>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t.heading}</h1>
+      <p className="mt-1 text-sm text-slate-500">{t.subheading}</p>
 
       <div className="mt-6">
         <Suspense>
@@ -44,15 +37,15 @@ export default function LoginPage() {
       </div>
 
       <p className="mt-6 text-center text-xs text-slate-500">
-        New customer?{" "}
+        {t.newCustomer}{" "}
         <Link href="/register" className="font-medium text-indigo-600 hover:text-indigo-700">
-          Create a free account
+          {t.createAccount}
         </Link>
       </p>
       <p className="mt-2 text-center text-xs text-slate-500">
-        Staff: contact your Super Admin for access.{" "}
+        {t.staffNote}{" "}
         <Link href="/" className="font-medium text-indigo-600 hover:text-indigo-700">
-          Back to home
+          {t.backHome}
         </Link>
       </p>
     </AuthShell>

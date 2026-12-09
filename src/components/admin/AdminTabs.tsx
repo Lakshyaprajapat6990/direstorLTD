@@ -2,19 +2,20 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { can, type PermissionKey } from "@/lib/auth/permissions";
 import type { UserRole } from "@/lib/types";
+import { tx } from "@/lib/text/t";
 
 // Section bar at the top of the Super Admin / team-management area. Overview and Column settings are the original
 // Super Admin tabs, unchanged (Website Content, also Super Admin only, follows them); Staff, Activity & reports and Timesheets appear for anyone holding the matching
 // permission (a supervisor sees only the tabs they may use, and only their own team's data inside them).
 const TABS: { key: string; href: string; label: string; superOnly?: boolean; permission?: PermissionKey }[] = [
-  { key: "overview", href: "/admin", label: "Overview", superOnly: true },
-  { key: "staff", href: "/admin/staff", label: "Staff", permission: "staff.view" },
-  { key: "activity", href: "/admin/activity", label: "Activity & reports", permission: "staff.activity" },
-  { key: "timesheets", href: "/admin/timesheets", label: "Timesheets", permission: "timesheets.approve" },
-  { key: "customers", href: "/admin/customers", label: "Customers", superOnly: true },
-  { key: "digests", href: "/admin/daily-digests", label: "Daily digests", superOnly: true },
-  { key: "columns", href: "/admin/columns", label: "Column & Default Settings", superOnly: true },
-  { key: "content", href: "/admin/website-content", label: "Website Content (CMS)", superOnly: true },
+  { key: "overview", href: "/admin", get label() { return tx("app.admin.overview", "Overview"); }, superOnly: true },
+  { key: "staff", href: "/admin/staff", get label() { return tx("app.admin.staff", "Staff"); }, permission: "staff.view" },
+  { key: "activity", href: "/admin/activity", get label() { return tx("app.admin.activity-reports", "Activity & reports"); }, permission: "staff.activity" },
+  { key: "timesheets", href: "/admin/timesheets", get label() { return tx("app.admin.timesheets", "Timesheets"); }, permission: "timesheets.approve" },
+  { key: "customers", href: "/admin/customers", get label() { return tx("app.admin.customers", "Customers"); }, superOnly: true },
+  { key: "digests", href: "/admin/daily-digests", get label() { return tx("app.admin.daily-digests", "Daily digests"); }, superOnly: true },
+  { key: "columns", href: "/admin/columns", get label() { return tx("app.admin.column-default-settings", "Column & Default Settings"); }, superOnly: true },
+  { key: "content", href: "/admin/website-content", get label() { return tx("app.admin.website-content-cms", "Website Content (CMS)"); }, superOnly: true },
 ];
 
 export type AdminTabKey = "overview" | "staff" | "activity" | "timesheets" | "customers" | "digests" | "columns" | "content";
@@ -24,7 +25,7 @@ export function AdminTabs({ active, viewer }: { active: AdminTabKey; viewer?: { 
   const v = viewer ?? { role: "SUPER_ADMIN" as UserRole, permissions: [] };
   const tabs = TABS.filter((t) => (t.superOnly ? v.role === "SUPER_ADMIN" : t.permission ? can(v, t.permission) : true));
   return (
-    <nav aria-label="Super Admin sections" className="flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+    <nav aria-label={tx("app.admin.super-admin-sections", "Super Admin sections")} className="flex gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
       {tabs.map((t) => (
         <Link
           key={t.key}

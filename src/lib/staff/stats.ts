@@ -4,6 +4,7 @@ import { MEANINGFUL_ACTIONS } from "./actions";
 import { REACHED_OUTCOMES } from "./contact";
 import { dayKey } from "./periods";
 import { SESSION_STATUS_LABEL, sessionStatus, sessionTimeInWindow, type SessionStatus } from "./sessions";
+import { tx } from "@/lib/text/t";
 
 // Aggregations for the staff dashboards. Everything here is a bounded query over indexed staff-activity tables
 // (ActivityLog by user + time, UserSession, ContactLog, Assignment) - never the Company table - and every figure is a
@@ -138,7 +139,7 @@ export async function getDailySeries(userIds: string[], days: string[], from: Da
 // before session tracking existed. Distinct from "never", which means no sign-in at all.
 export type PresenceStatus = SessionStatus | "never" | "untracked";
 
-export const presenceLabel = (status: PresenceStatus) => (status === "never" ? "Never signed in" : status === "untracked" ? "No session recorded" : SESSION_STATUS_LABEL[status]);
+export const presenceLabel = (status: PresenceStatus) => (status === "never" ? tx("app.work.stats.never-signed-in", "Never signed in") : status === "untracked" ? tx("app.work.stats.no-session-recorded", "No session recorded") : SESSION_STATUS_LABEL[status]);
 
 export interface Presence {
   status: PresenceStatus;

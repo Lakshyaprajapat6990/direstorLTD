@@ -5,12 +5,13 @@ import { getSession } from "@/lib/auth/session";
 import { denyUnless } from "@/lib/auth/require";
 import { logActivity } from "@/lib/activity";
 import { findScopedUser } from "@/lib/staff/scope";
+import { tx } from "@/lib/text/t";
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), approvedMinutes: z.number().int().min(0).max(24 * 60).optional(), reviewNote: z.string().trim().max(500).optional() }),
-  z.object({ action: z.literal("reject"), reviewNote: z.string().trim().min(1, "Say why.").max(500) }),
-  z.object({ action: z.literal("return"), reviewNote: z.string().trim().min(1, "Say what needs correcting.").max(500) }),
-  z.object({ action: z.literal("amend"), approvedMinutes: z.number().int().min(0).max(24 * 60), reviewNote: z.string().trim().min(1, "Say why it is being amended.").max(500) }),
+  z.object({ action: z.literal("reject"), reviewNote: z.string().trim().min(1, tx("app.api.say-why", "Say why.")).max(500) }),
+  z.object({ action: z.literal("return"), reviewNote: z.string().trim().min(1, tx("app.api.say-what-needs-correcting", "Say what needs correcting.")).max(500) }),
+  z.object({ action: z.literal("amend"), approvedMinutes: z.number().int().min(0).max(24 * 60), reviewNote: z.string().trim().min(1, tx("app.api.say-why-it-is-being-amended", "Say why it is being amended.")).max(500) }),
 ]);
 
 // Supervisor review: approve, reject, return for correction, or (on an approved day) amend with a reason. Needs timesheets.approve and the owner must be inside the reviewer's scope; nobody reviews their own
@@ -18,26 +19,26 @@ const bodySchema = z.discriminatedUnion("action", [
 // rate is captured at approval so later rate changes never rewrite history.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "timesheets.approve");
   if (denied) return denied;
 
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? tx("app.api.invalid-request-2", "Invalid request") }, { status: 400 });
 
   const sheet = await db.timesheet.findUnique({ where: { id } });
   const owner = sheet ? await findScopedUser(session, sheet.userId, "timesheets.approve", { id: true, hourlyRateMinor: true, rateCurrency: true }) : null;
-  if (!sheet || !owner) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (sheet.userId === session.userId) return NextResponse.json({ error: "You cannot review your own timesheet." }, { status: 403 });
+  if (!sheet || !owner) return NextResponse.json({ error: tx("app.api.not-found", "Not found") }, { status: 404 });
+  if (sheet.userId === session.userId) return NextResponse.json({ error: tx("app.api.you-cannot-review-your-own-timesheet", "You cannot review your own timesheet.") }, { status: 403 });
   const now = new Date();
-  const conflict = () => NextResponse.json({ error: "This timesheet was just changed by someone else. Reload and check it." }, { status: 409 });
+  const conflict = () => NextResponse.json({ error: tx("app.api.this-timesheet-was-just-changed-by", "This timesheet was just changed by someone else. Reload and check it.") }, { status: 409 });
 
   // Amending an approved day: the original rate stays (it is what applied when the work was approved), the reason is
   // mandatory, and the audit event keeps the before/after so the original decision is never lost.
   if (parsed.data.action === "amend") {
-    if (sheet.status !== "approved") return NextResponse.json({ error: "Only an approved timesheet can be amended." }, { status: 409 });
-    if (parsed.data.approvedMinutes > sheet.submittedMinutes) return NextResponse.json({ error: "Approved time cannot exceed the time the person submitted." }, { status: 400 });
+    if (sheet.status !== "approved") return NextResponse.json({ error: tx("app.api.only-an-approved-timesheet-can-be", "Only an approved timesheet can be amended.") }, { status: 409 });
+    if (parsed.data.approvedMinutes > sheet.submittedMinutes) return NextResponse.json({ error: tx("app.api.approved-time-cannot-exceed-the-time", "Approved time cannot exceed the time the person submitted.") }, { status: 400 });
     // A day approved before any rate existed was never priced; amending it prices it at the rate now in force. A day that
     // already has a captured rate keeps it.
     const firstPricing = sheet.rateMinorAtApproval === null && owner.hourlyRateMinor !== null ? { rateMinorAtApproval: owner.hourlyRateMinor, rateCurrencyAtApproval: owner.rateCurrency } : {};
@@ -49,7 +50,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ timesheet: await db.timesheet.findUniqueOrThrow({ where: { id } }) });
   }
 
-  if (sheet.status !== "submitted") return NextResponse.json({ error: "This timesheet has already been reviewed." }, { status: 409 });
+  if (sheet.status !== "submitted") return NextResponse.json({ error: tx("app.api.this-timesheet-has-already-been-reviewed", "This timesheet has already been reviewed.") }, { status: 409 });
 
   if (parsed.data.action === "reject" || parsed.data.action === "return") {
     const status = parsed.data.action === "reject" ? "rejected" : "returned";
@@ -60,7 +61,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const approvedMinutes = parsed.data.approvedMinutes ?? sheet.submittedMinutes;
-  if (approvedMinutes > sheet.submittedMinutes) return NextResponse.json({ error: "Approved time cannot exceed the time the person submitted." }, { status: 400 });
+  if (approvedMinutes > sheet.submittedMinutes) return NextResponse.json({ error: tx("app.api.approved-time-cannot-exceed-the-time", "Approved time cannot exceed the time the person submitted.") }, { status: 400 });
   const res = await db.timesheet.updateMany({
     where: { id, status: "submitted" },
     data: {

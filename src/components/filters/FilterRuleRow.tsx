@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { COMPANY_FILTER_FIELDS, OPERATOR_LABELS, getFieldDef } from "@/lib/filters/fields";
 import type { FilterRule, Operator } from "@/lib/filters/types";
 import { Select, Input } from "@/components/ui/Input";
+import { tx } from "@/lib/text/t";
 
 export function FilterRuleRow({
   rule,
@@ -76,8 +77,8 @@ export function FilterRuleRow({
           onChange={(e) => handleOperatorChange(e.target.value as Operator)}
           className="w-auto! min-w-[90px] flex-none"
         >
-          <option value="isTrue">Yes</option>
-          <option value="isFalse">No</option>
+          <option value="isTrue">{tx("app.search.yes", "Yes")}</option>
+          <option value="isFalse">{tx("app.search.no", "No")}</option>
         </Select>
       ) : field.type === "enum" ? (
         <Select
@@ -86,7 +87,7 @@ export function FilterRuleRow({
           className="w-auto! min-w-[160px] flex-1"
         >
           <option value="" disabled>
-            Select…
+            {tx("app.search.select", "Select…")}
           </option>
           {field.options?.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -147,7 +148,7 @@ export function FilterRuleRow({
         type="button"
         onClick={onRemove}
         className="ml-auto rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-        aria-label="Remove filter"
+        aria-label={tx("app.search.remove-filter", "Remove filter")}
       >
         <Trash2 className="h-4 w-4" />
       </button>

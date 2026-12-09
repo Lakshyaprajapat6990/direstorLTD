@@ -61,7 +61,9 @@ test("the results table draws row.name as plain text: no quote characters are ad
   assert.match(t, /title=\{row\.name\}/);
   assert.match(t, />\s*\{row\.name\}\s*<\/Link>/);
   assert.ok(!/>\s*["'“”‘’&]+[a-z;#0-9]*\s*\{row\.name\}|\{row\.name\}\s*["'“”‘’]+\s*</.test(t), "no quotes are placed around the visible name");
-  assert.ok(!/row\.name\.(replace|slice|substring|trim|split)|replace\([^)]*row\.name/.test(t), "the name is not rewritten");
+  // Putting the name into an editable sentence ("Copy link to {name}") inserts it unchanged; that is not rewriting it.
+  const code = t.replace(/\.replace\("\{name\}", row\.name\)/g, "");
+  assert.ok(!/row\.name\.(replace|slice|substring|trim|split)|replace\([^)]*row\.name/.test(code), "the name is not rewritten");
   const css = read("src/app/globals.css");
   assert.ok(!/\bquotes\s*:|::before\s*\{[^}]*content:\s*open-quote/.test(css), "no stylesheet rule adds quotation marks");
 });

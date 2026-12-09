@@ -11,12 +11,13 @@ import { inviteEmail } from "@/lib/mail/templates";
 import { logActivity } from "@/lib/activity";
 import { userScopeWhere } from "@/lib/staff/scope";
 import { MAX_RATE_MINOR, isCurrency } from "@/lib/staff/money";
+import { tx } from "@/lib/text/t";
 
 // The staff list, limited to the caller's scope (everyone for a Super Admin; a supervisor's own team otherwise).
 export async function GET() {
   const session = await getSession();
   const denied = denyUnless(session, "staff.view");
-  if (denied || !session) return denied ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (denied || !session) return denied ?? NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
   const users = await db.user.findMany({
     where: userScopeWhere(session),
@@ -51,24 +52,24 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const session = await getSession();
   const denied = denyUnless(session, "staff.manage");
-  if (denied || !session) return denied ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (denied || !session) return denied ?? NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const actorIsSuper = session.role === "SUPER_ADMIN";
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: "Check the form and try again." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: tx("app.api.check-the-form-and-try-again", "Check the form and try again.") }, { status: 400 });
   const input = parsed.data;
 
   // Only a Super Admin can grant elevated roles, choose permissions, set a supervisor or a pay rate.
-  if (input.role !== "USER" && !actorIsSuper) return NextResponse.json({ error: "Only a Super Admin can assign that role." }, { status: 403 });
+  if (input.role !== "USER" && !actorIsSuper) return NextResponse.json({ error: tx("app.api.only-a-super-admin-can-assign", "Only a Super Admin can assign that role.") }, { status: 403 });
   if (!actorIsSuper && (input.permissions !== undefined || input.managerId !== undefined || input.hourlyRateMinor !== undefined || input.rateCurrency !== undefined)) {
-    return NextResponse.json({ error: "Only a Super Admin can set permissions, supervisors or pay rates." }, { status: 403 });
+    return NextResponse.json({ error: tx("app.api.only-a-super-admin-can-set", "Only a Super Admin can set permissions, supervisors or pay rates.") }, { status: 403 });
   }
 
   // Permissions: least privilege unless a Super Admin ticks more. Admin accounts without an explicit list get the full
   // administrator set (null = role default); Super Admin is never restricted.
   let permissions: string | null = null;
   if (input.role === "SUPER_ADMIN") {
-    if (input.permissions !== undefined) return NextResponse.json({ error: "A Super Admin always has every permission." }, { status: 400 });
+    if (input.permissions !== undefined) return NextResponse.json({ error: tx("app.api.a-super-admin-always-has-every", "A Super Admin always has every permission.") }, { status: 400 });
   } else if (input.permissions !== undefined) {
     const v = validatePermissionList(input.permissions, input.role);
     if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
@@ -82,21 +83,21 @@ export async function POST(request: Request) {
   if (actorIsSuper) {
     if (input.managerId) {
       const mgr = await db.user.findFirst({ where: { id: input.managerId, active: true, role: { in: ["ADMIN", "SUPER_ADMIN"] } }, select: { id: true } });
-      if (!mgr) return NextResponse.json({ error: "Choose an active Admin or Super Admin as supervisor." }, { status: 400 });
+      if (!mgr) return NextResponse.json({ error: tx("app.api.choose-an-active-admin-or-super", "Choose an active Admin or Super Admin as supervisor.") }, { status: 400 });
       managerId = mgr.id;
     }
   } else {
     managerId = session.userId;
   }
 
-  if (input.rateCurrency !== undefined && !isCurrency(input.rateCurrency)) return NextResponse.json({ error: "Unsupported currency." }, { status: 400 });
+  if (input.rateCurrency !== undefined && !isCurrency(input.rateCurrency)) return NextResponse.json({ error: tx("app.api.unsupported-currency", "Unsupported currency.") }, { status: 400 });
 
   const weakness = validatePassword(input.password, { email: input.email, name: input.name });
   if (weakness) return NextResponse.json({ error: weakness }, { status: 400 });
 
   const email = input.email.toLowerCase();
   const existing = await db.user.findUnique({ where: { email } });
-  if (existing) return NextResponse.json({ error: "A user with that email already exists." }, { status: 409 });
+  if (existing) return NextResponse.json({ error: tx("app.api.a-user-with-that-email-already", "A user with that email already exists.") }, { status: 409 });
 
   const user = await db.user.create({
     data: {

@@ -6,6 +6,7 @@ import { emptyRule, emptyFilterGroup } from "@/lib/filters/types";
 import { COMPANY_FILTER_FIELDS } from "@/lib/filters/fields";
 import { FilterRuleRow } from "./FilterRuleRow";
 import { cn } from "@/lib/cn";
+import { tx } from "@/lib/text/t";
 
 export function FilterGroupEditor({
   group,
@@ -48,13 +49,13 @@ export function FilterGroupEditor({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
-          {depth > 0 && <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-indigo-700">Group</span>}
-          Match
-          <div className="inline-flex overflow-hidden rounded-md border border-slate-300" role="group" aria-label="How conditions combine">
+          {depth > 0 && <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-indigo-700">{tx("app.search.group", "Group")}</span>}
+          {tx("app.search.match", "Match")}
+          <div className="inline-flex overflow-hidden rounded-md border border-slate-300" role="group" aria-label={tx("app.search.how-conditions-combine", "How conditions combine")}>
             {(
               [
-                { c: "AND", label: "ALL", hint: "Every condition must be true (AND)" },
-                { c: "OR", label: "ANY", hint: "At least one condition must be true (OR)" },
+                { c: "AND", label: "ALL", hint: tx("app.search.every-condition-must-be-true-and", "Every condition must be true (AND)") },
+                { c: "OR", label: "ANY", hint: tx("app.search.at-least-one-condition-must-be", "At least one condition must be true (OR)") },
               ] as const
             ).map(({ c, label, hint }) => (
               <button
@@ -81,9 +82,9 @@ export function FilterGroupEditor({
             type="button"
             onClick={onRemove}
             className="inline-flex items-center gap-1 rounded-md p-1 text-xs text-slate-400 hover:bg-red-50 hover:text-red-600"
-            aria-label="Remove group"
+            aria-label={tx("app.search.remove-group", "Remove group")}
           >
-            <Trash2 className="h-3.5 w-3.5" /> Remove group
+            <Trash2 className="h-3.5 w-3.5" /> {tx("app.search.remove-group", "Remove group")}
           </button>
         )}
       </div>
@@ -112,7 +113,7 @@ export function FilterGroupEditor({
         ))}
         {group.children.length === 0 && (
           <p className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-center text-xs text-slate-400">
-            No conditions yet — add a condition below.
+            {tx("app.search.no-conditions-yet-add-a-condition", "No conditions yet — add a condition below.")}
           </p>
         )}
       </div>
@@ -123,7 +124,7 @@ export function FilterGroupEditor({
           onClick={addRule}
           className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
         >
-          <Plus className="h-3.5 w-3.5" /> Add condition
+          <Plus className="h-3.5 w-3.5" /> {tx("app.search.add-condition", "Add condition")}
         </button>
         <button
           type="button"

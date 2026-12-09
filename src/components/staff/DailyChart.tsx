@@ -1,5 +1,6 @@
 import type { DailyPoint } from "@/lib/staff/stats";
 import { formatDuration } from "@/lib/staff/sessions";
+import { tx } from "@/lib/text/t";
 
 // Daily bars of recorded meaningful actions: one series, one hue, so no legend box (the heading names it). Bars are thin
 // with a rounded data end, a visible zero baseline (a quiet day is a short stub, not a gap), a hover title per bar, and a
@@ -39,7 +40,7 @@ export function DailyChart({ points, label }: { points: DailyPoint[]; label: str
           return (
             <g key={p.day}>
               <rect x={pad.l + slot * i} y={pad.t} width={slot} height={ih + 2} fill="transparent">
-                <title>{`${p.day}: ${p.meaningfulActions} recorded actions, ${formatDuration(p.sessionMs)} signed in`}</title>
+                <title>{tx("app.work.1-2-recorded-actions-3-signed", "{1}: {2} recorded actions, {3} signed in").replace("{1}", String(p.day)).replace("{2}", String(p.meaningfulActions)).replace("{3}", String(formatDuration(p.sessionMs)))}</title>
               </rect>
               <rect x={x} y={pad.t + ih - h} width={bw} height={h} rx={Math.min(4, bw / 2)} className={p.meaningfulActions === 0 ? "fill-slate-200" : "fill-indigo-500"} pointerEvents="none" />
               {i % every === 0 && (
@@ -52,14 +53,14 @@ export function DailyChart({ points, label }: { points: DailyPoint[]; label: str
         })}
       </svg>
       <details className="mt-2 text-xs text-slate-600">
-        <summary className="cursor-pointer font-medium text-slate-700">View as table</summary>
+        <summary className="cursor-pointer font-medium text-slate-700">{tx("app.work.view-as-table", "View as table")}</summary>
         <div className="mt-2 max-h-64 overflow-auto rounded-lg border border-slate-200">
           <table className="w-full text-left">
             <thead className="sticky top-0 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-3 py-1.5 font-semibold">Day</th>
-                <th className="px-3 py-1.5 text-right font-semibold">Recorded actions</th>
-                <th className="px-3 py-1.5 text-right font-semibold">Session time</th>
+                <th className="px-3 py-1.5 font-semibold">{tx("app.work.day", "Day")}</th>
+                <th className="px-3 py-1.5 text-right font-semibold">{tx("app.work.recorded-actions", "Recorded actions")}</th>
+                <th className="px-3 py-1.5 text-right font-semibold">{tx("app.work.session-time", "Session time")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
