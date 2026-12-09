@@ -36,10 +36,15 @@ export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = no
               Explore UK data
             </LinkButton>
           </div>
-          <MobileNav links={[...shown, { href: "/about", label: "About us" }]} />
+          <MobileNav links={[{ href: "/", label: "Home" }, ...shown, { href: "/about", label: "About us" }]} />
         </div>
       </div>
       <nav className="mx-auto hidden h-11 max-w-7xl items-center gap-9 px-6 md:flex" aria-label="Sections">
+        {/* A plain link (full page load), so it also works when you are already on the home page: it goes back to the top. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/" className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring">
+          Home
+        </a>
         {links.map((l, i) =>
           l.href === "#api" ? null : (
           <a key={l.href} href={l.href} className="rounded-sm text-[15px] font-semibold text-indigo-900 hover:text-indigo-600 focus-ring" {...ed(`header.links.${i}.label`)}>
