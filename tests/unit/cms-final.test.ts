@@ -70,26 +70,18 @@ test("card look keys are the seven cards only, and values are the bounded look",
 
 // ---- picture slots ------------------------------------------------------------------------------------------------------------------------
 
-test("the decorative circles and the use-case headers can hold a picture; without one the design is unchanged", () => {
+test("the What sets us apart section shows the DIRECTOR.LTD badge; the use-case headers can still hold a picture", () => {
   const plain = page(base());
-  assert.match(plain, /aria-hidden="true"><span class="absolute h-32 w-32 rounded-full/);
-  let e = setCardImage(base(), { type: "circle", index: 1 }, { mediaId: M1, alt: "Team" });
-  e = setCardImage(e, { type: "useCase", index: 0 }, { mediaId: M2, alt: "Accountants at work", fit: "contain" });
+  // The three decorative picture circles were replaced by one fixed badge picture.
+  assert.match(plain, /<img src="\/brand\/director-ltd-badge.png" alt="DIRECTOR.LTD"/);
+  assert.ok(!/class="absolute h-32 w-32 rounded-full/.test(plain), "the three circles are gone");
+  const e = setCardImage(base(), { type: "useCase", index: 0 }, { mediaId: M2, alt: "Accountants at work", fit: "contain" });
   const out = ok(e);
   const html = page(out);
-  assert.match(html, new RegExp(`<img src="/media/${M1}" alt="Team" loading="lazy" decoding="async" class="h-full w-full rounded-full object-cover"/>`));
   assert.match(html, new RegExp(`<img src="/media/${M2}" alt="Accountants at work"[^>]*class="absolute inset-0 h-full w-full object-contain"`));
-  assert.ok(!/aria-hidden="true"><span class="absolute h-32/.test(html), "a picture is not hidden from assistive technology");
-  assert.equal((html.match(/rounded-full sm:h-44 sm:w-44 border-4 border-white bg-gradient-to-br from-indigo-100\/70 to-white shadow-lg/g) ?? []).length, 3, "the circles keep their shape classes");
-  assert.deepEqual(mediaIdsIn(out).sort(), [M1, M2], "pictures in slots count as used media");
-  assert.deepEqual(getCardImage(out, { type: "circle", index: 1 }), { mediaId: M1, alt: "Team" });
-  assert.deepEqual(setCardImage(out, { type: "circle", index: 1 }, undefined).apart.circles, undefined, "removing the last one removes the container");
+  assert.deepEqual(mediaIdsIn(out).sort(), [M2], "pictures in slots count as used media");
   assert.equal("image" in setCardImage(out, { type: "useCase", index: 0 }, undefined).useCases.items[0], false);
-  assert.match(page(e, true), /data-cms="image:circle\.0"[^>]*>/);
   assert.match(page(e, true), /data-cms="image:useCase\.2"/);
-  assert.deepEqual(describePath(out, "image:circle.2"), { kind: "cardImage", target: { type: "circle", index: 2 } });
-  assert.equal(describePath(out, "image:circle.3").kind, "none");
-  assert.equal(describePath(out, "image:useCase.9").kind, "none");
 });
 
 test("picture slot values are validated: media id, alt text, fit", () => {

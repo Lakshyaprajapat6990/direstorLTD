@@ -167,8 +167,6 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
   // The register card has a gradient background: a chosen colour must replace it, so it goes in `background`.
   const regCard: CSSProperties | undefined = scr.card?.backgroundColor ? { ...scr.card, background: scr.card.backgroundColor, backgroundColor: undefined } : scr.card;
   const labels = c.ukRegister.labels ?? {};
-  const circles = c.apart.circles;
-  const circleImg = (i: number) => circles?.[String(i) as "0" | "1" | "2"];
   const L = (k: StatLabelKey) => labels[k] ?? STAT_LABEL_DEFAULTS[k];
   const row = (k: RowKey): CSSProperties | undefined => rowStyle(st.rows?.[k]?.align);
   // Section appearance. A chosen background replaces the section's own background (including gradients and dot pattern).
@@ -225,8 +223,8 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
     ),
     // 1. Hero
     hero: (
-      <section className="border-b border-slate-100" style={secStyle("hero", { backgroundImage: "radial-gradient(circle, #d6e2fb 1px, transparent 1px)", backgroundSize: "24px 24px" })} {...ed("section:hero")}>
-        <div className="mx-auto max-w-6xl px-6 pb-10 pt-8 text-center sm:pb-12 sm:pt-10 lg:pt-12">
+      <section className="border-b border-slate-100" style={secStyle("hero", { backgroundImage: "linear-gradient(rgba(6, 20, 49, 0.72), rgba(6, 20, 49, 0.82)), url(/brand/hero-london.jpg)", backgroundSize: "cover", backgroundPosition: "center" })} {...ed("section:hero")}>
+        <div className="mx-auto max-w-6xl px-6 pb-[88px] pt-[80px] text-center sm:pb-[96px] sm:pt-[88px] lg:pt-[96px]">
           <h1 className="mx-auto max-w-5xl text-balance text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-indigo-900 min-[400px]:text-[2.5rem] sm:text-5xl lg:text-6xl xl:text-[4.25rem] xl:leading-[1.06]" style={hs("hero.heading")} {...ed("hero.heading")}>
             {leadPart("hero.heading", <HeroWords words={leadWords} start={0} />)}
             <span className="hero-accent text-indigo-600" style={accent("hero.heading")}><HeroWords words={splitWords(c.hero.heading.accent)} start={leadWords.length} /></span>
@@ -462,15 +460,10 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
       <section className="border-t border-slate-100 bg-slate-50/70 py-24" style={secStyle("apart")} {...ed("section:apart")}>
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col items-center text-center">
-            <div className="relative flex h-56 w-96 max-w-full items-center justify-center" aria-hidden={circles ? undefined : true}>
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={`absolute h-32 w-32 rounded-full sm:h-44 sm:w-44 border-4 border-white bg-gradient-to-br from-indigo-100/70 to-white shadow-lg${circleImg(i) ? " overflow-hidden" : ""}`} style={{ left: `${i * 26 + 4}%` }} {...ed(`image:circle.${i}`)}>
-                    {circleImg(i) && (
-                      // eslint-disable-next-line @next/next/no-img-element -- served by our own /media route
-                      <img src={mediaSrc(circleImg(i)!.mediaId)} alt={circleImg(i)!.alt} loading="lazy" decoding="async" className={`h-full w-full rounded-full ${circleImg(i)!.fit === "contain" ? "object-contain" : "object-cover"}`} />
-                    )}
-                  </span>
-              ))}
+            {/* The DIRECTOR.LTD badge (replaces the three decorative picture circles). */}
+            <div className="flex h-56 w-96 max-w-full items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a static file from /public */}
+              <img src="/brand/director-ltd-badge.png" alt="DIRECTOR.LTD" width={208} height={208} loading="lazy" decoding="async" className="h-44 w-44 drop-shadow-lg sm:h-52 sm:w-52" />
             </div>
             <p className="mt-4 text-3xl font-bold text-indigo-900" style={hs("apart.talk.title")} {...ed("apart.talk.title")}>{c.apart.talk.title}</p>
             <RichP value={c.apart.talk.text} attrs={ed("apart.talk.text")} className="mt-2 max-w-sm text-slate-500" />

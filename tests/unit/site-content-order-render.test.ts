@@ -28,7 +28,7 @@ const MARK: Record<string, string> = {
   filters: `id="filters"`,
   workflow: `id="workflow"`,
   platform: D.platform.heading,
-  apart: `class="relative flex h-56 w-96`,
+  apart: `src="/brand/director-ltd-badge.png"`,
   useCases: D.useCases.eyebrow,
   faq: `id="faq"`,
   finalCta: D.finalCta.heading,
@@ -127,7 +127,7 @@ test("with no settings the markup has none of the new inline styles", () => {
   assert.ok(!/<h1[^>]*style=/.test(html));
   assert.ok(!/<a [^>]*href="#uk-data"[^>]*style=/.test(html));
   assert.ok(!/id="faq"[^>]*style=/.test(html));
-  assert.match(html, /<section class="border-b border-slate-100" style="background-image:radial-gradient/, "the hero keeps its dot pattern");
+  assert.match(html, /<section class="border-b border-slate-100" style="background-image:linear-gradient\(rgba\(6, 20, 49, 0.72\), rgba\(6, 20, 49, 0.82\)\), url\(\/brand\/hero-london.jpg\)/, "the hero keeps its photo background");
 });
 
 test("button settings reach the button; locked destinations cannot be changed even by hand-edited content", () => {
@@ -186,7 +186,7 @@ test("section background replaces the section's own background; spacing only add
   const html = page(e);
   assert.match(html, /<section id="faq" class="[^"]*" style="background:#101010;padding-top:10px">/);
   assert.match(html, /<section id="workflow" class="[^"]*" style="background:#ffffff">/);
-  assert.match(html, /style="background-image:radial-gradient\(circle, #d6e2fb 1px, transparent 1px\);background-size:24px 24px;padding-bottom:0px"/, "the hero keeps its pattern when only spacing changes");
+  assert.match(html, /style="background-image:linear-gradient\(rgba\(6, 20, 49, 0.72\), rgba\(6, 20, 49, 0.82\)\), url\(\/brand\/hero-london.jpg\);background-size:cover;background-position:center;padding-bottom:0px"/, "the hero keeps its photo background when only spacing changes");
   assert.match(html, /<section id="search" class="[^"]*" style="padding-top:5px">/);
 });
 
