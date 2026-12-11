@@ -50,7 +50,7 @@ export default async function CookiePolicyPage() {
   const fields = [{ key: "purpose" as const, label: tx("public.legal.cookies.col-purpose", "What it is for") }, { key: "lifetime" as const, label: tx("public.legal.cookies.col-lifetime", "How long") }, { key: "category" as const, label: tx("public.legal.cookies.col-category", "Category") }];
   const [first, ...rest] = doc.sections;
   return (
-    <LegalPage title={doc.title} intro={doc.intro} lastUpdated={doc.lastUpdated} cookieText={pages.cookieBanner} footer={pages.footer} company={pages.company}>
+    <LegalPage title={doc.title} intro={doc.intro} lastUpdated={doc.lastUpdated} cookieText={pages.cookieBanner} footer={pages.footer} company={pages.company} headerLabels={pages.header}>
       <nav aria-label={tx("public.legal.cookies.toc-label", "On this page")} className="text-sm">
         <ul className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
           <li><a href="#what-we-use">{tx("public.legal.cookies.toc-use", "What we use")}</a></li>

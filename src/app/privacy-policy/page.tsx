@@ -15,7 +15,7 @@ export default async function PrivacyPolicyPage() {
   const pages = await getPagesContent();
   const doc = pages.privacy;
   return (
-    <LegalPage title={doc.title} intro={doc.intro} lastUpdated={doc.lastUpdated} cookieText={pages.cookieBanner} footer={pages.footer} company={pages.company}>
+    <LegalPage title={doc.title} intro={doc.intro} lastUpdated={doc.lastUpdated} cookieText={pages.cookieBanner} footer={pages.footer} company={pages.company} headerLabels={pages.header}>
       <LegalSections sections={doc.sections} />
     </LegalPage>
   );

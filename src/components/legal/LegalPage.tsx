@@ -2,7 +2,8 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
-import { DEFAULT_COMPANY, DEFAULT_FOOTER_LABELS, type CompanyDetails, type CookieBannerText, type FooterLabels } from "@/lib/site-content/pages-basic";
+import { DEFAULT_COMPANY, DEFAULT_FOOTER_LABELS, DEFAULT_HEADER_LABELS, type CompanyDetails, type CookieBannerText, type FooterLabels, type HeaderLabels } from "@/lib/site-content/pages-basic";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
 import { CompanyDetailsBlock } from "@/components/content/CompanyDetails";
 import { getTx } from "@/lib/text/store";
 
@@ -15,15 +16,18 @@ export const POLICY_LAST_UPDATED = "26 October 2026";
 
 const navLink = "rounded-sm focus-ring";
 
-export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATED, cookieText, footer = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY, children }: { title: string; intro: string; lastUpdated?: string; cookieText?: CookieBannerText; footer?: FooterLabels; company?: CompanyDetails; children: React.ReactNode }) {
+export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATED, cookieText, footer = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY, headerLabels = DEFAULT_HEADER_LABELS, children }: { title: string; intro: string; lastUpdated?: string; cookieText?: CookieBannerText; footer?: FooterLabels; company?: CompanyDetails; headerLabels?: HeaderLabels; children: React.ReactNode }) {
   const tx = await getTx();
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-800">
       <header className="site-header border-b border-slate-200 bg-white">
         <div className="flex min-h-[72px] w-full items-center justify-between gap-4 px-4 py-2 sm:px-6 md:min-h-[120px] lg:px-[50px]">
-          <Link href="/" className="flex items-center rounded-md focus-ring">
-            <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
-          </Link>
+          <div className="flex shrink-0 flex-col items-start gap-1">
+            <Link href="/" className="flex items-center rounded-md focus-ring">
+              <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
+            </Link>
+            <HeaderContact labels={headerLabels} className="pl-1" />
+          </div>
           <nav aria-label={tx("public.legal.frame.nav-site", "Site")}>
             <ul className="flex items-center gap-5 text-sm font-semibold">
               <li>

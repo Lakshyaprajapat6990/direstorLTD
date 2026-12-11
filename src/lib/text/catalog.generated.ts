@@ -1237,6 +1237,31 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
  },
  {
+  "key": "app.admin.cms.header-phone",
+  "text": "Phone under the logo",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.header-phone-hint",
+  "text": "empty = hidden",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.header-whatsapp-hint",
+  "text": "digits with country code, e.g. 447700900123; empty = hidden",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.header-whatsapp-label",
+  "text": "WhatsApp link text",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
+  "key": "app.admin.cms.header-whatsapp-number",
+  "text": "WhatsApp number",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
   "key": "app.admin.cms.heading",
   "text": "Heading",
   "file": "src/app/(app)/admin/website-content/editor/FormatToolbar.tsx"

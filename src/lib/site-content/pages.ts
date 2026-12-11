@@ -307,7 +307,18 @@ const panel = (points: number) => ({
 });
 
 export const pagesSchema = obj({
-  header: obj({ home: label, about: label, signIn: label, freeAccount: label, explore: label }),
+  header: obj({
+    home: label,
+    about: label,
+    signIn: label,
+    freeAccount: label,
+    explore: label,
+    // Added later: content saved before these existed gets the built-in value.
+    phone: optional(40).default(DEFAULT_HEADER_LABELS.phone),
+    whatsappLabel: optional(40).default(DEFAULT_HEADER_LABELS.whatsappLabel),
+    // International format, digits only (44 for the UK, no leading 0), as WhatsApp's wa.me links need.
+    whatsappNumber: z.union([z.literal(""), z.string().trim().regex(/^\d{8,15}$/, "Digits only, with the country code (e.g. 447700900123).")]).default(DEFAULT_HEADER_LABELS.whatsappNumber),
+  }),
   footer: obj({ copyright: t(300), about: label, contact: label, cookiePolicy: label, privacyPolicy: label, signIn: label }),
   corporate: obj({ eyebrow: t(80), heading: t(120), text: t(600), items: z.tuple([t(80), t(80), t(80)]) }),
   about: obj({

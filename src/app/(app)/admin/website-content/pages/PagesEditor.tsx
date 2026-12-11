@@ -225,6 +225,9 @@ export function PagesEditor({ initial, initialVersion }: { initial: PagesContent
 
       <Card title={tx("app.admin.cms.header-buttons-and-links", "Header buttons and links")}>
         <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={tx("app.admin.cms.header-phone", "Phone under the logo")} hint={tx("app.admin.cms.header-phone-hint", "empty = hidden")} value={h.phone} onChange={(v) => update("header", { ...h, phone: v })} />
+          <Field label={tx("app.admin.cms.header-whatsapp-label", "WhatsApp link text")} value={h.whatsappLabel} onChange={(v) => update("header", { ...h, whatsappLabel: v })} />
+          <Field label={tx("app.admin.cms.header-whatsapp-number", "WhatsApp number")} hint={tx("app.admin.cms.header-whatsapp-hint", "digits with country code, e.g. 447700900123; empty = hidden")} value={h.whatsappNumber} onChange={(v) => update("header", { ...h, whatsappNumber: v })} />
           <Field label={tx("app.admin.cms.home-link", "Home link")} value={h.home} onChange={(v) => update("header", { ...h, home: v })} />
           <Field label={tx("app.admin.cms.about-us-link", "About us link")} value={h.about} onChange={(v) => update("header", { ...h, about: v })} />
           <Field label={tx("app.admin.cms.sign-in-button", "Sign in button")} value={h.signIn} onChange={(v) => update("header", { ...h, signIn: v })} />

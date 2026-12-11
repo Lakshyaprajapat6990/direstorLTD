@@ -2,6 +2,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { LinkButton } from "@/components/ui/Button";
 import { MobileNav } from "./MobileNav";
+import { HeaderContact } from "./HeaderContact";
 import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content/defaults";
 import { noEd, type Ed } from "./cms-edit";
 import { DEFAULT_HEADER_LABELS, type HeaderLabels } from "@/lib/site-content/pages-basic";
@@ -38,9 +39,13 @@ export function MarketingHeader({ content = DEFAULT_SITE_CONTENT.header, ed = no
     <header className="site-header sticky top-0 z-30 border-b border-slate-200 bg-white">
       {/* Full width with the logo at the far left, about 355 px wide in a 120 px row: the same place and size as UK.company's logo. */}
       <div className="flex min-h-[72px] w-full items-center justify-between gap-6 px-4 py-2 sm:px-6 md:min-h-[120px] lg:px-[50px]">
-        <Link href="/" className="flex shrink-0 items-center rounded-md focus-ring">
-          <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
-        </Link>
+        {/* Logo, with the phone number and WhatsApp link underneath (edited in the CMS). */}
+        <div className="flex shrink-0 flex-col items-start gap-1">
+          <Link href="/" className="flex items-center rounded-md focus-ring">
+            <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
+          </Link>
+          <HeaderContact labels={labels} className="pl-1" />
+        </div>
         <nav className="hidden flex-1 items-center justify-center gap-8 2xl:flex" aria-label="Sections">
           {sectionLinks}
         </nav>

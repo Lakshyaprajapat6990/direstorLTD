@@ -1,6 +1,16 @@
 // The built-in header, footer and Corporate structure text. Kept apart from pages.ts (which needs server-only constants for the
 // policy pages) so components that also run in the browser, such as the home page inside the website editor, can use it.
-export const DEFAULT_HEADER_LABELS = { home: "Home", about: "About us", signIn: "Sign in", freeAccount: "Free account", explore: "Explore UK data" };
+export const DEFAULT_HEADER_LABELS = {
+  home: "Home",
+  about: "About us",
+  signIn: "Sign in",
+  freeAccount: "Free account",
+  explore: "Explore UK data",
+  // Shown under the logo: the phone number (tap to call) and a WhatsApp link. Leave one empty to hide it.
+  phone: "0333 222 4444",
+  whatsappLabel: "WhatsApp",
+  whatsappNumber: "443332224444",
+};
 export const DEFAULT_FOOTER_LABELS = {
   copyright: "DIRECTOR.LTD. Contains public sector information from Companies House, licensed under the Open Government Licence.",
   about: "About us",

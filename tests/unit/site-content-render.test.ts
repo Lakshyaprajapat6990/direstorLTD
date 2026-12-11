@@ -113,7 +113,8 @@ test("an image or video section never produces an address that is not built from
   e.custom = [{ id: "img0000001", slot: "afterHero", type: "image", mediaId: MEDIA, alt: "x", size: "medium" }, { id: "vid0000001", slot: "afterHero", type: "video", provider: "youtube", videoId: "dQw4w9WgXcQ", title: "t" }];
   const out = view(applyEditable(DEFAULT_SITE_CONTENT, e));
   const srcs = [...out.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((s) => /^https?:/.test(s) || s.startsWith("/media/"));
-  for (const s of srcs) assert.match(s, /^(\/media\/[a-f0-9]{32}|https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11})$/);
+  // The header's WhatsApp link is built from a digits-only number checked by the CMS, so it is allowed too.
+  for (const s of srcs) assert.match(s, /^(\/media\/[a-f0-9]{32}|https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}|https:\/\/wa\.me\/\d{8,15})$/);
 });
 
 // ---- the editor's view of the page is the public page ---------------------------------------------------------------------------------
