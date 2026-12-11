@@ -3,14 +3,15 @@ import Link from "next/link";
 import { DEFAULT_SITE_CONTENT, type SiteContent } from "@/lib/site-content/defaults";
 import { noEd, type Ed } from "./cms-edit";
 import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
-import { DEFAULT_COMPANY, DEFAULT_FOOTER_LABELS, type CompanyDetails, type FooterLabels } from "@/lib/site-content/pages-basic";
+import { DEFAULT_COMPANY, DEFAULT_FOOTER_LABELS, DEFAULT_HEADER_LABELS, type CompanyDetails, type FooterLabels, type HeaderLabels } from "@/lib/site-content/pages-basic";
 import { CompanyDetailsBlock } from "@/components/content/CompanyDetails";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
 
 // The footer is dark navy: a light, explicit ring keeps keyboard focus visible there in every browser.
 const FOCUS_ON_DARK = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 // `content` defaults to the built-in copy; a caller may pass validated content of the same shape.
-export function MarketingFooter({ content = DEFAULT_SITE_CONTENT.footer, ed = noEd, labels = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY }: { content?: SiteContent["footer"]; ed?: Ed; labels?: FooterLabels; company?: CompanyDetails }) {
+export function MarketingFooter({ content = DEFAULT_SITE_CONTENT.footer, ed = noEd, labels = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY, contact = DEFAULT_HEADER_LABELS }: { content?: SiteContent["footer"]; ed?: Ed; labels?: FooterLabels; company?: CompanyDetails; contact?: HeaderLabels }) {
   const cols: { title: string; links: [string, string][] }[] = [
     // The link to the removed API section is not shown; the entry keeps its position so the editor's link indexes stay valid.
     { title: content.sectionsTitle, links: content.links.map((l): [string, string] => [l.label, l.href]) },
@@ -21,6 +22,7 @@ export function MarketingFooter({ content = DEFAULT_SITE_CONTENT.footer, ed = no
         <div>
           <BrandLogo height={40} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-blue-200" {...ed("footer.tagline")}>{content.tagline}</p>
+          <HeaderContact labels={contact} className="mt-5 text-sm" />
           <CompanyDetailsBlock company={company} tone="dark" className="mt-6" />
         </div>
         {cols.map((c) => (

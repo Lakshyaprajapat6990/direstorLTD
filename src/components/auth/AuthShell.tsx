@@ -4,6 +4,8 @@ import type { LucideIcon } from "lucide-react";
 import { BarChart3, Building2, CheckCircle2, FileText, MapPin, ShieldCheck } from "lucide-react";
 import { getTx } from "@/lib/text/store";
 import type { Tx } from "@/lib/text/tx";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
+import { getPagesContent } from "@/lib/site-content/pages-store";
 
 // The two-panel frame shared by sign in, create account and password recovery: a branded panel on the left (about 52% of a desktop
 // screen) and the form in a compact card on the right. Presentation only; no authentication logic lives here.
@@ -172,6 +174,7 @@ export async function AuthShell({
               </li>
             ))}
           </ul>
+          <HeaderContact labels={(await getPagesContent()).header} className="mt-5 text-sm" />
           <div className="mt-7">
             <DataPreview tx={tx} />
           </div>

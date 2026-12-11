@@ -12,6 +12,8 @@ import { visibleNavItems, findActiveNavItem } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/profile/Avatar";
 import { tx } from "@/lib/text/t";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
+import type { HeaderLabels } from "@/lib/site-content/pages-basic";
 
 const ROLE_RANK: Record<UserRole, number> = { CUSTOMER: -1, USER: 0, ADMIN: 1, SUPER_ADMIN: 2 };
 
@@ -24,12 +26,14 @@ export function AppShell({
   userEmail,
   avatarSrc,
   realCompanyCount,
+  contact,
   children,
 }: {
   role: UserRole;
   permissions: string[];
   userName: string;
   userEmail: string;
+  contact?: HeaderLabels;
   avatarSrc: string | null;
   realCompanyCount: number;
   children: React.ReactNode;
@@ -77,9 +81,12 @@ export function AppShell({
             <button onClick={() => setMobileOpen(true)} aria-label={tx("app.nav.open-menu", "Open menu")} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
               <Menu className="h-5 w-5" />
             </button>
-            <Link href="/dashboard" className="flex items-center" title={tx("app.nav.uk-company-intelligence", "UK company intelligence")}>
-              <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
-            </Link>
+            <div className="flex flex-col items-start gap-1">
+              <Link href="/dashboard" className="flex items-center" title={tx("app.nav.uk-company-intelligence", "UK company intelligence")}>
+                <BrandLogo heightClass="h-12 sm:h-14 md:h-[100px]" />
+              </Link>
+              {contact && <HeaderContact labels={contact} className="pl-1" />}
+            </div>
           </div>
 
           <div className="flex items-center gap-3">

@@ -61,6 +61,7 @@ import {
   type HeadingKey,
   type RowKey,
 } from "@/lib/site-content/styles";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
 
 // Icons and destinations are structure; the words come from the site content (same order).
 const PLATFORM_CARD_LINKS: { icon: typeof Search; href: string }[] = [
@@ -468,6 +469,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
             <p className="mt-4 text-3xl font-bold text-indigo-900" style={hs("apart.talk.title")} {...ed("apart.talk.title")}>{c.apart.talk.title}</p>
             <RichP value={c.apart.talk.text} attrs={ed("apart.talk.text")} className="mt-2 max-w-sm text-slate-500" />
             <SiteButton id="apart.cta" st={st} className="mt-6 rounded-md"><E ed={ed} path="apart.talk.ctaLabel">{`${c.apart.talk.ctaLabel} `}</E><ArrowRight className="h-4 w-4" /></SiteButton>
+            <HeaderContact labels={headerLabels} className="mt-5 justify-center text-sm" />
           </div>
           <div className="min-w-0">
             <Eyebrow attrs={ed("apart.eyebrow")}>{c.apart.eyebrow}</Eyebrow>
@@ -598,7 +600,7 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
         })}
       </main>
 
-      <MarketingFooter content={c.footer} ed={ed} labels={footerLabels} company={pages?.company ?? DEFAULT_COMPANY} />
+      <MarketingFooter content={c.footer} ed={ed} labels={footerLabels} company={pages?.company ?? DEFAULT_COMPANY} contact={headerLabels} />
     </div>
   );
 }

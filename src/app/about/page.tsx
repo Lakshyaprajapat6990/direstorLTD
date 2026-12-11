@@ -8,6 +8,7 @@ import { mediaSrc } from "@/lib/site-content/sections";
 import { LinkButton } from "@/components/ui/Button";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-content/defaults";
 import { getPagesContent } from "@/lib/site-content/pages-store";
+import { HeaderContact } from "@/components/marketing/HeaderContact";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getPagesContent();
@@ -84,10 +85,11 @@ export default async function AboutPage() {
               <LinkButton href="/register" size="lg" className="rounded-md px-8 py-3">{a.ctaPrimary}</LinkButton>
               <LinkButton href="/contact" variant="outline" size="lg" className="rounded-md border-2 border-indigo-600 px-8 py-3 text-indigo-600">{a.ctaSecondary}</LinkButton>
             </div>
+            <HeaderContact labels={pages.header} className="mt-6 justify-center text-sm" />
           </div>
         </section>
       </main>
-      <MarketingFooter content={footer} labels={pages.footer} company={pages.company} />
+      <MarketingFooter content={footer} labels={pages.footer} company={pages.company} contact={pages.header} />
     </div>
   );
 }

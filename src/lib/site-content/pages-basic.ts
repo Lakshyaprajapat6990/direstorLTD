@@ -9,7 +9,7 @@ export const DEFAULT_HEADER_LABELS = {
   // Shown under the logo: the phone number (tap to call) and a WhatsApp link. Leave one empty to hide it.
   phone: "0333 222 4444",
   whatsappLabel: "WhatsApp",
-  whatsappNumber: "443332224444",
+  whatsappNumber: "447773446666",
 };
 export const DEFAULT_FOOTER_LABELS = {
   copyright: "DIRECTOR.LTD. Contains public sector information from Companies House, licensed under the Open Government Licence.",

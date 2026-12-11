@@ -73,6 +73,7 @@ export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATE
             </ul>
           </nav>
         </div>
+        <HeaderContact labels={headerLabels} className="mx-auto max-w-5xl px-5 pb-3 sm:px-6" />
         <CompanyDetailsBlock company={company} tone="dark" heading={false} className="mx-auto max-w-5xl px-5 pb-5 sm:px-6" />
       </footer>
       <CookieConsent text={cookieText} />
