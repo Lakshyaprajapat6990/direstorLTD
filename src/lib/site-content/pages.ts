@@ -125,7 +125,7 @@ export const DEFAULT_AUTH: AuthText = {
   },
 };
 
-const SITE_TITLE = "DIRECTOR.LTD — Companies House Intelligence Platform";
+const SITE_TITLE = "Director.Ltd UK Company Data Information and Solutions, Updated Daily";
 export const DEFAULT_SEO: SeoText = {
   home: { title: SITE_TITLE, description: "Search, filter and monitor Companies House company data. Build custom reports, track leads and manage follow-ups in one platform." },
   about: { title: "About us — DIRECTOR.LTD", description: "DIRECTOR.LTD is a UK company data platform built on official Companies House data, and a sister company of UK.company." },
@@ -352,9 +352,10 @@ export const pagesSchema = obj({
 
 export const MAX_PAGES_BYTES = 96 * 1024;
 
-// Built-in sentences that stopped being true when Google Analytics was added (December 2026). A saved copy of these pages keeps its own
+// Built-in texts that were replaced in December 2026 (mostly sentences that stopped being true when Google Analytics was added). A saved copy of these pages keeps its own
 // text, so a sentence that is still exactly the old built-in one is replaced when it is read; anything reworded by a person is left alone.
 const RETIRED = new Map<string, string>([
+  ["DIRECTOR.LTD — Companies House Intelligence Platform", SITE_TITLE], // the first home page title
   ["We use strictly necessary cookies to keep you signed in and the site secure. YouTube or Vimeo videos only load if you allow them. We do not use advertising or analytics cookies.", "We use strictly necessary cookies to keep you signed in and the site secure. With your permission we also use Google Analytics to see how the site is used, and load YouTube or Vimeo videos. We do not use advertising cookies."],
   ["To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. We do not use analytics or advertising technologies on this site; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use.", "To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. If you allow it, Google Analytics also shows us how the public pages are used. We do not use advertising technologies; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use."],
   ["We checked the site's code and its content security policy, which only lets pages load scripts, images, fonts and data connections from the site itself. The site does not load analytics, advertising or tracking scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider.", "Apart from Google Analytics, which runs only if you allow it and never on the pages after sign-in, the site does not load any tracking scripts. It does not load advertising scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider."],

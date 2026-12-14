@@ -35,9 +35,11 @@ test("saved pages that still hold the old 'no analytics' sentences are corrected
   const old = structuredClone(DEFAULT_PAGES);
   old.cookieBanner.text = "We use strictly necessary cookies to keep you signed in and the site secure. YouTube or Vimeo videos only load if you allow them. We do not use advertising or analytics cookies.";
   old.cookieBanner.title = "My own title";
+  old.seo.home.title = "DIRECTOR.LTD — Companies House Intelligence Platform";
   const r = parsePagesContent(old);
   assert.ok(r.ok);
   assert.equal(r.content.cookieBanner.text, DEFAULT_PAGES.cookieBanner.text);
   assert.equal(r.content.cookieBanner.title, "My own title");
+  assert.equal(r.content.seo.home.title, "Director.Ltd UK Company Data Information and Solutions, Updated Daily");
   assert.ok(!/do not use (advertising or )?analytics|does not load analytics/i.test(JSON.stringify(DEFAULT_PAGES)));
 });

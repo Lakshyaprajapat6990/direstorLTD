@@ -65,7 +65,7 @@ test("the Permissions-Policy header lets the site's own pages use the camera, an
 // ---- favicon ------------------------------------------------------------------------------------------------------------------
 const pngSize = (b: Buffer) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.subarray(0, 8).toString("hex") });
 
-test("the favicon files are the DL monogram assets, at the right sizes", () => {
+test("the favicon files are the DIRECTOR.LTD logo badge (red ring, UK-flag D), at the right sizes", () => {
   const ico = bin("src/app/favicon.ico");
   assert.equal(ico.readUInt16LE(0), 0);
   assert.equal(ico.readUInt16LE(2), 1, "an ICO file");
@@ -87,10 +87,9 @@ test("the favicon files are the DL monogram assets, at the right sizes", () => {
 
   const apple = pngSize(bin("src/app/apple-icon.png"));
   assert.deepEqual([apple.w, apple.h], [180, 180]);
-  const svg = read("src/app/icon.svg");
-  assert.match(svg, /#1a56e8/, "the brand blue");
-  assert.match(svg, /fill="#fff"/);
-  assert.ok(!/triangle|polygon/i.test(svg));
+  const icon = pngSize(bin("src/app/icon.png"));
+  assert.deepEqual([icon.sig, icon.w, icon.h], ["89504e470d0a1a0a", 256, 256]);
+  assert.ok(!fs.existsSync(path.join(root, "src/app/icon.svg")), "the old blue DL square is gone (browsers would prefer it)");
 });
 
 test("social preview images are real 1200x630 pictures, separate from the favicon, and the metadata uses them", () => {

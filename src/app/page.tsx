@@ -18,7 +18,8 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getPagesContent();
   const { title, description } = seo.home;
-  return { title: { absolute: title }, description, openGraph: { title, description }, twitter: { title, description } };
+  // A page's openGraph / twitter block replaces the one in the root layout completely, so the fixed parts are repeated here.
+  return { title: { absolute: title }, description, openGraph: { type: "website", siteName: "DIRECTOR.LTD", title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default async function Home() {

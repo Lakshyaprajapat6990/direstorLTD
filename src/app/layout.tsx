@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 // Absolute base for the social-preview (Open Graph / Twitter) image URLs, from configuration: set APP_BASE_URL (or NEXTAUTH_URL) to the
 // real HTTPS address BEFORE building, otherwise previews would point at the wrong host. The icon, apple-icon and the 1200x630 preview
-// images are the files in this folder (icon.svg, favicon.ico, apple-icon.png, opengraph-image.png, twitter-image.png).
+// images are the files in this folder (icon.png, favicon.ico, apple-icon.png, opengraph-image.png, twitter-image.png).
 function metadataBase(): URL | undefined {
   try {
     const raw = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL;
@@ -27,7 +27,7 @@ function metadataBase(): URL | undefined {
   }
 }
 
-const TITLE = "DIRECTOR.LTD — Companies House Intelligence Platform";
+const TITLE = "Director.Ltd UK Company Data Information and Solutions, Updated Daily";
 const DESCRIPTION = "Search, filter and monitor Companies House company data. Build custom reports, track leads and manage follow-ups in one platform.";
 
 export const metadata: Metadata = {
