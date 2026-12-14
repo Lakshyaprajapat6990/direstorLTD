@@ -12,7 +12,7 @@ import { getTx } from "@/lib/text/store";
 //
 // Body copy is held to a readable line length (max-w-3xl); a section marked data-wide (the cookie table) may use the full width of the
 // page. Navigation and footer links are real lists, so they stay separate items in every reader, copy/paste and text-only view.
-export const POLICY_LAST_UPDATED = "26 October 2026";
+export const POLICY_LAST_UPDATED = "14 December 2026";
 
 const navLink = "rounded-sm focus-ring";
 

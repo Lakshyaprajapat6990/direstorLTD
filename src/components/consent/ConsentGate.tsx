@@ -26,7 +26,7 @@ export function ConsentGate({ provider, children }: { provider: string; children
         </p>
       )}
       <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={() => setBlocked(!writeConsent(true))} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-ring">
+        <button type="button" onClick={() => setBlocked(!writeConsent({ media: true, analytics: readConsent(raw)?.analytics ?? false }))} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-ring">
           {tx("public.cookies.allow-videos", "Allow videos")}
         </button>
         <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT))} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-ring">

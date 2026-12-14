@@ -4,12 +4,12 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { DEFAULT_COOKIE_BANNER, type CookieBannerText } from "@/lib/site-content/pages-basic";
 import Link from "next/link";
 import { Cookie, Lock, X } from "lucide-react";
-import { CONSENT_RESET_PARAM, OPEN_SETTINGS_EVENT, shouldResetConsent } from "@/lib/consent";
+import { ALLOW_ALL, CONSENT_RESET_PARAM, OPEN_SETTINGS_EVENT, REJECT_ALL, shouldResetConsent, type ConsentChoice } from "@/lib/consent";
 import { clearConsent, getConsentSnapshot, getServerConsentSnapshot, readConsent, subscribeConsent, writeConsent } from "./store";
 import { useTx } from "@/components/text/TextProvider";
 
 // The public site's cookie banner and settings. It only offers choices for what the application really uses (see src/lib/consent.ts
-// and the README): strictly necessary cookies (always on) and third-party video players (off until allowed). There are no analytics or
+// and the README): strictly necessary cookies (always on), third-party video players and Google Analytics (both off until allowed). There are no
 // advertising technologies, so none are listed. Rejecting never affects sign-in: the necessary cookies are not optional.
 //
 // When the banner shows: only while there is NO valid saved choice (none, malformed, another version, dated in the future, or expired).
@@ -27,7 +27,7 @@ export function CookieConsent({ text = DEFAULT_COOKIE_BANNER }: { text?: CookieB
   const consent = readConsent(raw);
   const known = raw !== null;
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [media, setMedia] = useState(false);
+  const [choice, setChoice] = useState<ConsentChoice>(REJECT_ALL);
   const [error, setError] = useState<string | null>(null);
   const bannerRef = useRef<HTMLElement>(null);
 
@@ -42,7 +42,8 @@ export function CookieConsent({ text = DEFAULT_COOKIE_BANNER }: { text?: CookieB
 
   // Always opens showing the CURRENT saved choice, whether it was opened from the banner or from the footer link.
   const openSettings = useCallback(() => {
-    setMedia(readConsent(getConsentSnapshot())?.media ?? false);
+    const saved = readConsent(getConsentSnapshot());
+    setChoice(saved ? { media: saved.media, analytics: saved.analytics } : REJECT_ALL);
     setError(null);
     setSettingsOpen(true);
   }, []);
@@ -52,8 +53,8 @@ export function CookieConsent({ text = DEFAULT_COOKIE_BANNER }: { text?: CookieB
   }, [openSettings]);
 
   // Saved only if the browser really stored it; otherwise nothing is dismissed and the person is told.
-  function choose(allowMedia: boolean) {
-    if (!writeConsent(allowMedia)) {
+  function choose(next: ConsentChoice) {
+    if (!writeConsent(next)) {
       setError(tx("public.cookies.blocked", "Your browser is blocking cookies, so this choice cannot be remembered on this device. Allow cookies for this site in your browser settings and try again."));
       return;
     }
@@ -107,10 +108,10 @@ export function CookieConsent({ text = DEFAULT_COOKIE_BANNER }: { text?: CookieB
               <button type="button" onClick={openSettings} className="order-3 inline-flex min-h-10 w-full items-center justify-center rounded-lg px-3 py-1.5 text-[13px] font-semibold text-sky-200 underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:order-1 md:min-h-9 md:w-auto">
                 {text.settings}
               </button>
-              <button type="button" onClick={() => choose(false)} className={`order-1 flex-1 md:order-2 md:flex-none ${rejectButton}`}>
+              <button type="button" onClick={() => choose(REJECT_ALL)} className={`order-1 flex-1 md:order-2 md:flex-none ${rejectButton}`}>
                 {text.reject}
               </button>
-              <button type="button" onClick={() => choose(true)} className={`order-2 flex-1 md:order-3 md:flex-none ${acceptButton}`}>
+              <button type="button" onClick={() => choose(ALLOW_ALL)} className={`order-2 flex-1 md:order-3 md:flex-none ${acceptButton}`}>
                 {text.accept}
               </button>
             </div>
@@ -122,12 +123,12 @@ export function CookieConsent({ text = DEFAULT_COOKIE_BANNER }: { text?: CookieB
           )}
         </section>
       )}
-      {settingsOpen && <SettingsDialog text={text} media={media} setMedia={setMedia} error={error} onSave={() => choose(media)} onAccept={() => choose(true)} onReject={() => choose(false)} onClose={closeSettings} />}
+      {settingsOpen && <SettingsDialog text={text} choice={choice} setChoice={setChoice} error={error} onSave={() => choose(choice)} onAccept={() => choose(ALLOW_ALL)} onReject={() => choose(REJECT_ALL)} onClose={closeSettings} />}
     </>
   );
 }
 
-function SettingsDialog({ text, media, setMedia, error, onSave, onAccept, onReject, onClose }: { text: CookieBannerText; media: boolean; setMedia: (v: boolean) => void; error: string | null; onSave: () => void; onAccept: () => void; onReject: () => void; onClose: () => void }) {
+function SettingsDialog({ text, choice, setChoice, error, onSave, onAccept, onReject, onClose }: { text: CookieBannerText; choice: ConsentChoice; setChoice: (v: ConsentChoice) => void; error: string | null; onSave: () => void; onAccept: () => void; onReject: () => void; onClose: () => void }) {
   const tx = useTx();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -195,7 +196,7 @@ function SettingsDialog({ text, media, setMedia, error, onSave, onAccept, onReje
                 {tx("public.cookies.videos-title", "Embedded videos (YouTube, Vimeo)")}
               </h3>
               <label className="relative inline-flex cursor-pointer items-center">
-                <input type="checkbox" role="switch" aria-labelledby="media-label" checked={media} onChange={(e) => setMedia(e.target.checked)} className="peer sr-only" />
+                <input type="checkbox" role="switch" aria-labelledby="media-label" checked={choice.media} onChange={(e) => setChoice({ ...choice, media: e.target.checked })} className="peer sr-only" />
                 <span className="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2" />
                 <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
               </label>
@@ -204,8 +205,23 @@ function SettingsDialog({ text, media, setMedia, error, onSave, onAccept, onReje
               {tx("public.cookies.videos-text", "Only used on a page where a video has been added. When allowed, the video player is loaded from YouTube or Vimeo, which may set their own cookies. When not allowed, the video is not loaded and a placeholder is shown.")}
             </p>
           </div>
+          <div className="rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 id="analytics-label" className="font-semibold text-slate-900">
+                {tx("public.cookies.analytics-title", "Analytics (Google Analytics)")}
+              </h3>
+              <label className="relative inline-flex cursor-pointer items-center">
+                <input type="checkbox" role="switch" aria-labelledby="analytics-label" checked={choice.analytics} onChange={(e) => setChoice({ ...choice, analytics: e.target.checked })} className="peer sr-only" />
+                <span className="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2" />
+                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+              </label>
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+              {tx("public.cookies.analytics-text", "Helps us see how many people visit and which public pages they use, so we can improve the site. When allowed, Google sets its own cookies and receives the pages you open and general details about your device. Not used on the pages after sign-in, and not used for advertising.")}
+            </p>
+          </div>
           <p className="text-xs text-slate-500">
-            {tx("public.cookies.dialog-footer", "There are no analytics, advertising or tracking cookies to switch on. You can change this choice at any time with the “Cookie settings” link at the bottom of the page. Details:")}{" "}
+            {tx("public.cookies.dialog-footer-analytics", "We do not use advertising cookies. You can change this choice at any time with the “Cookie settings” link at the bottom of the page. Details:")}{" "}
             <Link href="/cookie-policy" className="font-semibold text-indigo-700 underline underline-offset-2 focus-ring">
               {text.policyLink}
             </Link>{" "}

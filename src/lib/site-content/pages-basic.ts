@@ -32,7 +32,7 @@ export type CorporateText = typeof DEFAULT_CORPORATE;
 // The cookie banner shown at the bottom of public pages. The banner runs in the browser, so its built-in text lives here too.
 export const DEFAULT_COOKIE_BANNER = {
   title: "Cookies on DIRECTOR.LTD.",
-  text: "We use strictly necessary cookies to keep you signed in and the site secure. YouTube or Vimeo videos only load if you allow them. We do not use advertising or analytics cookies.",
+  text: "We use strictly necessary cookies to keep you signed in and the site secure. With your permission we also use Google Analytics to see how the site is used, and load YouTube or Vimeo videos. We do not use advertising cookies.",
   policyLink: "Cookie policy",
   settings: "Cookie settings",
   reject: "Reject non-essential",

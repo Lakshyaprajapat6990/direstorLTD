@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, CONSENT_VERSION, clearConsentCookieString, consentCookieString, parseConsent, readConsentFromCookieString, serialiseConsent, shouldResetConsent } from "../../src/lib/consent";
+import { ALLOW_ALL, CONSENT_COOKIE, CONSENT_MAX_AGE_SECONDS, CONSENT_VERSION, clearConsentCookieString, consentCookieString, REJECT_ALL, parseConsent, readConsentFromCookieString, serialiseConsent, shouldResetConsent } from "../../src/lib/consent";
 
 const root = path.join(__dirname, "../..");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
@@ -12,8 +12,8 @@ const rec = (o: unknown) => encodeURIComponent(JSON.stringify(o));
 
 // ---- the stored record -----------------------------------------------------------------------------------------------------------
 test("a valid record round-trips with the choice and the time it was made", () => {
-  for (const media of [true, false]) assert.deepEqual(parseConsent(serialiseConsent(media, NOW), NOW), { v: CONSENT_VERSION, media, t: NOW });
-  assert.deepEqual(Object.keys(JSON.parse(decodeURIComponent(serialiseConsent(true, NOW)))).sort(), ["media", "t", "v"], "only the necessary preference information is stored");
+  for (const media of [true, false]) for (const analytics of [true, false]) assert.deepEqual(parseConsent(serialiseConsent({ media, analytics }, NOW), NOW), { v: CONSENT_VERSION, media, analytics, t: NOW });
+  assert.deepEqual(Object.keys(JSON.parse(decodeURIComponent(serialiseConsent(ALLOW_ALL, NOW)))).sort(), ["analytics", "media", "t", "v"], "only the necessary preference information is stored");
 });
 
 test("malformed, outdated, expired and future-dated records all count as 'no choice' (the banner is shown again)", () => {
@@ -25,28 +25,30 @@ test("malformed, outdated, expired and future-dated records all count as 'no cho
     ["array", rec([1])],
     ["version 1 (before the policy pages and timestamp)", rec({ v: 1, media: true, t: NOW })],
     ["a newer version", rec({ v: CONSENT_VERSION + 1, media: true, t: NOW })],
-    ["no timestamp", rec({ v: CONSENT_VERSION, media: true })],
+    ["version 2 (before analytics was a choice)", rec({ v: 2, media: true, t: NOW })],
+    ["no analytics choice", rec({ v: CONSENT_VERSION, media: true, t: NOW })],
+    ["no timestamp", rec({ v: CONSENT_VERSION, analytics: true, media: true })],
     ["media is not a boolean", rec({ v: CONSENT_VERSION, media: "yes", t: NOW })],
-    ["timestamp is not a number", rec({ v: CONSENT_VERSION, media: true, t: "now" })],
-    ["expired (181 days old)", rec({ v: CONSENT_VERSION, media: true, t: NOW - 181 * DAY })],
-    ["dated in the future", rec({ v: CONSENT_VERSION, media: true, t: NOW + DAY })],
+    ["timestamp is not a number", rec({ v: CONSENT_VERSION, analytics: true, media: true, t: "now" })],
+    ["expired (181 days old)", rec({ v: CONSENT_VERSION, analytics: true, media: true, t: NOW - 181 * DAY })],
+    ["dated in the future", rec({ v: CONSENT_VERSION, analytics: true, media: true, t: NOW + DAY })],
   ];
   for (const [label, raw] of bad) assert.equal(parseConsent(typeof raw === "string" ? raw : null, NOW), null, label);
-  assert.ok(parseConsent(rec({ v: CONSENT_VERSION, media: false, t: NOW - 179 * DAY }), NOW), "179 days old is still valid");
-  assert.ok(parseConsent(rec({ v: CONSENT_VERSION, media: true, t: NOW + 60_000 }), NOW), "a minute of clock skew is tolerated");
+  assert.ok(parseConsent(rec({ v: CONSENT_VERSION, analytics: false, media: false, t: NOW - 179 * DAY }), NOW), "179 days old is still valid");
+  assert.ok(parseConsent(rec({ v: CONSENT_VERSION, analytics: true, media: true, t: NOW + 60_000 }), NOW), "a minute of clock skew is tolerated");
 });
 
 test("the cookie is first-party, SameSite=Lax, 180 days, Secure on https; clearing removes only the consent cookie", () => {
-  const set = consentCookieString(false, true, NOW);
+  const set = consentCookieString(REJECT_ALL, true, NOW);
   assert.match(set, new RegExp(`^${CONSENT_COOKIE}=`));
   for (const part of [`Max-Age=${CONSENT_MAX_AGE_SECONDS}`, "Path=/", "SameSite=Lax", "Secure"]) assert.ok(set.includes(part), part);
-  assert.ok(!consentCookieString(true, false, NOW).includes("Secure"));
+  assert.ok(!consentCookieString(ALLOW_ALL, false, NOW).includes("Secure"));
   assert.ok(!/HttpOnly/i.test(set), "the page must be able to read it");
   assert.equal(CONSENT_MAX_AGE_SECONDS, 180 * 86400);
   const clear = clearConsentCookieString(true);
   assert.ok(clear.startsWith(`${CONSENT_COOKIE}=;`) && clear.includes("Max-Age=0") && clear.includes("Path=/"));
   assert.ok(!/director_session/.test(clear + set), "never touches the session cookie");
-  const jar = `a=1; ${CONSENT_COOKIE}=${serialiseConsent(true, NOW)}; director_session=xyz`;
+  const jar = `a=1; ${CONSENT_COOKIE}=${serialiseConsent(ALLOW_ALL, NOW)}; director_session=xyz`;
   assert.equal(readConsentFromCookieString(jar, NOW)?.media, true);
   assert.equal(readConsentFromCookieString("a=1; b=2", NOW), null);
 });
@@ -66,12 +68,12 @@ test("the banner shows only without a valid saved choice, and closing the settin
   assert.ok(close, "closeSettings exists");
   assert.ok(!/writeConsent|choose\(/.test(close![1]), "closing is not a choice");
   // opening from the banner AND from the footer link loads the CURRENT saved choice
-  assert.match(ui, /const openSettings = useCallback\(\(\) => \{\s*setMedia\(readConsent\(getConsentSnapshot\(\)\)\?\.media \?\? false\);/);
+  assert.match(ui, /const openSettings = useCallback\(\(\) => \{\s*const saved = readConsent\(getConsentSnapshot\(\)\);\s*setChoice\(saved \?/);
   assert.match(ui, /addEventListener\(OPEN_SETTINGS_EVENT, openSettings\)/);
   // a choice is only reported as saved once the browser confirmed it
-  assert.match(ui, /if \(!writeConsent\(allowMedia\)\) \{\s*setError\(tx\("public\.cookies\.blocked", "Your browser is blocking cookies[^"]*"\)\);\s*return;\s*\}/);
+  assert.match(ui, /if \(!writeConsent\(next\)\) \{\s*setError\(tx\("public\.cookies\.blocked", "Your browser is blocking cookies[^"]*"\)\);\s*return;\s*\}/);
   const store = read("src/components/consent/store.ts");
-  assert.match(store, /const saved = parseConsent\(getConsentSnapshot\(\)\);\s*if \(!saved \|\| saved\.media !== media\) return false;/);
+  assert.match(store, /const saved = parseConsent\(getConsentSnapshot\(\)\);\s*if \(!saved \|\| saved\.media !== choice\.media \|\| saved\.analytics !== choice\.analytics\) return false;/);
 });
 
 test("Accept all and Reject non-essential are equally prominent; Save choices saves the selected state; accessibility hooks exist", () => {
@@ -80,16 +82,16 @@ test("Accept all and Reject non-essential are equally prominent; Save choices sa
   assert.match(ui, /const rejectButton = `\$\{choiceButton\} bg-red-600 hover:bg-red-700`;/);
   assert.match(ui, /const acceptButton = `\$\{choiceButton\} bg-green-700 hover:bg-green-800`;/);
   assert.match(ui, /const choiceButton = "[^"]*text-white[^"]*focus-visible:outline-2[^"]*active:brightness-90[^"]*disabled:opacity-60/);
-  assert.match(ui, /onClick=\{\(\) => choose\(false\)\} className=\{`[^`]*\$\{rejectButton\}`\}/);
-  assert.match(ui, /onClick=\{\(\) => choose\(true\)\} className=\{`[^`]*\$\{acceptButton\}`\}/);
+  assert.match(ui, /onClick=\{\(\) => choose\(REJECT_ALL\)\} className=\{`[^`]*\$\{rejectButton\}`\}/);
+  assert.match(ui, /onClick=\{\(\) => choose\(ALLOW_ALL\)\} className=\{`[^`]*\$\{acceptButton\}`\}/);
   // translucent navy with a blur where the browser supports it, and a near-opaque fallback where it does not
   assert.match(ui, /bg-indigo-950\/95[^"]*supports-\[backdrop-filter\]:bg-indigo-950\/85[^"]*supports-\[backdrop-filter\]:backdrop-blur-md/);
   // the page keeps matching bottom padding while the banner is showing, and gives it back afterwards
   assert.match(ui, /document\.body\.style\.paddingBottom = `\$\{Math\.ceil\(el\.getBoundingClientRect\(\)\.height\) \+ 20\}px`/);
   assert.match(ui, /document\.body\.style\.paddingBottom = "";/);
-  assert.match(ui, /onSave=\{\(\) => choose\(media\)\}/, "Save choices stores exactly the toggle's state");
-  assert.match(ui, /onAccept=\{\(\) => choose\(true\)\}/);
-  assert.match(ui, /onReject=\{\(\) => choose\(false\)\}/);
+  assert.match(ui, /onSave=\{\(\) => choose\(choice\)\}/, "Save choices stores exactly the toggle's state");
+  assert.match(ui, /onAccept=\{\(\) => choose\(ALLOW_ALL\)\}/);
+  assert.match(ui, /onReject=\{\(\) => choose\(REJECT_ALL\)\}/);
   for (const a of ['role="dialog" aria-modal="true"', "aria-labelledby=\"cookie-settings-title\"", 'aria-label={tx("public.cookies.banner-label", "Cookie consent")}', 'role="switch"', 'role="alert"', 'e.key === "Escape"', 'document.body.style.overflow = "hidden"', "previous?.focus"]) assert.ok(ui.includes(a), a);
   assert.match(ui, /href="\/cookie-policy"/);
   assert.match(ui, /href="\/privacy-policy"/);
@@ -116,6 +118,7 @@ test("every cookie and browser-storage key the application writes is listed in t
   assert.match(policy, /SESSION_COOKIE_NAME/);
   assert.match(policy, /OAUTH_STATE_COOKIE/);
   assert.match(policy, /CONSENT_COOKIE/);
+  assert.match(policy, /names: GA_COOKIES/);
   // browser storage keys
   const sessionKeys = new Set<string>();
   const localKeys = new Set<string>();
@@ -135,16 +138,17 @@ test("every cookie and browser-storage key the application writes is listed in t
   for (const k of [...sessionKeys, ...localKeys]) assert.ok(policy.includes(k), `cookie policy must list ${k}`);
 });
 
-test("no analytics, advertising, pixel, tag-manager or social-widget code or script tag exists anywhere in the source", () => {
+test("Google Analytics exists only in its two files, behind consent; no other analytics, advertising, pixel, tag-manager or social-widget code or script tag exists anywhere in the source", () => {
   const offenders: string[] = [];
   for (const f of walk("src")) {
     const src = read(f);
-    if (/(googletagmanager|google-analytics|gtag\(|fbq\(|hotjar|plausible\.io|segment\.com|mixpanel|clarity\.ms|doubleclick|addthis|sharethis|facebook\.net|connect\.facebook|platform\.twitter|linkedin\.com\/insight)/i.test(src)) offenders.push(f);
+    const other = f === "src/components/consent/Analytics.tsx" ? src.replace("https://www.googletagmanager.com/gtag/js?id=${GA_ID}", "") : src;
+    if (/(googletagmanager|google-analytics|gtag\(|fbq\(|hotjar|plausible\.io|segment\.com|mixpanel|clarity\.ms|doubleclick|addthis|sharethis|facebook\.net|connect\.facebook|platform\.twitter|linkedin\.com\/insight)/i.test(other)) offenders.push(f);
     if (/<Script\b|from "next\/script"|dangerouslySetInnerHTML/.test(src)) offenders.push(`${f} (script tag)`);
   }
   assert.deepEqual(offenders, []);
   const cfg = read("next.config.ts");
-  for (const directive of ["script-src 'self'", "img-src 'self' data: blob:", "font-src 'self' data:", "connect-src 'self'", "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com"]) assert.ok(cfg.includes(directive), directive);
+  for (const directive of ["script-src 'self' 'unsafe-inline' https://www.googletagmanager.com$", "img-src 'self' data: blob: ${GA_SEND}", "font-src 'self' data:", "connect-src 'self' ${GA_SEND}", "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com"]) assert.ok(cfg.includes(directive), directive);
 });
 
 test("the policy pages exist, are public, link to each other, and invent no business details", () => {

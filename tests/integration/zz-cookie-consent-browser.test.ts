@@ -274,11 +274,11 @@ test("Accept all saves 'videos allowed' and the video loads; the banner does not
 });
 
 test("malformed, outdated, expired and future-dated records are ignored: the banner is shown again", T, async () => {
-  const good = { v: CONSENT_VERSION, media: true, t: Date.now() };
+  const good = { v: CONSENT_VERSION, analytics: true, media: true, t: Date.now() };
   const cases: [string, string][] = [
     ["garbage", "%%%not-json"],
     ["older version", encodeURIComponent(JSON.stringify({ ...good, v: CONSENT_VERSION - 1 }))],
-    ["no timestamp", encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, media: true }))],
+    ["no timestamp", encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics: true, media: true }))],
     ["expired", encodeURIComponent(JSON.stringify({ ...good, t: Date.now() - 181 * DAY }))],
     ["future", encodeURIComponent(JSON.stringify({ ...good, t: Date.now() + 2 * DAY }))],
   ];
@@ -466,7 +466,7 @@ test("policy pages render cleanly: no draft box, no raw markup, separate nav ite
   for (const [p, h1] of [["/cookie-policy", "Cookie policy"], ["/privacy-policy", "Privacy policy"]] as const) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await goto(p);
-    const d = await ev<Record<string, unknown>>(`(() => { const t = document.body.innerText; return { h1: document.querySelector('h1').textContent, draft: /draft for review/i.test(t), rawBr: /<br\\s*\\/?>/i.test(t) || /<\\w+[^>]*>/.test(t), navItems: document.querySelectorAll('nav[aria-label="Site"] li').length, footerItems: document.querySelectorAll('footer li').length, amber: !!document.querySelector('[class*="amber"]'), updated: /Last updated: 26 October 2026/.test(t), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth, width: Math.round(document.querySelector('main').getBoundingClientRect().width) }; })()`);
+    const d = await ev<Record<string, unknown>>(`(() => { const t = document.body.innerText; return { h1: document.querySelector('h1').textContent, draft: /draft for review/i.test(t), rawBr: /<br\\s*\\/?>/i.test(t) || /<\\w+[^>]*>/.test(t), navItems: document.querySelectorAll('nav[aria-label="Site"] li').length, footerItems: document.querySelectorAll('footer li').length, amber: !!document.querySelector('[class*="amber"]'), updated: /Last updated: 14 December 2026/.test(t), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth, width: Math.round(document.querySelector('main').getBoundingClientRect().width) }; })()`);
     assert.equal(d.h1, h1);
     assert.equal(d.draft, false, `${p}: no draft notice`);
     assert.equal(d.amber, false, `${p}: no warning-box styling`);
@@ -482,7 +482,7 @@ test("policy pages render cleanly: no draft box, no raw markup, separate nav ite
   assert.equal(desktop.tableShown, true);
   assert.equal(desktop.cardsHidden, true);
   assert.equal(desktop.heads, "Name|Type and provider|What it is for|How long|Category");
-  assert.equal(desktop.rows, 5);
+  assert.equal(desktop.rows, 6);
   assert.equal(desktop.tableFits, true);
   assert.equal(desktop.brCount, 0);
   for (const id of ["what-we-use", "embedded-videos", "change-your-choice"]) {
@@ -495,7 +495,7 @@ test("policy pages render cleanly: no draft box, no raw markup, separate nav ite
   await goto("/cookie-policy");
   const phone = await ev<Record<string, unknown>>(`(() => { const t = document.querySelector('table'); const cards = document.querySelectorAll('ul[aria-label^="Cookies and similar"] > li'); return { tableHidden: getComputedStyle(t.parentElement).display === 'none', cards: cards.length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth, firstCard: cards[0].innerText.replace(/\\s+/g, ' ').slice(0, 120) }; })()`);
   assert.equal(phone.tableHidden, true);
-  assert.equal(phone.cards, 5);
+  assert.equal(phone.cards, 6);
   assert.equal(phone.hscroll, false);
   assert.match(String(phone.firstCard), /director_session/);
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

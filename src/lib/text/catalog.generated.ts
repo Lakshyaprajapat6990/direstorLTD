@@ -1497,6 +1497,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/website-content/editor/controls.tsx"
  },
  {
+  "key": "app.admin.cms.legal-notice-keep-true",
+  "text": "This is a legal notice. Keep it true: the site only uses necessary cookies and, if allowed, Google Analytics and YouTube/Vimeo videos.",
+  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
+ },
+ {
   "key": "app.admin.cms.light-band",
   "text": "Light band",
   "file": "src/app/(app)/admin/website-content/editor/SectionPanel.tsx"
@@ -2520,11 +2525,6 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.admin.cms.this-element-is-controlled-in-code",
   "text": "This element is controlled in code.",
   "file": "src/app/website-preview/editor/EditorCanvas.tsx"
- },
- {
-  "key": "app.admin.cms.this-is-a-legal-notice-keep",
-  "text": "This is a legal notice. Keep it true: the site only uses necessary cookies and, if allowed, YouTube/Vimeo videos.",
-  "file": "src/app/(app)/admin/website-content/pages/PagesEditor.tsx"
  },
  {
   "key": "app.admin.cms.this-replaces-the-wording-of-the",
@@ -13867,6 +13867,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/components/consent/ConsentGate.tsx"
  },
  {
+  "key": "public.cookies.analytics-text",
+  "text": "Helps us see how many people visit and which public pages they use, so we can improve the site. When allowed, Google sets its own cookies and receives the pages you open and general details about your device. Not used on the pages after sign-in, and not used for advertising.",
+  "file": "src/components/consent/CookieConsent.tsx"
+ },
+ {
+  "key": "public.cookies.analytics-title",
+  "text": "Analytics (Google Analytics)",
+  "file": "src/components/consent/CookieConsent.tsx"
+ },
+ {
   "key": "public.cookies.and",
   "text": "and",
   "file": "src/components/consent/CookieConsent.tsx"
@@ -13897,8 +13907,8 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/components/consent/CookieConsent.tsx"
  },
  {
-  "key": "public.cookies.dialog-footer",
-  "text": "There are no analytics, advertising or tracking cookies to switch on. You can change this choice at any time with the “Cookie settings” link at the bottom of the page. Details:",
+  "key": "public.cookies.dialog-footer-analytics",
+  "text": "We do not use advertising cookies. You can change this choice at any time with the “Cookie settings” link at the bottom of the page. Details:",
   "file": "src/components/consent/CookieConsent.tsx"
  },
  {
@@ -14162,8 +14172,8 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/cookie-policy/page.tsx"
  },
  {
-  "key": "public.legal.cookies.row-3-purpose",
-  "text": "Remembers your cookie choice so you are not asked on every visit. Holds only the policy version, your choice for embedded videos and the time you chose. No personal data.",
+  "key": "public.legal.cookies.row-3-purpose-analytics",
+  "text": "Remembers your cookie choice so you are not asked on every visit. Holds only the policy version, your choices for analytics and embedded videos and the time you chose. No personal data.",
   "file": "src/app/cookie-policy/page.tsx"
  },
  {
@@ -14184,6 +14194,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "public.legal.cookies.row-5-purpose",
   "text": "Remembers recently used colours in the website editor. Used only by the Super Admin's editor. Never set for public visitors or customers.",
+  "file": "src/app/cookie-policy/page.tsx"
+ },
+ {
+  "key": "public.legal.cookies.row-6-category",
+  "text": "Optional (analytics)",
+  "file": "src/app/cookie-policy/page.tsx"
+ },
+ {
+  "key": "public.legal.cookies.row-6-purpose",
+  "text": "Google Analytics: counts visits and shows which public pages are used, so we can improve the site. Set only if you allow analytics, and deleted if you withdraw. Google receives the pages you open, general browser and device details and your approximate location. Not used on the pages after sign-in, and not used for advertising.",
   "file": "src/app/cookie-policy/page.tsx"
  },
  {

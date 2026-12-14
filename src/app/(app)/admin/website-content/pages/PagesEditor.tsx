@@ -334,7 +334,7 @@ export function PagesEditor({ initial, initialVersion }: { initial: PagesContent
       </Card>
 
       <Card title={tx("app.admin.cms.cookie-banner", "Cookie banner")}>
-        <p className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">{tx("app.admin.cms.this-is-a-legal-notice-keep", "This is a legal notice. Keep it true: the site only uses necessary cookies and, if allowed, YouTube/Vimeo videos.")}</p>
+        <p className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">{tx("app.admin.cms.legal-notice-keep-true", "This is a legal notice. Keep it true: the site only uses necessary cookies and, if allowed, Google Analytics and YouTube/Vimeo videos.")}</p>
         <Field label={tx("app.admin.cms.bold-start", "Bold start")} value={c.cookieBanner.title} onChange={(v) => update("cookieBanner", { ...c.cookieBanner, title: v })} />
         <Field label={tx("app.admin.cms.text", "Text")} value={c.cookieBanner.text} onChange={(v) => update("cookieBanner", { ...c.cookieBanner, text: v })} long />
         <div className="grid gap-4 sm:grid-cols-2">

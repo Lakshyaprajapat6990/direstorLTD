@@ -182,7 +182,7 @@ export const DEFAULT_PAGES: PagesContent = {
   privacy: {
     title: "Privacy policy",
     intro: "This page explains what personal information the DIRECTOR.LTD software holds about the people who use it, and why.",
-    lastUpdated: "26 October 2026",
+    lastUpdated: "14 December 2026",
     sections: [
       { heading: "What the site is", blocks: [p("DIRECTOR.LTD is a platform for searching and reporting on UK company information published by Companies House. The company information itself is public register data about companies and their officers; this policy is about information about the **people who use the platform**.")] },
       {
@@ -202,7 +202,7 @@ export const DEFAULT_PAGES: PagesContent = {
           ),
         ],
       },
-      { heading: "What we use it for", blocks: [p("To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. We do not use analytics or advertising technologies on this site; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use.")] },
+      { heading: "What we use it for", blocks: [p("To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. If you allow it, Google Analytics also shows us how the public pages are used. We do not use advertising technologies; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use.")] },
       {
         heading: "Marketing",
         blocks: [
@@ -215,7 +215,7 @@ export const DEFAULT_PAGES: PagesContent = {
         blocks: [
           ul(
             "The **email provider** configured by the site operator handles password-reset emails (it receives your email address and the message).",
-            "**Google**, only if you choose to connect Google Calendar.",
+            "**Google**, only if you allow analytics cookies (Google Analytics) or choose to connect Google Calendar.",
             "**YouTube or Vimeo**, only if you allow embedded videos on a page that has one."
           ),
         ],
@@ -238,14 +238,14 @@ export const DEFAULT_PAGES: PagesContent = {
   cookie: {
     title: "Cookie policy",
     intro: "This page explains the cookies and similar technologies DIRECTOR.LTD uses, why, and how to change your choices.",
-    lastUpdated: "26 October 2026",
+    lastUpdated: "14 December 2026",
     sections: [
       { heading: "What cookies and similar technologies are", blocks: [p("Cookies are small text files a website stores in your browser. Similar technologies, such as the browser's session storage and local storage, also keep small pieces of information on your device. Some are essential for a site to work; others are optional. Every one the application uses is listed below.")] },
       {
         heading: "Optional: embedded videos",
         anchor: "embedded-videos",
         blocks: [
-          p("A page on this site can contain a YouTube or Vimeo video if an editor adds one. These are the only optional technologies the site has. Their players come from **youtube-nocookie.com** (YouTube, a Google service) and **player.vimeo.com** (Vimeo), and those companies may set their own cookies or read information from your device when a player loads, under their own policies."),
+          p("A page on this site can contain a YouTube or Vimeo video if an editor adds one. These videos are optional. Their players come from **youtube-nocookie.com** (YouTube, a Google service) and **player.vimeo.com** (Vimeo), and those companies may set their own cookies or read information from your device when a player loads, under their own policies."),
           ul(
             "Until you allow embedded videos, the player is **not loaded**: your browser makes no request to YouTube or Vimeo, and a placeholder is shown instead.",
             "If you allow them and later change your mind, the player is removed from the page straight away. Cookies a provider has already stored on its own domain can only be removed through your browser's settings.",
@@ -253,7 +253,7 @@ export const DEFAULT_PAGES: PagesContent = {
           ),
         ],
       },
-      { heading: "What we do not use", blocks: [p("We checked the site's code and its content security policy, which only lets pages load scripts, images, fonts and data connections from the site itself. The site does not load analytics, advertising or tracking scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider.")] },
+      { heading: "What we do not use", blocks: [p("Apart from Google Analytics, which runs only if you allow it and never on the pages after sign-in, the site does not load any tracking scripts. It does not load advertising scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider.")] },
       {
         heading: "Things you start yourself",
         blocks: [
@@ -352,6 +352,23 @@ export const pagesSchema = obj({
 
 export const MAX_PAGES_BYTES = 96 * 1024;
 
+// Built-in sentences that stopped being true when Google Analytics was added (December 2026). A saved copy of these pages keeps its own
+// text, so a sentence that is still exactly the old built-in one is replaced when it is read; anything reworded by a person is left alone.
+const RETIRED = new Map<string, string>([
+  ["We use strictly necessary cookies to keep you signed in and the site secure. YouTube or Vimeo videos only load if you allow them. We do not use advertising or analytics cookies.", "We use strictly necessary cookies to keep you signed in and the site secure. With your permission we also use Google Analytics to see how the site is used, and load YouTube or Vimeo videos. We do not use advertising cookies."],
+  ["To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. We do not use analytics or advertising technologies on this site; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use.", "To provide and secure your account, show you your own work, let supervisors see work that was done, apply the free-account allowance, and send the password-reset email you request. If you allow it, Google Analytics also shows us how the public pages are used. We do not use advertising technologies; see the [Cookie policy](/cookie-policy) for the cookies and similar storage it does use."],
+  ["We checked the site's code and its content security policy, which only lets pages load scripts, images, fonts and data connections from the site itself. The site does not load analytics, advertising or tracking scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider.", "Apart from Google Analytics, which runs only if you allow it and never on the pages after sign-in, the site does not load any tracking scripts. It does not load advertising scripts, tracking pixels or social-media widgets, and the fonts are served from the site itself rather than from a font provider."],
+  ["A page on this site can contain a YouTube or Vimeo video if an editor adds one. These are the only optional technologies the site has. Their players come from **youtube-nocookie.com** (YouTube, a Google service) and **player.vimeo.com** (Vimeo), and those companies may set their own cookies or read information from your device when a player loads, under their own policies.", "A page on this site can contain a YouTube or Vimeo video if an editor adds one. These videos are optional. Their players come from **youtube-nocookie.com** (YouTube, a Google service) and **player.vimeo.com** (Vimeo), and those companies may set their own cookies or read information from your device when a player loads, under their own policies."],
+  ["**Google**, only if you choose to connect Google Calendar.", "**Google**, only if you allow analytics cookies (Google Analytics) or choose to connect Google Calendar."],
+  ["26 October 2026", "14 December 2026"],
+]);
+function withoutRetired(v: unknown): unknown {
+  if (typeof v === "string") return RETIRED.get(v) ?? v;
+  if (Array.isArray(v)) return v.map(withoutRetired);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutRetired(x)]));
+  return v;
+}
+
 export type PagesResult = { ok: true; content: PagesContent } | { ok: false; issues: { path: string; message: string }[] };
 
 export function parsePagesContent(input: unknown): PagesResult {
@@ -362,7 +379,7 @@ export function parsePagesContent(input: unknown): PagesResult {
     return { ok: false, issues: [{ path: "", message: "Content is not valid JSON." }] };
   }
   if (bytes > MAX_PAGES_BYTES) return { ok: false, issues: [{ path: "", message: `Content is too large (${bytes} bytes; the limit is ${MAX_PAGES_BYTES}).` }] };
-  const r = pagesSchema.safeParse(input);
+  const r = pagesSchema.safeParse(withoutRetired(input));
   if (r.success) return { ok: true, content: r.data as PagesContent };
   return { ok: false, issues: r.error.issues.slice(0, 25).map((i) => ({ path: i.path.join("."), message: i.message })) };
 }

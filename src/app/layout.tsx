@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@/components/consent/Analytics";
 import { TextProvider } from "@/components/text/TextProvider";
 import { getTextOverrides } from "@/lib/text/store";
 
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-slate-900"><TextProvider overrides={overrides}>{children}</TextProvider></body>
+      <body className="min-h-full flex flex-col bg-background text-slate-900"><TextProvider overrides={overrides}>{children}</TextProvider><Analytics /></body>
     </html>
   );
 }

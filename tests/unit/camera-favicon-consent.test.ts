@@ -107,7 +107,7 @@ test("social preview images are real 1200x630 pictures, separate from the favico
 });
 
 // ---- consent ------------------------------------------------------------------------------------------------------------------
-test("consent matches what the app really uses: essential (always on) and embedded video only; no tracking anywhere in the source", () => {
+test("consent matches what the app really uses: essential (always on), embedded video and Google Analytics; no other tracking in the source", () => {
   const ui = read("src/components/consent/CookieConsent.tsx");
   // The button labels are editable in the CMS; their built-in text lives in pages-basic.ts.
   const labels = read("src/lib/site-content/pages-basic.ts");
@@ -118,7 +118,8 @@ test("consent matches what the app really uses: essential (always on) and embedd
   assert.match(ui, /Cookie settings/);
   assert.match(ui, /Always on/);
   assert.match(ui, /Embedded videos \(YouTube, Vimeo\)/);
-  assert.match(labels, /We do not use advertising or analytics cookies/);
+  assert.match(ui, /Analytics \(Google Analytics\)/);
+  assert.match(labels, /With your permission we also use Google Analytics/);
   assert.match(ui, /Strictly necessary/);
   assert.match(ui, /role="dialog" aria-modal="true"/);
   assert.match(ui, /Escape/);
@@ -128,11 +129,11 @@ test("consent matches what the app really uses: essential (always on) and embedd
     for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const rel = `${dir}/${e.name}`;
       if (e.isDirectory()) walk(rel);
-      else if (/\.(tsx?|jsx?)$/.test(e.name) && /(googletagmanager|google-analytics|gtag\(|fbq\(|hotjar|plausible\.io|segment\.com|mixpanel|clarity\.ms|doubleclick)/i.test(read(rel))) offenders.push(rel);
+      else if (/\.(tsx?|jsx?)$/.test(e.name) && rel !== "src/components/consent/Analytics.tsx" && /(googletagmanager|google-analytics|gtag\(|fbq\(|hotjar|plausible\.io|segment\.com|mixpanel|clarity\.ms|doubleclick)/i.test(read(rel))) offenders.push(rel);
     }
   };
   walk("src");
-  assert.deepEqual(offenders, [], "no analytics / advertising / tracking code exists, so none may be listed or gated");
+  assert.deepEqual(offenders, [], "no other analytics / advertising / tracking code exists, so none may be listed or gated");
 });
 
 test("every third-party video iframe is behind the consent gate; the banner is on the public homepage only; the footer can reopen the settings", () => {

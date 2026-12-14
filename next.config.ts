@@ -10,14 +10,16 @@ const isDev = process.env.NODE_ENV === "development";
 // frame-src: the website editor's video sections embed YouTube (privacy-enhanced domain) and Vimeo players, and the editor page
 // itself frames its own canvas ('self'); nothing else can be embedded.
 // The editor's canvas (/website-preview/editor) is the one page that may be framed, and only by this same origin.
+// Google Analytics (public pages, only after the visitor allows it: src/components/consent/Analytics.tsx) is the only outside script.
+const GA_SEND = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
 const cspFor = (frameAncestors: string) =>
   [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob: ${GA_SEND}`,
     "font-src 'self' data:",
-    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self' ${GA_SEND}${isDev ? " ws: wss:" : ""}`,
     "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
     "object-src 'none'",
     "base-uri 'self'",

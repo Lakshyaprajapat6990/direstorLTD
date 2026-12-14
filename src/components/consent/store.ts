@@ -1,6 +1,6 @@
 "use client";
 
-import { CONSENT_COOKIE, CONSENT_EVENT, clearConsentCookieString, consentCookieString, parseConsent, type Consent } from "@/lib/consent";
+import { CONSENT_COOKIE, CONSENT_EVENT, clearConsentCookieString, consentCookieString, parseConsent, type Consent, type ConsentChoice } from "@/lib/consent";
 
 // Browser-side access to the consent cookie, shaped for useSyncExternalStore: the server snapshot is null ("not known yet"), the
 // client snapshot is the raw cookie value ("" when there is none). Components parse it with parseConsent.
@@ -29,10 +29,10 @@ const isSecurePage = () => window.location.protocol === "https:";
 
 // Saves the choice and CONFIRMS it was stored by reading it back. Returns false when the browser refused the cookie (cookies blocked),
 // in which case nothing is announced and the caller keeps the banner / settings open and says so, instead of pretending it was saved.
-export function writeConsent(media: boolean): boolean {
-  document.cookie = consentCookieString(media, isSecurePage());
+export function writeConsent(choice: ConsentChoice): boolean {
+  document.cookie = consentCookieString(choice, isSecurePage());
   const saved = parseConsent(getConsentSnapshot());
-  if (!saved || saved.media !== media) return false;
+  if (!saved || saved.media !== choice.media || saved.analytics !== choice.analytics) return false;
   window.dispatchEvent(new Event(CONSENT_EVENT));
   return true;
 }
