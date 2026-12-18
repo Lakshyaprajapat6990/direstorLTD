@@ -336,7 +336,8 @@ export function HomeView({ content: c, stats, structure = null, editing = false,
     structure: (
       <section className="py-24" style={secStyle("structure")} {...ed("section:structure")} {...lock(LOCK.claim)}>
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1fr_1.2fr]">
-          <div className="min-w-0">
+          {/* Its words: a click here opens them for editing (a click elsewhere selects the whole section to move it). */}
+          <div className="min-w-0" {...lock(LOCK.claim)}>
             <Eyebrow>{corp.eyebrow}</Eyebrow>
             <h2 className="mt-4 text-5xl font-extrabold leading-tight tracking-tight text-indigo-900">{corp.heading}</h2>
             <p className="mt-5 text-lg leading-relaxed text-slate-500">{corp.text}</p>
