@@ -38,7 +38,7 @@ export function EditorCanvas({ initialContent, stats, structure = null }: { init
       if (m.type === "cms:content") {
         setContent(m.content as EditableContent);
         send({ type: "cms:ready" });
-      } else {
+      } else if (m.type === "cms:select") {
         setSelected(m.path);
         pendingScroll.current = m.scroll && m.path ? m.path : null;
       }

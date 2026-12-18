@@ -9,7 +9,8 @@ const isDev = process.env.NODE_ENV === "development";
 //
 // frame-src: the website editor's video sections embed YouTube (privacy-enhanced domain) and Vimeo players, and the editor page
 // itself frames its own canvas ('self'); nothing else can be embedded.
-// The editor's canvas (/website-preview/editor) is the one page that may be framed, and only by this same origin.
+// The editor's canvases (/website-preview/editor for the home page, /website-preview/pages/<page> for the other pages) are the only
+// pages that may be framed, and only by this same origin.
 // Google Analytics (public pages, only after the visitor allows it: src/components/consent/Analytics.tsx) is the only outside script.
 const GA_SEND = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
 const cspFor = (frameAncestors: string) =>
@@ -48,8 +49,9 @@ const nextConfig: NextConfig = {
   async headers() {
     // Every path gets the strict set, except the editor canvas, which is matched by the one rule that allows same-origin framing.
     return [
-      { source: "/((?!website-preview/editor$).*)", headers: securityHeaders },
+      { source: "/((?!website-preview/editor$|website-preview/pages/).*)", headers: securityHeaders },
       { source: "/website-preview/editor", headers: editorCanvasHeaders },
+      { source: "/website-preview/pages/:page", headers: editorCanvasHeaders },
     ];
   },
 };

@@ -5,7 +5,7 @@ import { BarChart3, Building2, CheckCircle2, FileText, MapPin, ShieldCheck } fro
 import { getTx } from "@/lib/text/store";
 import type { Tx } from "@/lib/text/tx";
 import { HeaderContact } from "@/components/marketing/HeaderContact";
-import { getPagesContent } from "@/lib/site-content/pages-store";
+import type { HeaderLabels } from "@/lib/site-content/pages-basic";
 
 // The two-panel frame shared by sign in, create account and password recovery: a branded panel on the left (about 52% of a desktop
 // screen) and the form in a compact card on the right. Presentation only; no authentication logic lives here.
@@ -142,12 +142,20 @@ export async function AuthShell({
   mobileHeadline,
   intro,
   points,
+  contact,
+  introAttrs = {},
+  pointAttrs = [],
   children,
 }: {
   headline: React.ReactNode;
   mobileHeadline: React.ReactNode;
   intro: string;
   points: { icon: LucideIcon; text: string }[];
+  // The phone and WhatsApp line (the CMS header labels).
+  contact: HeaderLabels;
+  // The website editor's click targets (data-cms), absent on the public page.
+  introAttrs?: Record<string, string>;
+  pointAttrs?: Record<string, string>[];
   children: React.ReactNode;
 }) {
   const tx = await getTx();
@@ -165,16 +173,16 @@ export async function AuthShell({
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden /> {tx("public.auth.shell.badge", "UK company data from Companies House")}
           </span>
           <h2 className="mt-4 text-3xl font-bold leading-[1.12] tracking-tight xl:text-[2.6rem]">{headline}</h2>
-          <p className="mt-3 max-w-[30rem] text-sm leading-relaxed text-indigo-100">{intro}</p>
+          <p className="mt-3 max-w-[30rem] text-sm leading-relaxed text-indigo-100" {...introAttrs}>{intro}</p>
           <ul className="mt-5 hidden gap-y-2 text-[13px] text-indigo-50 [@media(min-height:880px)]:grid">
-            {points.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5">
+            {points.map(({ icon: Icon, text }, i) => (
+              <li key={i} className="flex items-center gap-2.5">
                 <Icon className="h-4 w-4 shrink-0 text-sky-300" aria-hidden />
-                {text}
+                <span {...(pointAttrs[i] ?? {})}>{text}</span>
               </li>
             ))}
           </ul>
-          <HeaderContact labels={(await getPagesContent()).header} className="mt-5 text-sm" />
+          <HeaderContact labels={contact} className="mt-5 text-sm" />
           <div className="mt-7">
             <DataPreview tx={tx} />
           </div>

@@ -16,7 +16,7 @@ export const POLICY_LAST_UPDATED = "14 December 2026";
 
 const navLink = "rounded-sm focus-ring";
 
-export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATED, cookieText, footer = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY, headerLabels = DEFAULT_HEADER_LABELS, children }: { title: string; intro: string; lastUpdated?: string; cookieText?: CookieBannerText; footer?: FooterLabels; company?: CompanyDetails; headerLabels?: HeaderLabels; children: React.ReactNode }) {
+export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATED, cookieText, footer = DEFAULT_FOOTER_LABELS, company = DEFAULT_COMPANY, headerLabels = DEFAULT_HEADER_LABELS, preview = false, attrs = {}, children }: { title: string; intro: string; lastUpdated?: string; cookieText?: CookieBannerText; footer?: FooterLabels; company?: CompanyDetails; headerLabels?: HeaderLabels; preview?: boolean; attrs?: Partial<Record<"title" | "intro" | "lastUpdated", Record<string, string>>>; children: React.ReactNode }) {
   const tx = await getTx();
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-800">
@@ -46,9 +46,9 @@ export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATE
       </header>
 
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-6 sm:py-14">
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-indigo-950 sm:text-4xl">{title}</h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600">{intro}</p>
-        <p className="mt-2 text-sm text-slate-500">{tx("public.legal.frame.last-updated", "Last updated:")} {lastUpdated}</p>
+        <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-indigo-950 sm:text-4xl" {...attrs.title}>{title}</h1>
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600" {...attrs.intro}>{intro}</p>
+        <p className="mt-2 text-sm text-slate-500">{tx("public.legal.frame.last-updated", "Last updated:")} <span {...attrs.lastUpdated}>{lastUpdated}</span></p>
         <div className="mt-8 space-y-9 text-[15px] leading-relaxed [&>*]:max-w-3xl [&>[data-wide]]:max-w-none [&_a]:font-semibold [&_a]:text-indigo-700 [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mb-3 [&_h2]:scroll-mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-indigo-950 [&_li]:mt-1.5 [&_ul.prose-list]:list-disc [&_ul.prose-list]:pl-6">{children}</div>
       </main>
 
@@ -76,7 +76,8 @@ export async function LegalPage({ title, intro, lastUpdated = POLICY_LAST_UPDATE
         <HeaderContact labels={headerLabels} className="mx-auto max-w-5xl px-5 pb-3 sm:px-6" />
         <CompanyDetailsBlock company={company} tone="dark" heading={false} className="mx-auto max-w-5xl px-5 pb-5 sm:px-6" />
       </footer>
-      <CookieConsent text={cookieText} />
+      {/* Not in the website editor's preview: the banner would cover the page being edited. */}
+      {!preview && <CookieConsent text={cookieText} />}
     </div>
   );
 }

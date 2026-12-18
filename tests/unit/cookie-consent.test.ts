@@ -110,7 +110,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 test("every cookie and browser-storage key the application writes is listed in the cookie policy (a new one fails this test)", () => {
   const files = walk("src");
-  const policy = read("src/app/cookie-policy/page.tsx");
+  const policy = read("src/app/cookie-policy/CookiePolicyView.tsx");
   // cookies set on the server
   const setters = files.flatMap((f) => (read(f).match(/(?:res\.cookies|store|cookieStore|\(await cookies\(\)\))\.set\(/g) ?? []).map(() => f));
   assert.deepEqual([...new Set(setters)].sort(), ["src/app/api/calendar/connect/google/route.ts", "src/lib/auth/session.ts"], "a new server-set cookie must be added to the cookie policy and this list");
@@ -152,7 +152,7 @@ test("Google Analytics exists only in its two files, behind consent; no other an
 });
 
 test("the policy pages exist, are public, link to each other, and invent no business details", () => {
-  for (const [file, h] of [["src/app/cookie-policy/page.tsx", "Cookie policy"], ["src/app/privacy-policy/page.tsx", "Privacy policy"]] as const) {
+  for (const [file, h] of [["src/app/cookie-policy/CookiePolicyView.tsx", "Cookie policy"], ["src/app/privacy-policy/PrivacyView.tsx", "Privacy policy"]] as const) {
     const src = read(file);
     // The page text is editable (Admin > Website content > Other pages); its built-in text lives in pages.ts.
     assert.match(read("src/lib/site-content/pages.ts"), new RegExp(`title: "${h}"`));
@@ -168,14 +168,14 @@ test("the policy pages exist, are public, link to each other, and invent no busi
   // The prominent "Draft for review" box is gone from every policy page. No false assurance replaces it (nothing says reviewed or compliant),
   // and the real disclosures stay: what has not been provided is still listed on the privacy page and the cookie page's contact section.
   assert.ok(!/Draft for review|bg-amber|border-amber/.test(legal));
-  for (const f of ["src/app/cookie-policy/page.tsx", "src/app/privacy-policy/page.tsx"]) assert.ok(!/Draft for review/.test(read(f)), f);
-  for (const f of ["src/app/cookie-policy/page.tsx", "src/app/privacy-policy/page.tsx", "src/components/legal/LegalPage.tsx", "src/lib/site-content/pages.ts"]) assert.ok(!/legally compliant|fully compliant|approved by a lawyer|reviewed by a lawyer|GDPR[- ]compliant/i.test(read(f)), `${f}: no assurance of compliance or review`);
+  for (const f of ["src/app/cookie-policy/CookiePolicyView.tsx", "src/app/privacy-policy/PrivacyView.tsx"]) assert.ok(!/Draft for review/.test(read(f)), f);
+  for (const f of ["src/app/cookie-policy/CookiePolicyView.tsx", "src/app/privacy-policy/PrivacyView.tsx", "src/components/legal/LegalPage.tsx", "src/lib/site-content/pages.ts"]) assert.ok(!/legally compliant|fully compliant|approved by a lawyer|reviewed by a lawyer|GDPR[- ]compliant/i.test(read(f)), `${f}: no assurance of compliance or review`);
   assert.match(legal, /<CookieConsent text=\{cookieText\} \/>/);
   assert.match(read("src/lib/site-content/pages.ts"), /Not yet provided/);
   assert.match(read("src/lib/site-content/pages.ts"), /Contact details for the organisation that runs this site have not been added/);
   // layout: real list navigation, a table that becomes cards on phones, and no <br> elements in the cookie table
   assert.match(legal, /<nav aria-label=\{tx\("public\.legal\.frame\.nav-site", "Site"\)\}>\s*<ul/);
-  const cookiePage = read("src/app/cookie-policy/page.tsx");
+  const cookiePage = read("src/app/cookie-policy/CookiePolicyView.tsx");
   assert.ok(!/<br/.test(cookiePage), "no <br> markers in the cookie table");
   assert.match(cookiePage, /hidden overflow-hidden rounded-xl border border-slate-200 md:block/);
   assert.match(cookiePage, /className="space-y-3 md:hidden"/);
@@ -188,7 +188,8 @@ test("the policy pages exist, are public, link to each other, and invent no busi
 test("the sign-in, register and password-recovery pages (one shared shell) link to the cookie policy, since signing in sets the session cookie", () => {
   const shell = read("src/components/auth/AuthShell.tsx");
   assert.match(shell, /<Link href="\/cookie-policy"/);
-  for (const page of ["login", "register", "forgot-password", "reset-password"]) assert.match(read(`src/app/${page}/page.tsx`), /<AuthShell/, `${page} uses the shared shell`);
+  for (const page of ["login", "register", "forgot-password", "reset-password"]) assert.match(read(`src/app/${page}/page.tsx`), /<(Login|Register|Forgot|Reset)View/, `${page} uses its view`);
+  assert.match(read("src/components/auth/AuthViews.tsx"), /<AuthShell/, "the views use the shared shell");
   // a link only: no banner is mounted on these pages because nothing optional is used there
   assert.ok(!/CookieConsent/.test(shell));
 });

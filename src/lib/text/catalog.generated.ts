@@ -14124,112 +14124,112 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "public.legal.cookies.col-category",
   "text": "Category",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.col-lifetime",
   "text": "How long",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.col-name",
   "text": "Name",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.col-purpose",
   "text": "What it is for",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.col-type",
   "text": "Type and provider",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-1-category",
   "text": "Strictly necessary",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-1-purpose",
   "text": "Keeps you signed in and protects your account. Set only when you sign in. HttpOnly (not readable by page scripts), SameSite=Lax, and Secure on HTTPS.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-2-category",
   "text": "Strictly necessary",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-2-purpose",
   "text": "Protects the connection of a Google Calendar from forged requests. Set only while a signed-in user starts that connection. HttpOnly, SameSite=Lax, limited to /api/calendar.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-3-category",
   "text": "Strictly necessary (records your choice)",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-3-purpose-analytics",
   "text": "Remembers your cookie choice so you are not asked on every visit. Holds only the policy version, your choices for analytics and embedded videos and the time you chose. No personal data.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-4-category",
   "text": "Strictly necessary (for a feature you asked for)",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-4-purpose",
   "text": "Carries the search or filter you were looking at to the Report Builder when a signed-in user clicks to create a report from it. Removed as soon as it is used.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-5-category",
   "text": "Staff-only editor preference",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-5-purpose",
   "text": "Remembers recently used colours in the website editor. Used only by the Super Admin's editor. Never set for public visitors or customers.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-6-category",
   "text": "Optional (analytics)",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.row-6-purpose",
   "text": "Google Analytics: counts visits and shows which public pages are used, so we can improve the site. Set only if you allow analytics, and deleted if you withdraw. Google receives the pages you open, general browser and device details and your approximate location. Not used on the pages after sign-in, and not used for advertising.",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.table-caption",
   "text": "Cookies and similar storage used by DIRECTOR.LTD",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.toc-choice",
   "text": "Change or withdraw your choice",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.toc-label",
   "text": "On this page",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.toc-use",
   "text": "What we use",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.cookies.toc-videos",
   "text": "Embedded videos",
-  "file": "src/app/cookie-policy/page.tsx"
+  "file": "src/app/cookie-policy/CookiePolicyView.tsx"
  },
  {
   "key": "public.legal.frame.home",

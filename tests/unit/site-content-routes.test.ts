@@ -16,7 +16,7 @@ const pages = [path.join(root, "src/app/(app)/admin/website-content/page.tsx"), 
 
 test("the expected Website Content API routes exist (a new route must be added to this inventory deliberately)", () => {
   const rel = apiRoutes.map((f) => path.relative(path.join(root, "src/app/api/admin/website-content"), f).replace(/\\/g, "/")).sort();
-  assert.deepEqual(rel, ["draft/route.ts", "media/route.ts", "pages/route.ts", "publish/route.ts", "rollback/route.ts", "route.ts", "texts/route.ts"]);
+  assert.deepEqual(rel, ["draft/route.ts", "media/route.ts", "pages/draft/route.ts", "pages/publish/route.ts", "pages/rollback/route.ts", "pages/route.ts", "publish/route.ts", "rollback/route.ts", "route.ts", "texts/route.ts"]);
 });
 
 test("every API handler calls the Super Admin guard before it reads the request or touches the database", () => {

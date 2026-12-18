@@ -6,6 +6,9 @@ import { AdminTabs } from "@/components/admin/AdminTabs";
 import { PageHero } from "@/components/admin/AdminUi";
 import { getState, isMissingTable, type CmsState } from "@/lib/site-content/store";
 import { VisualEditor } from "./VisualEditor";
+import { PagesVisualEditor } from "./PagesVisualEditor";
+import { getPagesEditorState, type PagesEditorState } from "@/lib/site-content/pages-store";
+import { EDITABLE_PAGES, PAGE_LABELS, type EditablePage } from "@/lib/site-content/page-editor";
 import { tx } from "@/lib/text/t";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,11 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 // Super Admin only (checked here on the server; the tab being hidden for others is not what protects this page).
-export default async function WebsiteContentPage() {
+export default async function WebsiteContentPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   await requireRole("SUPER_ADMIN");
+  const asked = (await searchParams).page;
+  const page: EditablePage = (EDITABLE_PAGES as readonly string[]).includes(asked ?? "") ? (asked as EditablePage) : "home";
   let state: CmsState | null = null;
+  let pagesState: PagesEditorState | null = null;
   try {
-    state = await getState("home");
+    if (page === "home") state = await getState("home");
+    else pagesState = await getPagesEditorState();
   } catch (err) {
     if (!isMissingTable(err)) throw err;
   }
@@ -32,7 +39,16 @@ export default async function WebsiteContentPage() {
       <p className="text-sm">
         <Link href="/admin/website-content/pages" className="font-semibold text-indigo-600 hover:underline">{tx("app.admin.cms.edit-other-pages-header-footer-corporate", "Edit other pages: header, footer, Corporate structure, About us, Contact, sign-in pages, cookie banner, Google titles, Privacy and Cookie policy →")}</Link>
       </p>
-      {state ? (
+      <nav aria-label="Pages" className="flex flex-wrap gap-1 border-b border-slate-200">
+        {EDITABLE_PAGES.map((p) => (
+          <Link key={p} href={p === "home" ? "/admin/website-content" : `/admin/website-content?page=${p}`} aria-current={p === page ? "page" : undefined} className={`rounded-t-lg px-3 py-2 text-sm font-medium ${p === page ? "border border-b-white border-slate-200 bg-white text-indigo-700" : "text-slate-600 hover:text-slate-900"}`}>
+            {PAGE_LABELS[p]}
+          </Link>
+        ))}
+      </nav>
+      {pagesState ? (
+        <PagesVisualEditor key={page} initial={pagesState} page={page} />
+      ) : state ? (
         <VisualEditor initial={state} />
       ) : (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">

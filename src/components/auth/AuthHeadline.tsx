@@ -16,10 +16,11 @@ function withBrand(text: string) {
   ));
 }
 
-export function AuthHeadline({ lead, accent }: { lead: string; accent: string }) {
+// leadAttrs / accentAttrs: the website editor's click targets (data-cms), absent on the public page.
+export function AuthHeadline({ lead, accent, leadAttrs = {}, accentAttrs = {} }: { lead: string; accent: string; leadAttrs?: Record<string, string>; accentAttrs?: Record<string, string> }) {
   return (
     <>
-      {withBrand(lead)} <span className="text-sky-300">{withBrand(accent)}</span>
+      <span {...leadAttrs}>{withBrand(lead)}</span> <span className="text-sky-300" {...accentAttrs}>{withBrand(accent)}</span>
     </>
   );
 }

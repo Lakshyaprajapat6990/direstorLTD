@@ -131,7 +131,7 @@ function PanelFields<T extends AuthPanel>({ v, set }: { v: T; set: (v: T) => voi
 }
 
 // Up to 4 photos for the About us page, picked from (or uploaded to) the same image library as the home page.
-function PhotosEditor({ photos, onChange }: { photos: { mediaId: string; alt: string }[]; onChange: (v: { mediaId: string; alt: string }[]) => void }) {
+export function PhotosEditor({ photos, onChange }: { photos: { mediaId: string; alt: string }[]; onChange: (v: { mediaId: string; alt: string }[]) => void }) {
   const [picking, setPicking] = useState(false);
   return (
     <div className="space-y-3">

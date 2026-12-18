@@ -12,7 +12,8 @@ import type { PagesContent } from "@/lib/site-content/pages";
 // the Text directory, and the server checks every field again.
 
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
-export function LockedTextEditor({ text }: { text: string }) {
+// textsOnly: offer only the fixed wording from the code (the page editor edits the pages' own text in its draft instead).
+export function LockedTextEditor({ text, textsOnly = false }: { text: string; textsOnly?: boolean }) {
   const [texts, setTexts] = useState<{ overrides: Record<string, string>; version: number } | null>(null);
   const [pages, setPages] = useState<{ content: PagesContent; version: number } | null>(null);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -36,7 +37,7 @@ export function LockedTextEditor({ text }: { text: string }) {
 
   const found = useMemo(() => {
     if (!texts || !pages) return [];
-    const all: TextEntry[] = [...flattenCatalog(TEXT_CATALOG, texts.overrides), ...flattenText(pages.content, "pages")];
+    const all: TextEntry[] = [...flattenCatalog(TEXT_CATALOG, texts.overrides), ...(textsOnly ? [] : flattenText(pages.content, "pages"))];
     return textsInside(all, text);
   }, [texts, pages, text]);
 

@@ -5,6 +5,7 @@ import { logActivity } from "@/lib/activity";
 import { requireSuperAdminForCms } from "@/lib/site-content/guard";
 import { readMutationJson } from "@/lib/site-content/request";
 import { getPagesState, savePages } from "@/lib/site-content/pages-store";
+import { PUBLIC_CMS_PATHS } from "@/lib/site-content/pages-routes";
 
 // Super Admin only. The other pages' text and its version (used by the home page editor's locked-text panel).
 export async function GET() {
@@ -28,7 +29,7 @@ export async function PUT(request: Request) {
   const result = await savePages(parsed.data.content, parsed.data.expectedVersion, { userId: auth.session.userId, name: auth.session.name });
   if (!result.ok) return NextResponse.json({ error: result.error, ...(result.issues ? { issues: result.issues } : {}) }, { status: result.status });
 
-  for (const path of ["/", "/about", "/contact", "/privacy-policy", "/cookie-policy", "/login", "/register", "/forgot-password", "/reset-password"]) {
+  for (const path of PUBLIC_CMS_PATHS) {
     try {
       revalidatePath(path);
     } catch {
