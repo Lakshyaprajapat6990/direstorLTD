@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { cached } from "@/lib/data/cached";
 import { Badge } from "@/components/ui/Badge";
-import { Settings as SettingsIcon, Database, Plug, Users, Workflow, User as UserIcon, Mail, ShieldCheck, CalendarDays, Megaphone } from "lucide-react";
+import { CreditCard, Settings as SettingsIcon, Database, Plug, Users, Workflow, User as UserIcon, Mail, ShieldCheck, CalendarDays, Megaphone } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PageHero, SectionCard, Panel, StatRow, StatusPill } from "@/components/admin/AdminUi";
 import { formatDate } from "@/lib/data/format";
@@ -23,6 +23,8 @@ import { loadConsent, loadProfile } from "@/lib/customer/profile-store";
 import { CustomerDetailsClient } from "./CustomerDetailsClient";
 import { COUNTRY_CODES, countryName } from "@/lib/customer/profile";
 import { MarketingPreferencesClient } from "./MarketingPreferencesClient";
+import { LinkButton } from "@/components/ui/Button";
+import { hasBillingPage } from "@/lib/billing/visible";
 import { tx } from "@/lib/text/t";
 
 // Customer cards: a hairline border with a soft, layered shadow so the sections lift off the page without looking heavy.
@@ -41,7 +43,7 @@ export default async function SettingsPage() {
     const found = await findAvatar(session.userId);
     const picture = found ? avatarUrl(session.userId, found.mtimeMs) : null;
     const initials = session.name.slice(0, 2).toUpperCase();
-    const [{ values: details }, consent] = await Promise.all([loadProfile(session.userId), loadConsent(session.userId)]);
+    const [{ values: details }, consent, billing] = await Promise.all([loadProfile(session.userId), loadConsent(session.userId), hasBillingPage(session)]);
     return (
       <div className="mx-auto w-full max-w-[900px] space-y-5">
         <PageHero icon={SettingsIcon} eyebrow={tx("app.settings.account", "Account")} title={tx("app.settings.settings", "Settings")} description={tx("app.settings.your-director-ltd-account", "Your DIRECTOR.LTD account.")} />
@@ -61,6 +63,11 @@ export default async function SettingsPage() {
             </div>
           </dl>
         </SectionCard>
+        {billing && (
+          <SectionCard className={CARD} icon={CreditCard} tone="violet" title={tx("app.settings.billing", "Plan and billing")} description={tx("app.settings.billing-help", "Your plan, cards, billing details and invoices.")} action={<LinkButton href="/settings/billing" size="sm">{tx("app.settings.open-billing", "Open billing")}</LinkButton>}>
+            {null}
+          </SectionCard>
+        )}
         <section id="profile-picture" className="scroll-mt-24">
           <SectionCard className={CARD} icon={UserIcon} tone="indigo" title={tx("app.settings.profile-picture", "Profile picture")} description={tx("app.settings.shown-in-the-header-next-to", "Shown in the header next to your name. Only you can change it.")}>
             <ProfilePictureEditor currentSrc={picture} initials={initials} />

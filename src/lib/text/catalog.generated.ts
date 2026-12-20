@@ -3662,6 +3662,21 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/timesheets/page.tsx"
  },
  {
+  "key": "app.admin.payments",
+  "text": "Payments",
+  "file": "src/app/(app)/admin/payments/page.tsx"
+ },
+ {
+  "key": "app.admin.payments-description",
+  "text": "Connect Stripe, choose what members can buy, and see every plan, invoice and refund.",
+  "file": "src/app/(app)/admin/payments/page.tsx"
+ },
+ {
+  "key": "app.admin.payments-eyebrow",
+  "text": "Super Admin",
+  "file": "src/app/(app)/admin/payments/page.tsx"
+ },
+ {
   "key": "app.admin.payroll-estimate-1",
   "text": "Payroll estimate · {1}",
   "file": "src/app/(app)/admin/timesheets/page.tsx"
@@ -4857,6 +4872,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/api/admin/officers/route.ts"
  },
  {
+  "key": "app.api.member-still-pays",
+  "text": "This member has a paid plan that is still being charged. Cancel it first in Super Admin > Payments.",
+  "file": "src/app/api/users/[id]/route.ts"
+ },
+ {
   "key": "app.api.name",
   "text": "Name",
   "file": "src/app/api/companies/export/route.ts"
@@ -5235,6 +5255,501 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.api.your-message-could-not-be-sent",
   "text": "Your message could not be sent. Please try again later.",
   "file": "src/app/api/contact/route.ts"
+ },
+ {
+  "key": "app.billing.a-month",
+  "text": "a month",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.a-year",
+  "text": "a year",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.accept-terms",
+  "text": "Please agree to the terms first.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.account",
+  "text": "Account",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.active",
+  "text": "Active",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.add-card",
+  "text": "Add a card",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.address-1",
+  "text": "Address",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.address-2",
+  "text": "Address line 2 (optional)",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.already",
+  "text": "You already have a plan. Change it instead of buying a second one.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.back",
+  "text": "Settings",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.buy",
+  "text": "Pay by card",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.cancel",
+  "text": "Cancel my plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.cancelled",
+  "text": "Your plan is cancelled. You will not be charged again.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.card-chosen",
+  "text": "This card is now used for payments.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.card-gone",
+  "text": "That card is not on your account.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.card-in-use",
+  "text": "This card pays for your plan. Add another card, or cancel the plan, before you remove it.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.card-removed",
+  "text": "The card is removed.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.card-saved",
+  "text": "Your card is saved.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.cards",
+  "text": "Saved cards",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.cards-failed",
+  "text": "Your cards could not be loaded. Please reload the page.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.change-plan",
+  "text": "Change plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.changed",
+  "text": "Your plan change is saved.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.changes-to",
+  "text": "Changes to {1} on {2}.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.choose-plan",
+  "text": "Choose a plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.closed",
+  "text": "Online payment is not available right now.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.company",
+  "text": "Company (optional)",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.confirm-cancel",
+  "text": "Cancel your plan? You can use it until {1}.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.confirm-now",
+  "text": "Change to {1} now? What is left of your current plan is taken off, and the difference is charged to your card today.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.confirm-remove",
+  "text": "Remove this card?",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.confirm-renewal",
+  "text": "Change to {1}? You keep your current plan until {2}, and pay the new price from then.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.country",
+  "text": "Country",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.county",
+  "text": "County (optional)",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.description",
+  "text": "Your plan, cards, billing details and invoices.",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.details",
+  "text": "Billing details",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.details-first",
+  "text": "Save your billing details first.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.details-help",
+  "text": "Printed on your invoices. Invoices are sent to this email address.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.details-saved",
+  "text": "Saved. Your next invoices use these details.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.email",
+  "text": "Email for invoices",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.ending",
+  "text": "Ending",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.ends-on",
+  "text": "Your plan ends on {1}. Nothing more will be charged.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.fix-card",
+  "text": "Your last payment did not go through. Add a new card below to keep your plan.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.free-now",
+  "text": "You have a free account.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.i-agree",
+  "text": "I agree to these terms, and that my plan renews by itself until I cancel it.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.invoices",
+  "text": "Invoices and payments",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.keep-plan",
+  "text": "Keep my current plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.kept",
+  "text": "You keep your current plan.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.name",
+  "text": "Full name",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.needed",
+  "text": "Needed before you pay",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.no-cards",
+  "text": "No saved card.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.no-invoices",
+  "text": "No payments yet.",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.no-plan",
+  "text": "You have no plan to change.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.pay-first",
+  "text": "Your last payment did not go through. Please fix your card first.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.payment-problem",
+  "text": "Payment problem",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.pdf-amount",
+  "text": "Amount",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-billed-to",
+  "text": "Billed to",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-company-number",
+  "text": "Company number",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-credit-note",
+  "text": "Credit note",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-credit-note-number",
+  "text": "Credit note number",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-date",
+  "text": "Date",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-description",
+  "text": "Description",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-for-invoice",
+  "text": "For invoice",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-invoice",
+  "text": "Invoice",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-invoice-number",
+  "text": "Invoice number",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-net",
+  "text": "Total without VAT",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-paid-by-card",
+  "text": "Paid by card",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-refund-line",
+  "text": "Refund of invoice {1}",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-test",
+  "text": "TEST - not a real payment",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-total-paid",
+  "text": "Total paid",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-total-refunded",
+  "text": "Total refunded",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-vat",
+  "text": "VAT",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-vat-invoice",
+  "text": "VAT invoice",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pdf-vat-number",
+  "text": "VAT number",
+  "file": "src/lib/billing/pdf.ts"
+ },
+ {
+  "key": "app.billing.pending-first",
+  "text": "A plan change is already waiting. Keep your current plan first, then choose again.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.plan-gone",
+  "text": "That plan is no longer available. Reload the page.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.postcode",
+  "text": "Postcode",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.read-terms",
+  "text": "Read the terms",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.refund",
+  "text": "Refund",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.remove",
+  "text": "Remove",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.renews-on",
+  "text": "Renews by itself on {1}.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.resume",
+  "text": "Continue my plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.resumed",
+  "text": "Your plan continues.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.same-plan",
+  "text": "You are already on this plan.",
+  "file": "src/lib/billing/member.ts"
+ },
+ {
+  "key": "app.billing.save",
+  "text": "Save details",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.saved",
+  "text": "Saved",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.secure",
+  "text": "You pay on Stripe's secure page. DIRECTOR.LTD never sees or stores your card number.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.still-checking",
+  "text": "We are still waiting for the payment to be confirmed. Please reload this page in a minute. You do not need to pay again.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.stripe-problem",
+  "text": "The payment service did not accept this. Nothing was changed. Please try again later.",
+  "file": "src/lib/billing/http.ts"
+ },
+ {
+  "key": "app.billing.switch",
+  "text": "Change to this plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.thanks",
+  "text": "Thank you. Your plan is active and your invoice is below.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.this-is-yours",
+  "text": "Your plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.title",
+  "text": "Billing",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
+  "key": "app.billing.too-many",
+  "text": "Too many tries. Please wait a few minutes.",
+  "file": "src/lib/billing/http.ts"
+ },
+ {
+  "key": "app.billing.town",
+  "text": "Town or city",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.use-card",
+  "text": "Use this card",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.used",
+  "text": "Used for payments",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.vat-number",
+  "text": "Your VAT number (optional)",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.with-vat",
+  "text": "{1} + {2} VAT ({3})",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.yearly-first",
+  "text": "Your yearly plan is already paid. Cancel it, and choose the new plan when the year ends.",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
+ },
+ {
+  "key": "app.billing.your-plan",
+  "text": "Your plan",
+  "file": "src/app/(app)/settings/billing/BillingClient.tsx"
  },
  {
   "key": "app.calendar.assigned",
@@ -9312,6 +9827,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/lib/mail/templates.ts"
  },
  {
+  "key": "app.emails.invoice",
+  "text": "Invoice",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
   "key": "app.emails.name",
   "text": "Name",
   "file": "src/lib/mail/templates.ts"
@@ -9339,6 +9859,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "app.emails.not-you-reset-password",
   "text": "Not you? Reset password",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
+  "key": "app.emails.open-billing",
+  "text": "Open billing",
   "file": "src/lib/mail/templates.ts"
  },
  {
@@ -9427,6 +9952,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/lib/mail/templates.ts"
  },
  {
+  "key": "app.emails.thank-you-for-your-payment",
+  "text": "Thank you for your payment",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
   "key": "app.emails.thanks-for-joining-director-ltd-you",
   "text": "Thanks for joining DIRECTOR.LTD. You can now search UK companies and their directors, save companies and build reports.",
   "file": "src/lib/mail/templates.ts"
@@ -9449,6 +9979,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "app.emails.too-large-to-attach-download-them",
   "text": "Too large to attach: download them below",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
+  "key": "app.emails.total-paid",
+  "text": "Total paid",
   "file": "src/lib/mail/templates.ts"
  },
  {
@@ -9499,6 +10034,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "app.emails.your-free-account-is-ready",
   "text": "Your free account is ready",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
+  "key": "app.emails.your-invoice-1",
+  "text": "Your DIRECTOR.LTD invoice {1}",
+  "file": "src/lib/mail/templates.ts"
+ },
+ {
+  "key": "app.emails.your-invoice-is-attached",
+  "text": "Your invoice is attached as a PDF. You can also find every invoice in your account.",
   "file": "src/lib/mail/templates.ts"
  },
  {
@@ -11697,6 +12242,16 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/settings/CalendarSettingsClient.tsx"
  },
  {
+  "key": "app.settings.billing",
+  "text": "Plan and billing",
+  "file": "src/app/(app)/settings/page.tsx"
+ },
+ {
+  "key": "app.settings.billing-help",
+  "text": "Your plan, cards, billing details and invoices.",
+  "file": "src/app/(app)/settings/page.tsx"
+ },
+ {
   "key": "app.settings.business-name",
   "text": "Business name",
   "file": "src/app/(app)/settings/CustomerDetailsClient.tsx"
@@ -11989,6 +12544,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
  {
   "key": "app.settings.npm-run-ch-stream",
   "text": "npm run ch:stream",
+  "file": "src/app/(app)/settings/page.tsx"
+ },
+ {
+  "key": "app.settings.open-billing",
+  "text": "Open billing",
   "file": "src/app/(app)/settings/page.tsx"
  },
  {
@@ -12317,6 +12877,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/companies/advanced/page.tsx"
  },
  {
+  "key": "app.tab-title.billing",
+  "text": "Billing",
+  "file": "src/app/(app)/settings/billing/page.tsx"
+ },
+ {
   "key": "app.tab-title.calendar",
   "text": "Calendar",
   "file": "src/app/(app)/calendar/page.tsx"
@@ -12360,6 +12925,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.tab-title.my-work",
   "text": "My work",
   "file": "src/app/(app)/work/page.tsx"
+ },
+ {
+  "key": "app.tab-title.payments",
+  "text": "Payments",
+  "file": "src/app/(app)/admin/payments/page.tsx"
  },
  {
   "key": "app.tab-title.red-flagged-companies",

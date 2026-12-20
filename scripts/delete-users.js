@@ -51,6 +51,8 @@ const emails = [...new Set(args.filter((a) => !a.startsWith("--")).map((a) => a.
     ]);
     let refuse = null;
     if (u.role === "SUPER_ADMIN") refuse = "Super Admin - never deleted by this script";
+    else if (await db.memberSubscription.count({ where: { userId: id, status: { in: ["active", "trialing", "past_due", "unpaid", "paused"] }, accountRef: { endsWith: ":live" }, cancelAtPeriodEnd: false } }).catch(() => 0))
+      refuse = "has a PAID PLAN that Stripe still charges - cancel it first in Super Admin > Payments";
     else if (u.active && !ACTIVE_OK) refuse = "account is ACTIVE - deactivate it first, or add --include-active";
     console.log(`${refuse ? "SKIP  " : "DELETE"}  ${u.email} (${u.name}, ${u.role}, ${u.active ? "active" : "inactive"})` +
       `  reports ${reports}, timesheets ${timesheets}, activity ${activity}, sessions ${sessions}, work given ${given}, work received ${received},` +

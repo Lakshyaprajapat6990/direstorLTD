@@ -13,12 +13,13 @@ const TABS: { key: string; href: string; label: string; superOnly?: boolean; per
   { key: "activity", href: "/admin/activity", get label() { return tx("app.admin.activity-reports", "Activity & reports"); }, permission: "staff.activity" },
   { key: "timesheets", href: "/admin/timesheets", get label() { return tx("app.admin.timesheets", "Timesheets"); }, permission: "timesheets.approve" },
   { key: "customers", href: "/admin/customers", get label() { return tx("app.admin.customers", "Customers"); }, superOnly: true },
+  { key: "payments", href: "/admin/payments", get label() { return tx("app.admin.payments", "Payments"); }, superOnly: true },
   { key: "digests", href: "/admin/daily-digests", get label() { return tx("app.admin.daily-digests", "Daily digests"); }, superOnly: true },
   { key: "columns", href: "/admin/columns", get label() { return tx("app.admin.column-default-settings", "Column & Default Settings"); }, superOnly: true },
   { key: "content", href: "/admin/website-content", get label() { return tx("app.admin.website-content-cms", "Website Content (CMS)"); }, superOnly: true },
 ];
 
-export type AdminTabKey = "overview" | "staff" | "activity" | "timesheets" | "customers" | "digests" | "columns" | "content";
+export type AdminTabKey = "overview" | "staff" | "activity" | "timesheets" | "customers" | "payments" | "digests" | "columns" | "content";
 
 export function AdminTabs({ active, viewer }: { active: AdminTabKey; viewer?: { role: UserRole; permissions: readonly string[] } }) {
   // Existing callers are Super Admin-only pages and pass no viewer.

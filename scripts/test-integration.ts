@@ -59,7 +59,7 @@ async function main() {
     if (mig.status !== 0) throw new Error("migrate deploy failed");
 
     const authSecret = randomBytes(48).toString("base64url");
-    const common = { AUTH_SECRET: authSecret, TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("hex"), TRUST_PROXY: "1", RESEND_API_KEY: "", EMAIL_FROM: "", APP_URL: "", RESEND_API_URL: "" }; // blank on purpose: next start would otherwise read a developer's real .env.local
+    const common = { STRIPE_API_BASE: "http://127.0.0.1:2528", AUTH_SECRET: authSecret, TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("hex"), TRUST_PROXY: "1", RESEND_API_KEY: "", EMAIL_FROM: "", APP_URL: "", RESEND_API_URL: "" }; // blank on purpose: next start would otherwise read a developer's real .env.local
     // Google Calendar: the first two servers are deliberately NOT configured (whatever the developer's .env says), the third
     // is configured with fake credentials so the connect / callback flow can be tested without talking to Google.
     const noGoogle = { GOOGLE_CALENDAR_CLIENT_ID: "", GOOGLE_CALENDAR_CLIENT_SECRET: "", GOOGLE_CALENDAR_REDIRECT_URI: "" };

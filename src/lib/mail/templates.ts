@@ -24,6 +24,7 @@ const THEMES = {
   reminder: { color: "#d97706", soft: "#fffbeb", icon: "&#9200;", get label() { return tx("app.emails.reminder", "Reminder"); } },
   contact: { color: "#db2777", soft: "#fdf2f8", icon: "&#128172;", get label() { return tx("app.emails.contact-form", "Contact form"); } },
   test: { color: "#2563eb", soft: "#eff6ff", icon: "&#9989;", get label() { return tx("app.emails.test", "Test"); } },
+  invoice: { color: "#2563eb", soft: "#eff6ff", icon: "&#129534;", get label() { return tx("app.emails.invoice", "Invoice"); } },
 } satisfies Record<string, Theme>;
 
 interface Parts {
@@ -126,6 +127,16 @@ export const newUserAlertEmail = (base: string, u: { name: string; email: string
     title: tx("app.emails.a-new-customer-has-registered", "A new customer has registered"),
     facts: [[tx("app.emails.name", "Name"), oneLine(u.name)], [tx("app.emails.email", "Email"), oneLine(u.email, 254)]],
     link: { label: tx("app.emails.open-users", "Open users"), url: `${base}/users` },
+  });
+
+export const invoiceEmail = (base: string, i: { number: string; total: string }) =>
+  render({
+    theme: THEMES.invoice,
+    subject: tx("app.emails.your-invoice-1", "Your DIRECTOR.LTD invoice {1}").replace("{1}", i.number),
+    title: tx("app.emails.thank-you-for-your-payment", "Thank you for your payment"),
+    paragraphs: [tx("app.emails.your-invoice-is-attached", "Your invoice is attached as a PDF. You can also find every invoice in your account.")],
+    facts: [[tx("app.emails.invoice", "Invoice"), i.number], [tx("app.emails.total-paid", "Total paid"), i.total]],
+    link: { label: tx("app.emails.open-billing", "Open billing"), url: `${base}/settings/billing` },
   });
 
 export const passwordChangedEmail = (base: string) =>

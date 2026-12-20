@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import { findScopedUser } from "@/lib/staff/scope";
 import { MAX_RATE_MINOR, isCurrency } from "@/lib/staff/money";
 import type { UserRole } from "@/lib/types";
+import { hasPayingPlan } from "@/lib/billing/paying";
 import { tx } from "@/lib/text/t";
 
 const bodySchema = z
@@ -70,6 +71,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const data: Record<string, unknown> = {};
   const changed: string[] = [];
 
+  // A deactivated member could not sign in to cancel, but Stripe would keep charging the card.
+  if (input.active === false && target.role === "CUSTOMER" && (await hasPayingPlan(id))) {
+    return NextResponse.json({ error: tx("app.api.member-still-pays", "This member has a paid plan that is still being charged. Cancel it first in Super Admin > Payments.") }, { status: 409 });
+  }
   if (input.active !== undefined && input.active !== target.active) {
     data.active = input.active;
     changed.push(input.active ? "activated" : "deactivated");

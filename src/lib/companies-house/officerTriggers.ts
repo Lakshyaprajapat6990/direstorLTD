@@ -1,3 +1,4 @@
+import { customerPermissions } from "@/lib/billing/entitlement";
 import { db } from "@/lib/db";
 import { buildCompanyWhere } from "@/lib/data/companies";
 import { hasActiveDirectorRules } from "@/lib/filters/compile";
@@ -114,8 +115,9 @@ export async function queueTrackedCompanies(
 // ---- reports -------------------------------------------------------------------------------------------------------
 // May this report owner see director data at all? (A report's companies are only queued for people who could read the result.)
 export async function ownerCanSeeDirectors(ownerId: string): Promise<boolean> {
-  const u = await db.user.findUnique({ where: { id: ownerId }, select: { role: true, permissions: true, active: true } });
+  const u = await db.user.findUnique({ where: { id: ownerId }, select: { id: true, email: true, role: true, permissions: true, active: true } });
   if (!u || !u.active) return false;
+  if (u.role === "CUSTOMER") return (await customerPermissions(u)).includes("companies.directors");
   return can({ role: u.role as UserRole, permissions: resolvePermissions(u.role as UserRole, u.permissions) }, "companies.directors");
 }
 

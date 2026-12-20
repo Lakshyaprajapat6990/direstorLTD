@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import type { UserRole } from "@/lib/types";
 import { resolvePermissions, type PermissionKey } from "@/lib/auth/permissions";
+import { customerPermissions } from "@/lib/billing/entitlement";
 import { SESSION_MAX_AGE_SECONDS, SESSION_TOUCH_INTERVAL_MS } from "@/lib/staff/sessions";
 
 const SESSION_COOKIE = "director_session";
@@ -84,12 +85,13 @@ export async function getSession(opts: { touch?: boolean } = {}): Promise<Sessio
   if (!claims?.userId) return null;
 
   const userSelect = { id: true, email: true, name: true, role: true, active: true, permissions: true } as const;
-  const to = (u: { id: string; email: string; name: string; role: string; permissions: string | null }, sid?: string): SessionPayload => ({
+  const to = async (u: { id: string; email: string; name: string; role: string; permissions: string | null }, sid?: string): Promise<SessionPayload> => ({
     userId: u.id,
     email: u.email,
     name: u.name,
     role: u.role as UserRole,
-    permissions: resolvePermissions(u.role as UserRole, u.permissions),
+    // A member's features also depend on their plan once payments are switched on (src/lib/billing/entitlement.ts).
+    permissions: u.role === "CUSTOMER" ? await customerPermissions(u) : resolvePermissions(u.role as UserRole, u.permissions),
     ...(sid ? { sid } : {}),
   });
 

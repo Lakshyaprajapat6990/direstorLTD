@@ -58,6 +58,10 @@ model User {
   timesheets             Timesheet[]             @relation("TimesheetOwner")
   timesheetsReviewed     Timesheet[]             @relation("TimesheetReviewer")
   avatar                 UserAvatar?
+  billingDetails         BillingDetails?
+  billingCustomers       BillingCustomer[]
+  subscriptions          MemberSubscription[]
+  invoices               Invoice[]
 
   @@index([managerId])
 }
@@ -901,4 +905,141 @@ model DailyDigest {
   pdfBytes         Int
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+}
+
+// ---- paid membership (src/lib/billing) -----------------------------------------------------------------------------------------
+// Card numbers are never stored: members type them on Stripe's own page. The Stripe keys are stored encrypted (AES-256-GCM).
+
+// One row ("default"). accountRef is "<stripe account id>:<live|test>": customers and subscriptions belong to exactly one of them, so
+// nothing bought with a test key ever counts once the live key is connected.
+model BillingSettings {
+  id                String   @id @default("default")
+  enabled           Boolean  @default(false)
+  accountRef        String?
+  accountName       String?
+  liveMode          Boolean  @default(false)
+  secretKeyEnc      String?
+  keyLast4          String?
+  webhookSecretEnc  String?
+  webhookEndpointId String?
+  testEmails        String   @default("[]") // JSON array: the only members who see payments while a TEST key is connected
+  freePermissions   String? // JSON array of permission keys free members keep. NULL = everything (as before payments existed)
+  businessName      String   @default("")
+  businessAddress   String   @default("")
+  businessEmail     String   @default("")
+  companyNumber     String   @default("")
+  vatNumber         String   @default("")
+  vatRateBp         Int      @default(0) // basis points: 2000 = 20%
+  invoicePrefix     String   @default("INV-")
+  invoiceFooter     String   @default("")
+  showLogo          Boolean  @default(true)
+  terms             String   @default("")
+  invoiceNext       Int      @default(1)
+  creditNext        Int      @default(1)
+  testInvoiceNext   Int      @default(1)
+  testCreditNext    Int      @default(1)
+  updatedAt         DateTime @updatedAt
+}
+
+model BillingPlan {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  priceMinor  Int // pence, WITHOUT VAT
+  interval    String // "month" | "year"
+  permissions String // JSON array of permission keys the plan unlocks
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BillingDetails {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  company   String   @default("")
+  email     String
+  address1  String
+  address2  String   @default("")
+  town      String
+  county    String   @default("")
+  postcode  String
+  country   String
+  vatNumber String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model BillingCustomer {
+  id               String @id @default(cuid())
+  userId           String
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountRef       String
+  stripeCustomerId String
+
+  @@unique([userId, accountRef])
+  @@unique([accountRef, stripeCustomerId])
+}
+
+// A copy of the Stripe subscription, refreshed from Stripe itself (never from what a browser or a webhook body claims).
+model MemberSubscription {
+  id                   String    @id @default(cuid())
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountRef           String
+  stripeSubscriptionId String    @unique
+  status               String
+  planId               String
+  planName             String
+  grossMinor           Int
+  vatRateBp            Int
+  interval             String
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  pendingPlanId        String?
+  pendingPlanName      String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([userId, accountRef, status])
+}
+
+// Seller, buyer and lines are snapshots: an issued invoice never changes, and it stays when the member's account is deleted.
+model Invoice {
+  id              String          @id @default(cuid())
+  number          String          @unique
+  liveMode        Boolean
+  accountRef      String
+  userId          String?
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  stripeInvoiceId String          @unique
+  paymentIntentId String?
+  sellerJson      String
+  buyerJson       String
+  linesJson       String
+  netMinor        Int
+  vatMinor        Int
+  totalMinor      Int
+  vatRateBp       Int
+  issuedAt        DateTime
+  emailedAt       DateTime?
+  refunds         InvoiceRefund[]
+  createdAt       DateTime        @default(now())
+
+  @@index([userId, issuedAt])
+  @@index([issuedAt])
+  @@index([paymentIntentId])
+}
+
+model InvoiceRefund {
+  id             String   @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  number         String   @unique // credit note number
+  stripeRefundId String   @unique
+  amountMinor    Int
+  status         String // Stripe's: pending | succeeded | failed | canceled | requires_action
+  createdAt      DateTime
+
+  @@index([invoiceId])
 }
