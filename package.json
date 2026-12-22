@@ -36,7 +36,8 @@
     "typecheck": "tsc --noEmit",
     "jobs:dissolved-sample": "tsx scripts/dissolved-sample.ts",
     "jobs:daily-digest": "tsx scripts/daily-digest.ts",
-    "texts:extract": "tsx scripts/extract-texts.ts"
+    "texts:extract": "tsx scripts/extract-texts.ts",
+    "rebuild": "node scripts/server-build.js .."
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
