@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, History, Mail, MessageSquare, Phone, UserRound } from "lucide-react";
+import { ChevronLeft, History, Mail, MessageSquare, Phone, Receipt, UserRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guard";
 import { AdminTabs } from "@/components/admin/AdminTabs";
@@ -34,10 +34,26 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   });
   if (!user) notFound();
 
-  const [history, eligibility] = await Promise.all([
+  const [history, eligibility, billing] = await Promise.all([
     db.consentRecord.findMany({ where: { userId: id }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 500 }),
     Promise.all(CONSENT_CHANNELS.map((c) => marketingEligibility(id, c))),
+    // The address the customer gave for invoices (Settings > Billing). Separate from the profile above; absent until they save it.
+    db.billingDetails.findUnique({ where: { userId: id } }).catch(() => null),
   ]);
+  const billingRows: [string, string][] = billing
+    ? [
+        [tx("app.admin.billing-name", "Name on invoices"), billing.name],
+        [tx("app.admin.billing-company", "Company"), billing.company],
+        [tx("app.admin.billing-email", "Email for invoices"), billing.email],
+        [tx("app.admin.billing-vat", "VAT number"), billing.vatNumber],
+        [tx("app.admin.address-1", "Address 1"), billing.address1],
+        [tx("app.admin.address-2", "Address 2"), billing.address2],
+        [tx("app.admin.town", "Town"), billing.town],
+        [tx("app.admin.billing-county", "County"), billing.county],
+        [tx("app.admin.postcode", "Postcode"), billing.postcode],
+        [tx("app.admin.country", "Country"), (COUNTRY_CODES as string[]).includes(billing.country) ? countryName(billing.country) : billing.country],
+      ]
+    : [];
   const profile = user.customerProfile;
   // Same mapping the customer's own Settings page uses: the third address line is stored in the address4 column.
   const value = (f: ProfileField): string => {
@@ -90,6 +106,21 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           )}
         </Panel>
       </div>
+
+      <Panel icon={Receipt} tone="indigo" title={tx("app.admin.billing-details", "Billing details")} right={<span className="text-xs text-slate-500">{tx("app.admin.billing-details-source", "Printed on this customer's invoices")}</span>}>
+        {billing ? (
+          <dl className="grid grid-cols-1 gap-x-6 sm:grid-cols-2" data-testid="billing-details">
+            {billingRows.map(([label, v]) => (
+              <div key={label} className="border-b border-slate-200/70 py-1.5 text-sm">
+                <dt className="text-xs text-slate-500">{label}</dt>
+                <dd className={v ? "break-words font-medium text-slate-900" : "text-slate-400"}>{v || tx("app.admin.not-provided", "Not provided")}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-slate-500">{tx("app.admin.no-billing-details", "This customer has not saved billing details yet.")}</p>
+        )}
+      </Panel>
 
       <Panel icon={Mail} tone="emerald" title={tx("app.admin.marketing-permissions", "Marketing permissions")} right={<span className="text-xs text-slate-500">Times shown in {appTimezone()}</span>}>
         <div className="grid gap-4 md:grid-cols-2">

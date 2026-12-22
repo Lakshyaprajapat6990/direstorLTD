@@ -282,6 +282,41 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/components/admin/OfficerPipelinePanel.tsx"
  },
  {
+  "key": "app.admin.billing-company",
+  "text": "Company",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-county",
+  "text": "County",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-details",
+  "text": "Billing details",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-details-source",
+  "text": "Printed on this customer's invoices",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-email",
+  "text": "Email for invoices",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-name",
+  "text": "Name on invoices",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
+  "key": "app.admin.billing-vat",
+  "text": "VAT number",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
   "key": "app.admin.built-utc",
   "text": "Built (UTC)",
   "file": "src/app/(app)/admin/daily-digests/page.tsx"
@@ -3452,6 +3487,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "file": "src/app/(app)/admin/timesheets/page.tsx"
  },
  {
+  "key": "app.admin.no-billing-details",
+  "text": "This customer has not saved billing details yet.",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
+ },
+ {
   "key": "app.admin.no-company-activity-recorded-in-this",
   "text": "No company activity recorded in this period.",
   "file": "src/app/(app)/admin/staff/[id]/page.tsx"
@@ -3905,6 +3945,11 @@ export const TEXT_CATALOG: readonly { key: string; text: string; file: string }[
   "key": "app.admin.pipeline",
   "text": "Pipeline",
   "file": "src/app/(app)/admin/page.tsx"
+ },
+ {
+  "key": "app.admin.postcode",
+  "text": "Postcode",
+  "file": "src/app/(app)/admin/customers/[id]/page.tsx"
  },
  {
   "key": "app.admin.previous",
