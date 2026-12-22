@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: metadataBase(),
   title: {
     default: TITLE,
-    template: "%s â€” DIRECTOR.LTD",
+    template: "%s — DIRECTOR.LTD",
   },
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "DIRECTOR.LTD", title: TITLE, description: DESCRIPTION },
