@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@/components/consent/Analytics";
+import { MethodOverride } from "@/components/http/MethodOverride";
 import { TextProvider } from "@/components/text/TextProvider";
 import { getTextOverrides } from "@/lib/text/store";
 
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: metadataBase(),
   title: {
     default: TITLE,
-    template: "%s — DIRECTOR.LTD",
+    template: "%s â€” DIRECTOR.LTD",
   },
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "DIRECTOR.LTD", title: TITLE, description: DESCRIPTION },
@@ -49,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-slate-900"><TextProvider overrides={overrides}>{children}</TextProvider><Analytics /></body>
+      <body className="min-h-full flex flex-col bg-background text-slate-900"><TextProvider overrides={overrides}>{children}</TextProvider><Analytics /><MethodOverride /></body>
     </html>
   );
 }

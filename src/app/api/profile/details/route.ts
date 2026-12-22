@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { logActivity } from "@/lib/activity";
@@ -16,7 +17,7 @@ export async function GET() {
   return NextResponse.json({ values, phoneVerified }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function PUT(request: Request) {
+async function handlePUT(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   if (session.role !== "CUSTOMER") return NextResponse.json({ error: tx("app.api.forbidden", "Forbidden") }, { status: 403 });
@@ -34,3 +35,7 @@ export async function PUT(request: Request) {
   if (smsWithdrawn) await logActivity(session, "marketing_consent_changed", { meta: { channel: "sms", granted: false, source: "phone_removed" } });
   return NextResponse.json({ ok: true, values: parsed.value, smsConsentWithdrawn: smsWithdrawn }, { headers: { "Cache-Control": "no-store" } });
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ PUT: handlePUT });
+export const PUT = handlePUT;

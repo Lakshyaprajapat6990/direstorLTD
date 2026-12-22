@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { logActivity } from "@/lib/activity";
@@ -6,7 +7,7 @@ import { tx } from "@/lib/text/t";
 
 // A person changes ONLY their own picture: the target is always the signed-in user's id from the server-side session,
 // never a value from the request. The file is checked by size and by its real bytes before anything is written.
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
 
@@ -25,10 +26,14 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE() {
+async function handleDELETE() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   await removeAvatar(session.userId);
   await logActivity(session, "profile_picture_changed", { meta: { action: "removed" } });
   return NextResponse.json({ ok: true });
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ POST: handlePOST, DELETE: handleDELETE });
+export const DELETE = handleDELETE;

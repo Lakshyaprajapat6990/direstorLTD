@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -55,7 +56,7 @@ export async function GET() {
 
 // "Clear completed": removes only the caller's own COMPLETED follow-ups. Open follow-ups, notes, contacts and companies are
 // untouched; activity history is kept and one "followups_cleared" entry is added per affected company.
-export async function DELETE() {
+async function handleDELETE() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "calendar.use");
@@ -73,3 +74,7 @@ export async function DELETE() {
   }
   return NextResponse.json({ ok: true, deleted: count });
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ DELETE: handleDELETE });
+export const DELETE = handleDELETE;

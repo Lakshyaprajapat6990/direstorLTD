@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -62,7 +63,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "reports.edit");
@@ -148,3 +149,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   await logActivity(session, "report_updated", { meta: { name: updated.name }, reportId: id });
   return NextResponse.json({ report: updated });
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ DELETE: handleDELETE });
+export const DELETE = handleDELETE;

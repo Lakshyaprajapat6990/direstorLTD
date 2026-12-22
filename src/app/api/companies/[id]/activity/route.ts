@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth/session";
@@ -8,7 +9,7 @@ import { tx } from "@/lib/text/t";
 // "Clear all activities": removes only the signed-in user's own CRM activity entries for THIS company (the same rows the
 // Activity tab lists). Other users', other companies' and non-CRM entries are never matched, and no CRM data (notes,
 // contacts, follow-ups, state) is touched - the underlying actions stay exactly as they were.
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: tx("app.api.unauthorized", "Unauthorized") }, { status: 401 });
   const denied = denyUnless(session, "crm.notes");
@@ -18,3 +19,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { count } = await db.activityLog.deleteMany({ where: { userId: session.userId, companyId: id, action: { in: [...CRM_ACTIONS] } } });
   return NextResponse.json({ ok: true, deleted: count });
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ DELETE: handleDELETE });
+export const DELETE = handleDELETE;

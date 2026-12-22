@@ -1,3 +1,4 @@
+import { withMethodOverride } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { deleteLayout, updateLayout } from "@/lib/columns/store";
@@ -20,9 +21,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   return respond(await updateLayout(auth.session.userId, id, parsed.data));
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireSuperAdminApi();
   if ("error" in auth) return auth.error;
   const { id } = await params;
   return respond(await deleteLayout(auth.session.userId, id));
 }
+
+// The live host blocks PUT and DELETE, so the browser sends them as POST (see lib/http/method-override.ts).
+export const POST = withMethodOverride({ DELETE: handleDELETE });
+export const DELETE = handleDELETE;

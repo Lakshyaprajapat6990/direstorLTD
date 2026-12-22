@@ -1,3 +1,4 @@
+import { METHOD_OVERRIDE_HEADER } from "@/lib/http/method-override";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -33,4 +34,13 @@ export async function PUT(request: Request) {
   }
   await logActivity({ userId: auth.session.userId, sid: auth.session.sid }, "cms.texts.publish", { meta: { version: result.version } });
   return NextResponse.json({ ok: true, version: result.version }, { headers: { "Cache-Control": "no-store" } });
+}
+
+
+// The live host blocks PUT, so the browser sends it as POST with the real method in a header (see lib/http/method-override.ts).
+export async function POST(request: Request) {
+  const auth = await requireSuperAdminForCms();
+  if ("error" in auth) return auth.error;
+  if (request.headers.get(METHOD_OVERRIDE_HEADER)?.trim().toUpperCase() === "PUT") return PUT(request);
+  return NextResponse.json({ error: "Method Not Allowed" }, { status: 405 });
 }
